@@ -1,0 +1,144 @@
+# numbers
+
+Commands of the `numbers` group. Run each with `pilot-status run <name> --json '<args>'`.
+
+## `numbers_list`
+
+read-only
+
+List all WhatsApp numbers for the tenant via GET /v1/numbers, including per-connection state and aggregate connection status. Works with tenant- or number-scoped keys. Soft-deleted numbers are HIDDEN here even while they are still restorable, so a number missing from this list is not necessarily gone: within 30 days of a numbers_delete it can still be recovered with numbers_restore using the id the delete was called with. Meta (Cloud API) items carry a `coexistence` block — see numbers_get for how to read it.
+
+No arguments.
+
+## `numbers_get`
+
+read-only
+
+Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and — for official Meta Cloud API numbers — a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block — NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number / instance id |
+| `refresh` | boolean \| "true" \| "false" \| "1" \| "0" | no | Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only) |
+
+## `numbers_create`
+
+write
+
+Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number — the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it; `instance` (and `instance.id`) is the provider connection, not the number id. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one — creating is not the way to undo a delete.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Display name for the number |
+| `number` | string | yes | Phone in E.164 digits |
+| `linkToApiKey` | boolean \| "true" \| "false" \| "1" \| "0" | no | Link the new number to the calling number-scoped key (default true for number keys) |
+| `historyImportEnabled` | boolean \| "true" \| "false" \| "1" \| "0" | no | Import the device history the provider dumps on connect (default TRUE). Decide it HERE: the dump is a one-off burst right after the connection and cannot be requested later, so turning it off with numbers_settings_update after creating races it. |
+| `webhookHistoricalMessages` | boolean \| "true" \| "false" \| "1" \| "0" | no | Deliver historical messages to the tenant's webhooks (default false) |
+| `ignoreNewsletters` | boolean \| "true" \| "false" \| "1" \| "0" | no | Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false) |
+| `markReadOnSend` | boolean \| "true" \| "false" \| "1" \| "0" | no | Meta Cloud API numbers only: default for messages_send `markRead` — whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there). |
+
+## `numbers_delete`
+
+write · **needs --yes after the user confirms**
+
+Delete a WhatsApp number / instance via DELETE /v1/numbers/{id}. This is a REVERSIBLE 30-day soft delete, not a wipe: the row is kept and the response returns `{ ok, restorableUntil }` — an ISO-8601 deadline until which numbers_restore brings the number back. After that deadline a background job purges it for good. What is NOT reversible is the CONNECTION: the paired device is logged out immediately, so a restored number comes back DISCONNECTED and has to be re-paired with numbers_connect (or re-provisioned at Meta). Message history, templates, webhooks and API keys survive the window and are only destroyed at purge time. Does NOT reduce your paid number capacity — the freed slot stays available to reconnect another number within the current billing cycle; to lower paid capacity, schedule a reduction with subscription_extra_numbers_remove (applies next cycle). IMPORTANT for delete-and-recreate flows: while the number sits in the window, re-creating the SAME phone with numbers_create fails with 409 `NUMBER_SOFT_DELETED` (the body carries `numberId` and `restorableUntil`). Recover it with numbers_restore, or destroy it immediately — and irreversibly — with numbers_purge (DELETE /v1/numbers/{id}/purge).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number / instance id |
+
+## `numbers_restore`
+
+write
+
+Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is still inside its 30-day recovery window (the `restorableUntil` the delete returned). Returns `{ ok, requiresReconnect: true }`. ⚠️ It restores the number's RECORD, not its connection: the device was logged out when the number was deleted, so after restoring you must re-pair it — numbers_connect for an unofficial (QR) number, or re-provisioning at Meta for a Cloud API one. Do not tell the user the number is working again until it reconnects. Errors: 404 when the id is unknown, was never deleted, or the 30 days have already elapsed (past the window it is indistinguishable from not existing, and there is NO way back — a purged number must be created again from scratch); 409 `NUMBER_ALREADY_ACTIVE` when the same phone has meanwhile been reconnected somewhere else, in which case restoring is impossible and the existing active number is the one to use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id that was soft-deleted |
+
+## `numbers_purge`
+
+write · **needs --yes after the user confirms**
+
+PERMANENTLY destroy a WhatsApp number via DELETE /v1/numbers/{id}/purge — IRREVERSIBLE, there is no restore afterwards. Unlike numbers_delete (a 30-day soft delete), this erases the number and everything hanging from it right away: message history, chats, templates, webhooks scoped to it and its API keys, and it deregisters a Meta number at Meta. Accepts a number that is already in the recovery window (the usual case: numbers_delete, then numbers_purge) or an active one. Use it when the SAME phone must be created again right now — numbers_create answers 409 `NUMBER_SOFT_DELETED` while the deleted row is still inside the window. Billing is the same as after numbers_delete, so never purge to save money: on Pay As You Go a deleted number is already out of the next cycle's charge, and on the other plans paid capacity only drops through subscription_extra_numbers_remove. Returns `{ ok: true }`. Errors: 403 `PERMISSION_DENIED` unless the consenting user is the workspace OWNER; 404 when the id is unknown or was already purged. Always confirm with the user before calling it.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id (active or already soft-deleted) |
+
+## `numbers_pay`
+
+write
+
+Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay and resume sending from it. ⚠️ This CHARGES MONEY right away (wallet credits first, then the saved card): confirm with the user before calling it. Use it when a number has `extraChargeUnpaidSince` set (numbers_list / numbers_get) or a send was refused with `409 NUMBER_BLOCKED` and `reason: "extra_charge_unpaid"`: the extra number is charged when a number first connects, and a refused charge blocks sending from that number until it is paid. Returns `{ ok, status }`: `paid` (one extra was bought, the block is lifted) or `not_required` (nothing is owed for this number; safe to call again). Errors: 402 `PAYMENT_FAILED` (the saved card was refused: the user must fix or replace the card) or `INSUFFICIENT_FUNDS` (no balance and no usable card: top up the wallet or save a card, either one retries the charge by itself); 502 `PAYMENT_PROVIDER_ERROR` (the charge could not be confirmed; it is retried automatically, do NOT call again in a loop); 409 `PAYMENT_IN_PROGRESS` (another payment for this workspace is running, retry in a few seconds); 404 `NUMBER_NOT_FOUND`; 403 when the key is number-scoped or lacks `billing:manage` (with an OAuth token only the workspace OWNER has it). A number connected by QR code that stays unpaid for 7 days is disconnected (`extraChargeDisconnectAt`); a Meta Cloud API number is not, it stays blocked.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id whose extra-number charge is unpaid |
+
+## `numbers_status`
+
+read-only
+
+Get the live connection state of a WhatsApp number via GET /v1/numbers/{id}/status (e.g. OPEN, CONNECTING, CLOSE). A Meta number still inside the Embedded Signup dialog answers PENDING, and EXPIRED once that window closed without completion.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number / instance id |
+
+## `numbers_connect`
+
+write
+
+Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode } — scan the QR in WhatsApp, or type the pairing code under 'Link with phone number'. Returns 409 if the number is already connected (state OPEN). Not applicable to Meta Cloud API numbers.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number / instance id |
+
+## `numbers_remote_pairing`
+
+write
+
+Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their browser to finish connecting (POST /v1/numbers/remote-pairing). Before calling, ASK the user which connection type they want: • Official Meta — Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional). • Official Meta — Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token). • Unofficial (Pilot Status QR): `provider:"PILOT_STATUS"` — `name` AND `number` are REQUIRED; the link shows a QR / pairing code. Returns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `provider` | "PILOT_STATUS" \| "META" | no | PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS) |
+| `metaFlow` | "embedded" \| "credentials" | no | For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form |
+| `name` | string | no | Display name (required for PILOT_STATUS; optional label for META) |
+| `number` | string | no | Phone in E.164 digits (required for PILOT_STATUS) |
+| `redirectUrl` | string | no | Where to send the user after connecting |
+| `externalRef` | string | no | Your own reference id, echoed back |
+
+## `numbers_check`
+
+read-only
+
+Check whether one or more phone numbers exist on WhatsApp via POST /v1/numbers/check. ONLY for non-official (Evolution GO/v2) numbers — Meta Cloud API numbers return 400 NOT_SUPPORTED_FOR_META. For Brazilian (+55) mobile numbers it double-checks the 9th-digit variant to avoid false negatives. Returns results[] with { input, exists, number (the registered WhatsApp digits to send to, or null), name }.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `numbers` | string[] | no | Phone numbers to check (1–20, E.164 digits). Provide this OR `number`. |
+| `number` | string | no | A single phone number to check (E.164 digits). Alternative to `numbers`. |
+
+## `numbers_settings_update`
+
+write · **needs --yes after the user confirms**
+
+Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint — there is no POST /v1/numbers/{id}/settings, and Evolution's `syncFullHistory` does not exist here. Partial: only the fields you send change. HISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE — decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook — false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead. CHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion — no conversation, no stored message, no webhook. It is NOT an Evolution GO field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop. READ ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` — false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`). ADVANCED (Evolution GO / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Field names are the GO dialect — NOT the v2 `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case. Values are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort — a disconnected instance picks the value up on its next provisioning.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+| `historyImportEnabled` | boolean \| "true" \| "false" \| "1" \| "0" | no | Import the provider's on-connect history dump into the chat (default TRUE). On an already-connected number this only affects the NEXT connection: the history of the one that already happened cannot be fetched again. |
+| `webhookHistoricalMessages` | boolean \| "true" \| "false" \| "1" \| "0" | no | Deliver historical messages to the tenant's webhooks (default false) |
+| `ignoreNewsletters` | boolean \| "true" \| "false" \| "1" \| "0" | no | Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false) |
+| `markReadOnSend` | boolean \| "true" \| "false" \| "1" \| "0" | no | Meta Cloud API numbers only: default for messages_send `markRead` — whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there). |
+| `alwaysOnline` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Keep the WhatsApp presence permanently online. null = volta ao default do provider. |
+| `rejectCall` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Auto-reject incoming calls. null = volta ao default do provider. |
+| `msgRejectCall` | string \| null | no | Text replied when a call is rejected (empty = no reply). null = provider default. |
+| `readMessages` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Mark every received message as read. null = volta ao default do provider. |
+| `ignoreGroups` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop group messages inside the provider (GO dialect: ignoreGroups). null = volta ao default do provider. |
+| `ignoreStatus` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop status/stories updates. null = volta ao default do provider. |

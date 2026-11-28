@@ -1,0 +1,79 @@
+# workspace-webhooks
+
+Commands of the `workspace-webhooks` group. Run each with `pilot-status run <name> --json '<args>'`.
+
+## `workspace_webhooks_list`
+
+read-only
+
+List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) — the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt }], events: [...] } — `events` is the catalogue of subscribable event names. The signing secret is never returned. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+No arguments.
+
+## `workspace_webhooks_get`
+
+read-only
+
+Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt } } — never the signing secret. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+
+## `workspace_webhooks_create`
+
+write
+
+Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, secret, createdAt } }. ⚠️ `secret` (starts with plwh_) signs every delivery (X-Pilot-Status-Signature) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now — it can never be read again and there is no rotation (to change it, create a new webhook and delete the old one). Do not repeat it later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every phone_line.* event only — to receive wallet.topup_paid, name it. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `url` | string | yes | https URL on a public address (an internal or private destination is 400 WEBHOOK_URL_REFUSED) |
+| `events` | string[] | yes | Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every phone_line.* event ONLY; wallet.topup_paid is opt-in and must be named (e.g. ["*", "wallet.topup_paid"]) |
+| `name` | string | no | Display name, up to 100 characters; blank = the URL's hostname |
+
+## `workspace_webhooks_update`
+
+write · **needs --yes after the user confirms**
+
+Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list; validated against the workspace event set), active (false pauses deliveries without deleting, true resumes). Omitted fields stay as they are. The signing secret never changes and is never returned. Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook }. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `name` | string | no | Display name, up to 100 characters; blank = the URL's hostname |
+| `url` | string | no | https URL on a public address (an internal or private destination is 400 WEBHOOK_URL_REFUSED) |
+| `events` | string[] | no | Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every phone_line.* event ONLY; wallet.topup_paid is opt-in and must be named (e.g. ["*", "wallet.topup_paid"]) |
+| `active` | boolean \| "true" \| "false" \| "1" \| "0" | no | false = pause deliveries, true = resume |
+
+## `workspace_webhooks_delete`
+
+write · **needs --yes after the user confirms**
+
+PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving events — it is also gone from phone_lines_webhooks_list. To stop deliveries without losing it, prefer workspace_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { ok: true }. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+
+## `workspace_webhooks_deliveries_list`
+
+read-only
+
+List the latest deliveries of one workspace webhook via GET /v1/workspace/webhooks/{webhookId}/deliveries, newest first. Returns { deliveries: [{ id, event, status (PENDING \| DELIVERED \| FAILED), attempts, responseStatus, lastError, createdAt, deliveredAt }] } — never the payload (read one delivery with workspace_webhooks_deliveries_get). Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `limit` | integer | no | How many deliveries, 1–200 (default 50); anything else is 400 INVALID_LIMIT |
+
+## `workspace_webhooks_deliveries_get`
+
+read-only
+
+Read ONE workspace webhook delivery in full via GET /v1/workspace/webhooks/{webhookId}/deliveries/{deliveryId}: the list's fields plus the last attempt's durationMs and responseBody, and `payload` — the exact JSON string that was POSTed and signed, so it checks against the X-Pilot-Status-Signature the receiver got. ⚠️ A phone_line.code_received payload carries the line's ACTIVATION CODE: show it only to the user who asked for this delivery. 404 WEBHOOK_DELIVERY_NOT_FOUND for an unknown id, another workspace's delivery, or a delivery of another webhook. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `deliveryId` | string | yes | Delivery id (from workspace_webhooks_deliveries_list) |

@@ -1,0 +1,27 @@
+# billing
+
+Commands of the `billing` group. Run each with `pilot-status run <name> --json '<args>'`.
+
+## `billing_checkout`
+
+write · **needs --yes after the user confirms**
+
+Start a payment via POST /v1/billing/checkout. purpose 'wallet_topup' (requires `amount`, in the account currency) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` — give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } — show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `purpose` | "wallet_topup" \| "add_card" | yes | What the payment is for |
+| `amount` | number | no | Amount to add to the wallet, in the account currency (required for wallet_topup) |
+| `method` | "card" \| "pix" | no | wallet_topup only: 'card' (default, hosted checkout URL) or 'pix' (BRL only, returns a Pix copy-and-paste code and QR image) |
+| `successUrl` | string | no | Card checkouts only: where to redirect the user after success (optional) |
+| `cancelUrl` | string | no | Card checkouts only: where to redirect the user if they cancel (optional) |
+
+## `billing_topups_get`
+
+read-only
+
+Read the status of a wallet top-up order via GET /v1/billing/topups/{topupId} — the `orderId` returned by billing_checkout (purpose 'wallet_topup', card or pix). Returns { topup: { id, status (pending \| paid \| expired \| failed), amount, currency, method (pix \| card), provider, createdAt, paidAt, expiresAt } }. `paid` means the wallet was credited. Read-only: it never asks the payment provider, so polling is cheap — but poll sparingly (every few seconds at most). A Pix past `expiresAt` that was not paid reads `expired`. 404 TOPUP_NOT_FOUND for an unknown id or another workspace's order. Account-level: requires full-account access (billing:read). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `topupId` | string | yes | Top-up order id (the `orderId` returned by billing_checkout) |

@@ -1,0 +1,54 @@
+# Pilot Status Skill + CLI
+
+An [Agent Skill](https://agentskills.io) and a command-line tool (`pilot-status`) for the
+[Pilot Status](https://pilotstatus.com.br) WhatsApp platform. It lets an AI agent (Claude Code,
+Claude Desktop / claude.ai, Codex and others) or a person at a terminal do everything the
+Pilot Status public API does: send messages and templates, read conversations, manage
+numbers, templates, webhooks, media, calls, flows, workspaces and billing.
+
+- **Login with OAuth** in the browser (`pilot-status login`), like the hosted Pilot Status MCP.
+  No API key to copy. The token stays on your machine and renews itself.
+- **API key** for CI and servers: `PILOT_STATUS_API_KEY`.
+- **Destructive or paid actions never run without confirmation**: they print a preview and
+  stop until you (or your agent, after asking you) re-run them with `--yes`.
+
+Requires Node.js 18 or newer. No dependencies: the CLI is a single file.
+
+## Install the Skill
+
+Download `pilot-status-skill.zip` from the [latest release](../../releases/latest).
+
+- **Claude Code**: unzip into `~/.claude/skills/` (you get `~/.claude/skills/pilot-status/SKILL.md`).
+- **Claude Desktop / claude.ai**: Settings → Capabilities → Skills → upload the ZIP (code execution must be on).
+- **Codex**: unzip into your Codex skills folder (`~/.codex/skills/`).
+
+Then ask the agent something like *"log me in to Pilot Status and list my WhatsApp numbers"*.
+
+## Use the CLI directly
+
+```bash
+node pilot-status/scripts/pilot-status.mjs login            # opens the browser
+node pilot-status/scripts/pilot-status.mjs whoami
+node pilot-status/scripts/pilot-status.mjs tools --group messages
+node pilot-status/scripts/pilot-status.mjs describe <command>
+node pilot-status/scripts/pilot-status.mjs run <command> --json '{"...": "..."}'
+```
+
+Several workspaces: `login --profile <name>` once per workspace, then `--profile <name>` or
+`use <name>`. No browser on the machine: `login --no-browser` and paste back the final URL.
+
+Credentials live in the Linux Secret Service when available, otherwise in
+`~/.config/pilot-status/credentials.json` (mode 0600). On macOS the Keychain is opt-in with
+`PILOT_STATUS_CREDENTIALS=keychain`. `pilot-status logout` revokes the login.
+
+Exit codes: `0` ok · `1` API error · `2` usage · `3` confirmation required · `4` log in again.
+
+## Documentation
+
+- Public API: <https://docs.pilotstatus.com.br>
+- Every command and its arguments: `references/` in the Skill, or `pilot-status describe <command>`.
+
+## License
+
+MIT. This repository holds the built distribution; it is generated, so pull requests to it
+cannot be merged. Report issues here.
