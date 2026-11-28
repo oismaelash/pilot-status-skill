@@ -12,7 +12,7 @@ No arguments.
 
 ## `groups_create`
 
-write
+write · **needs --yes after the user confirms**
 
 Create a WhatsApp group via POST /v1/groups. Provide a subject and optional initial participants (E.164 digits). Works for unofficial numbers and Meta Cloud API numbers (approved Official Business Account); Meta numbers that are not OBA / do not have groups enabled return 400 META_GROUPS_NOT_ELIGIBLE. Number-scoped API key required.
 
@@ -33,7 +33,7 @@ Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v
 
 ## `group_participants_add`
 
-write
+write · **needs --yes after the user confirms**
 
 Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
 

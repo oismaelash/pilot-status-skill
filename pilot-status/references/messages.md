@@ -4,7 +4,7 @@ Commands of the `messages` group. Run each with `pilot-status run <name> --json 
 
 ## `messages_send`
 
-write
+write · **needs --yes after the user confirms**
 
 Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers — use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio — a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 MCP_AUDIO_URL_REQUIRED before sending. Number-scoped API key required.
 
@@ -25,7 +25,7 @@ Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destinat
 | `footer` | string | no |  |
 | `deliverAt` | string | no | Schedule send time (ISO-8601) |
 | `deliverUntil` | string | no | Drop the message if not sent by this time (ISO-8601) |
-| `labels` | string[] | no |  |
+| `labels` | string[] | no | Deprecated: ignored. Labels were removed. |
 | `marketingOptions` | object | no |  |
 | `markRead` | boolean \| "true" \| "false" \| "1" \| "0" | no | Meta Cloud API numbers only: whether this send shows the 'typing' indicator AND marks the contact's last inbound message read (blue ticks). The two are inseparable — the Cloud API only allows typing as part of a read receipt. Defaults to the number's `markReadOnSend` setting (true). Pass false so a human still sees the chat unread after an AI reply (and do not call messages_typing, which also marks read). No effect on unofficial numbers: sending never marks read there; read-on-arrival is the number's `readMessages` setting. |
 | `idempotencyKey` | string | no | Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Within 24 h, retrying with the SAME key and the same body returns the first accepted response without sending again; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED; while the first call still runs it is 409 IDEMPOTENCY_KEY_IN_USE. Derive it from what makes the send unique (e.g. order id + recipient) so a re-run never duplicates. |

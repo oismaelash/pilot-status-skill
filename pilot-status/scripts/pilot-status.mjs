@@ -5948,7 +5948,8 @@ var messagesSend = defineTool({
     footer: external_exports.string().max(60).optional(),
     deliverAt: external_exports.string().optional().describe("Schedule send time (ISO-8601)"),
     deliverUntil: external_exports.string().optional().describe("Drop the message if not sent by this time (ISO-8601)"),
-    labels: external_exports.array(external_exports.string()).max(50).optional(),
+    /** @deprecated Labels were removed (2026-11-27): accepted and ignored by the API. */
+    labels: external_exports.array(external_exports.string()).max(50).optional().describe("Deprecated: ignored. Labels were removed."),
     marketingOptions: external_exports.object({ aiRewriteEnabled: zBool.optional() }).optional(),
     markRead: zBool.optional().describe("Meta Cloud API numbers only: whether this send shows the 'typing' indicator AND marks the contact's last inbound message read (blue ticks). The two are inseparable \u2014 the Cloud API only allows typing as part of a read receipt. Defaults to the number's `markReadOnSend` setting (true). Pass false so a human still sees the chat unread after an AI reply (and do not call messages_typing, which also marks read). No effect on unofficial numbers: sending never marks read there; read-on-arrival is the number's `readMessages` setting."),
     idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Within 24 h, retrying with the SAME key and the same body returns the first accepted response without sending again; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED; while the first call still runs it is 409 IDEMPOTENCY_KEY_IN_USE. Derive it from what makes the send unique (e.g. order id + recipient) so a re-run never duplicates.")
@@ -11290,15 +11291,27 @@ var MCP_PUBLIC_ORIGIN = "https://mcp.pilotstatus.com.br";
 var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 
 // src/catalog.ts
+var SEND_TOOLS = /* @__PURE__ */ new Set([
+  "messages_send",
+  "stories_send",
+  "groups_create",
+  "group_participants_add",
+  "call_initiate",
+  "call_play"
+]);
 var CHARGE_GROUPS = /* @__PURE__ */ new Set(["billing", "subscription", "phone-lines"]);
-function isGated(group, tool) {
-  if (tool.requiresConfirmToken) return true;
-  if (tool.annotations.destructiveHint) return true;
-  return CHARGE_GROUPS.has(group) && !tool.annotations.readOnlyHint;
+function confirmReasonOf(group, tool) {
+  if (tool.requiresConfirmToken || tool.annotations.destructiveHint) return "destructive";
+  if (CHARGE_GROUPS.has(group) && !tool.annotations.readOnlyHint) return "charge";
+  if (SEND_TOOLS.has(tool.name)) return "send";
+  return null;
 }
 function buildCatalog(groups = toolGroups) {
   return Object.entries(groups).flatMap(
-    ([group, list]) => list.map((tool) => ({ name: tool.name, group, tool, gated: isGated(group, tool) }))
+    ([group, list]) => list.map((tool) => {
+      const confirmReason = confirmReasonOf(group, tool);
+      return { name: tool.name, group, tool, gated: confirmReason !== null, confirmReason };
+    })
   );
 }
 function findTool(catalog, name) {
@@ -11306,7 +11319,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.1.0";
+var CLI_VERSION = "0.1.1";
 
 // src/http.ts
 function clientMode(env = process.env) {
@@ -11638,6 +11651,7 @@ function isConfirmationRequired(v) {
   return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
 }
 var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
+var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
 function errorOutput(err) {
   if (err instanceof ApiError) {
     return {
@@ -11647,7 +11661,7 @@ function errorOutput(err) {
   }
   return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
 }
-async function runTool(entry, rawArgs, cfg, yes) {
+async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
   const parsed = parseArgs(entry, rawArgs);
   if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
   const args = parsed.args;
@@ -11663,7 +11677,8 @@ async function runTool(entry, rawArgs, cfg, yes) {
       }
       return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
     }
-    if (entry.gated && !yes) {
+    const waived = entry.confirmReason === "send" && allowSend;
+    if (entry.gated && !yes && !waived) {
       const dry = createDryRun(cfg.fetchImpl);
       try {
         return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
@@ -11671,7 +11686,13 @@ async function runTool(entry, rawArgs, cfg, yes) {
         if (!dry.stopped) throw err;
         return {
           exitCode: EXIT_CONFIRM,
-          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, request: dry.stopped, next_step: CONFIRM_NEXT })
+          output: maskPhones({
+            status: "CONFIRMATION_REQUIRED",
+            tool: entry.name,
+            reason: entry.confirmReason,
+            request: dry.stopped,
+            next_step: entry.confirmReason === "send" ? CONFIRM_NEXT_SEND : CONFIRM_NEXT
+          })
         };
       }
     }
@@ -11781,8 +11802,10 @@ API
         [--number <whatsapp-number-id>] [--workspace <id>] [--profile <name>] [--yes]
   pilot-status api <METHOD> </v1/path> [--json ...]      raw request (any write needs --yes)
 
-Destructive or paid actions print a PREVIEW and exit 3 without changing anything.
+Destructive or paid actions, and SENDS to third parties (messages, templates, stories,
+groups, calls), print a PREVIEW and exit 3 without changing anything.
 Re-run with --yes only after the user explicitly confirms.
+PILOT_STATUS_ALLOW_SEND=1 lets unattended jobs (CI/cron) send without --yes.
 Exit codes: 0 ok, 1 error, 2 usage, 3 confirmation required, 4 login required.`;
 function print(deps, value, pretty) {
   deps.out(JSON.stringify(value, null, pretty ? 2 : 0));
@@ -11894,6 +11917,7 @@ function summary(entry) {
     group: entry.group,
     readOnly: Boolean(entry.tool.annotations.readOnlyHint),
     needsConfirmation: entry.gated,
+    confirmReason: entry.confirmReason,
     summary: firstSentence
   };
 }
@@ -11968,7 +11992,7 @@ async function runCli(argv, deps) {
           break;
         }
         const cfg = await clientConfig(deps, session, flags);
-        result = await runTool(entry, args, cfg, flags.yes === true);
+        result = await runTool(entry, args, cfg, flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
         break;
       }
       case "api": {

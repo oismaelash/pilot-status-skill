@@ -4,7 +4,7 @@ Commands of the `calls` group. Run each with `pilot-status run <name> --json '<a
 
 ## `call_initiate`
 
-write
+write · **needs --yes after the user confirms**
 
 Start a business-initiated WhatsApp voice call (BIC) via POST /v1/calls. Works on Meta Cloud API and web (Pilot Status) numbers. Meta: body { to, sdp } where sdp is the RFC 8866 OFFER produced by a WebRTC client (business side must use a=setup:active), and a prior user call permission is required (otherwise Meta 138006 → META_CALL_PERMISSION_REQUIRED — use call_permission_request first). Web numbers: body { to } only — NO sdp (media is handled server-side), no permission step and no Meta billing. Returns { id, externalCallId, status }. Billing: Meta BIC minutes are charged by Meta directly on the WABA (6s pulses, only when answered); Pilot Status does not charge.
 
@@ -69,7 +69,7 @@ Hang up an active WhatsApp voice call via POST /v1/calls/{callId}/terminate (no 
 
 ## `call_play`
 
-write
+write · **needs --yes after the user confirms**
 
 Play an audio file into an active WhatsApp voice call via POST /v1/calls/{callId}/play. Body: { mediaUrl, hangupAfterPlay? } — a public http(s) URL of an .mp3/.wav/.opus file; when the call is not active yet the audio is queued and starts as soon as it connects. Set hangupAfterPlay: true for notification flows — the call ends automatically when playback finishes (no client-side timer). Host the audio on fast storage (e.g. S3/CDN): the backend downloads it before handing it to the media server, so a slow host delays the start of playback. Web (Pilot Status) numbers only — Meta numbers get 400 FEATURE_NOT_SUPPORTED (their media flows via WebRTC).
 
