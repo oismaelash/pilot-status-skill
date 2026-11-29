@@ -29,11 +29,11 @@ List the bound number's WhatsApp voice calls via GET /v1/calls, newest first. li
 
 read-only
 
-Get one call via GET /v1/calls/{callId}. The id may be the Pilot Status id (call_...) OR the provider call id (Meta wacid / Evolution GO CallID). Set includeSdp: true to receive sdpOffer/sdpAnswer (needed e.g. to answer an inbound Meta call; always null on web numbers). Statuses: INITIATED, RINGING, ACCEPTED, REJECTED, COMPLETED, FAILED, MISSED. Meta Cloud API and web (Pilot Status) numbers.
+Get one call via GET /v1/calls/{callId}. The id may be the Pilot Status id (call_...) OR the provider call id (Meta wacid or the QR Code connection's call id). Set includeSdp: true to receive sdpOffer/sdpAnswer (needed e.g. to answer an inbound Meta call; always null on web numbers). Statuses: INITIATED, RINGING, ACCEPTED, REJECTED, COMPLETED, FAILED, MISSED. Meta Cloud API and web (Pilot Status) numbers.
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 | `includeSdp` | boolean \| "true" \| "false" \| "1" \| "0" | no | Include sdpOffer/sdpAnswer in the DTO (omitted by default) |
 
 ## `call_accept`
@@ -44,7 +44,7 @@ Answer an inbound (user-initiated) WhatsApp voice call via POST /v1/calls/{callI
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 | `sdp` | string | no | SDP answer (RFC 8866) from your WebRTC client — REQUIRED for Meta numbers, OMIT for web numbers |
 
 ## `call_reject`
@@ -55,7 +55,7 @@ Decline an incoming WhatsApp voice call via POST /v1/calls/{callId}/reject (no b
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 
 ## `call_terminate`
 
@@ -65,7 +65,7 @@ Hang up an active WhatsApp voice call via POST /v1/calls/{callId}/terminate (no 
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 
 ## `call_play`
 
@@ -75,7 +75,7 @@ Play an audio file into an active WhatsApp voice call via POST /v1/calls/{callId
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 | `mediaUrl` | string | yes | Public http(s) URL of the audio file to play (.mp3, .wav or .opus) |
 | `hangupAfterPlay` | boolean \| "true" \| "false" \| "1" \| "0" | no | End the call automatically when playback finishes (notification flows) |
 
@@ -87,7 +87,7 @@ Open a short-lived full-duplex realtime media session on an active call via POST
 
 | argument | type | required | description |
 |---|---|---|---|
-| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID) |
+| `callId` | string | yes | Call id — the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id) |
 | `mode` | "talk" \| "listen" | yes | talk = send mic audio and receive; listen = receive only |
 
 ## `call_settings_get`

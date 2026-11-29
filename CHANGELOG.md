@@ -5,6 +5,17 @@
 - Short aliases `<group> <action>` for the most used commands (e.g. `messages send`),
   next to `run <tool>`, which stays.
 
+## 0.1.2
+
+- **182 commands** (was 147): the catalog follows the Pilot Status MCP, which now covers
+  every public API endpoint an agent can use. New commands include archiving a chat,
+  blocking a contact, phone lines, number API keys, number logout, Flow endpoint and
+  preview, Meta Flow sync, message resend and the service window. Run `tools` for the
+  full list.
+- Endpoints that are browser flows (Embedded Signup, remote pairing, connect pages) or
+  Stripe card/payment flows stay out of the catalog on purpose; `pilot-status api`
+  still reaches any `/v1` route.
+
 ## 0.1.1
 
 - **Sends need confirmation too**: `messages_send`, `stories_send`, `groups_create`,

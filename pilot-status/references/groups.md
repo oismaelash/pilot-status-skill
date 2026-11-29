@@ -31,6 +31,16 @@ Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v
 |---|---|---|---|
 | `groupId` | string | yes | WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks. |
 
+## `group_leave`
+
+write · **needs --yes after the user confirms**
+
+Leave a WhatsApp group (close it, for a Meta group) via DELETE /v1/groups/{groupId}. The number stops receiving the group's messages and cannot rejoin without a new invite. Returns `{ success: true }`. Errors: 400 FEATURE_NOT_SUPPORTED when the number's provider cannot leave groups. Requires `groups:manage`. Number-scoped API key required. Confirm with the user first.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `groupId` | string | yes | WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks. |
+
 ## `group_participants_add`
 
 write · **needs --yes after the user confirms**
@@ -90,7 +100,7 @@ Get (or reset) a WhatsApp group's invite link via POST /v1/groups/{groupId}/invi
 
 write · **needs --yes after the user confirms**
 
-Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Provide the messageId and action ('pin' or 'unpin'). Supported on Meta Cloud API and Evolution GO; Evolution v2 does not support pinning group messages. Number-scoped API key required.
+Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Provide the messageId and action ('pin' or 'unpin'). Supported on Meta Cloud API and on QR Code connections; some QR Code connections do not support pinning group messages. Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

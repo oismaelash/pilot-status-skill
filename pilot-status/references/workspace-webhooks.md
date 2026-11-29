@@ -77,3 +77,13 @@ Read ONE workspace webhook delivery in full via GET /v1/workspace/webhooks/{webh
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
 | `deliveryId` | string | yes | Delivery id (from workspace_webhooks_deliveries_list) |
+
+## `workspace_webhooks_rotate_secret`
+
+write · **needs --yes after the user confirms**
+
+Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "plwh_…" } — it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |

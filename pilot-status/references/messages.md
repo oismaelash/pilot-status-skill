@@ -62,7 +62,7 @@ List message logs (sent and received) for the key's WhatsApp number via GET /v1/
 
 read-only
 
-Read the CONVERSATION history of the key's WhatsApp number via GET /v1/messages/history, newest first. Serves every provider (Evolution GO/v2 and Meta Cloud API alike) and covers both directions, including messages imported from the device on connect. Differs from messages_list: that one lists SENT-message logs and their delivery status; this one is the chat thread itself. Filter by `startDate`/`endDate` (ISO-8601) over the provider timestamp — i.e. when the message actually happened, not when we ingested it. This is the right way to fetch old messages; the webhook does not replay history by default. Returns { messages, total, page, pageSize, totalPages }. Rows covered by the number's PII policy come back with content/media/peer nulled and `redacted: true` — the envelope is kept. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Read the CONVERSATION history of the key's WhatsApp number via GET /v1/messages/history, newest first. Serves every provider (QR Code connections and Meta Cloud API alike) and covers both directions, including messages imported from the device on connect. Differs from messages_list: that one lists SENT-message logs and their delivery status; this one is the chat thread itself. Filter by `startDate`/`endDate` (ISO-8601) over the provider timestamp — i.e. when the message actually happened, not when we ingested it. This is the right way to fetch old messages; the webhook does not replay history by default. Returns { messages, total, page, pageSize, totalPages }. Rows covered by the number's PII policy come back with content/media/peer nulled and `redacted: true` — the envelope is kept. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -85,7 +85,7 @@ Cancel one or more scheduled (not-yet-sent) messages via DELETE /v1/messages/can
 
 read-only
 
-List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on Evolution (EVO/EVO_GO) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -98,7 +98,7 @@ List stored group messages via GET /v1/messages/group, ordered newest first. Sup
 
 read-only
 
-List unread inbound messages via GET /v1/messages/unread. `total` is the true unread count (the same the dashboard shows, from the conversation unread counters); the messages are the latest unread inbound per conversation (at most 100 per conversation), newest first. Paginate with `cursor`: pass the previous response's `nextCursor` (null = last page); page/pageSize still work. To check whether anything new arrived, call messages_unread_counts instead — it is far cheaper — and only then fetch messages with a small pageSize. Do not start a new call while the previous one is still running. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on Evolution (EVO/EVO_GO) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+List unread inbound messages via GET /v1/messages/unread. `total` is the true unread count (the same the dashboard shows, from the conversation unread counters); the messages are the latest unread inbound per conversation (at most 100 per conversation), newest first. Paginate with `cursor`: pass the previous response's `nextCursor` (null = last page); page/pageSize still work. To check whether anything new arrived, call messages_unread_counts instead — it is far cheaper — and only then fetch messages with a small pageSize. Do not start a new call while the previous one is still running. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -136,3 +136,23 @@ Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact
 |---|---|---|---|
 | `to` | string | yes | Destination phone in E.164 or bare digits |
 | `state` | "typing" \| "recording" \| "paused" | no | Indicator to show; defaults to 'typing' |
+
+## `messages_resend`
+
+write
+
+Send a FAILED or CANCELED message again via POST /v1/messages/{id}/resend. It replays the original stored send request through the same path as messages_send, so it creates a NEW message (new id/correlationId), spends plan quota and is refused while the account is suspended; the original row stays untouched. A template is re-rendered as it is NOW. Errors: 404 MESSAGE_NOT_FOUND; 409 MESSAGE_NOT_RESENDABLE (QUEUED/SENT/DELIVERED/READ — still in flight or delivered, resending would duplicate it); 409 RESEND_ALREADY_IN_FLIGHT (resent moments ago); RESEND_SNAPSHOT_MISSING when the original request was not kept; RESEND_DELIVERY_WINDOW_EXPIRED when its `deliverUntil` already passed (e.g. an OTP). No body. Requires `messages:resend`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Internal id of the FAILED or CANCELED message (from messages_list) |
+
+## `service_window_get`
+
+read-only
+
+Check whether the 24-hour customer-service window is OPEN for one contact on the credential's number, via GET /v1/service-window?destinationNumber=… — call it before a free-form (non-template) send on an official number. Returns `{ open, windowType, lastInboundAt, expiresAt }`. Official (Meta) numbers: `windowType: META_24H`, `open` = the contact messaged within 24 h; when closed only an approved template can be sent. QR numbers: `windowType: NONE` and `open` is ALWAYS true (no Meta restriction). Errors: 400 INVALID_DESTINATION. Requires `chat:read`. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `destinationNumber` | string | yes | The contact's phone in E.164 (with or without +) |

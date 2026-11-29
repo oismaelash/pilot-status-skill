@@ -2,6 +2,99 @@
 
 Commands of the `phone-lines` group. Run each with `pilot-status run <name> --json '<args>'`.
 
+## `phone_lines_list`
+
+read-only
+
+List the workspace's phone lines (Brazilian landlines rented to receive WhatsApp verification calls), newest purchase first, via GET /v1/phone-lines. `includeClosed: true` adds finished lines (RETURNED, CANCELED). Not paginated. Returns `{ lines }`. Requires `phone_lines:read` (ADMIN and up). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `includeClosed` | boolean \| "true" \| "false" \| "1" \| "0" | no | true also lists RETURNED and CANCELED lines |
+
+## `phone_lines_get`
+
+read-only
+
+Get one phone line via GET /v1/phone-lines/{id}: status (ACTIVE, PAYMENT_PENDING, SUSPENDED, RETURNED, CANCELED), `currentPeriodEnd`, `cancelAtPeriodEnd`, price. 404 LINE_NOT_FOUND for an unknown line or another workspace's. Requires `phone_lines:read` (ADMIN and up). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+
+## `phone_lines_available`
+
+read-only
+
+Search numbers that can be bought right now in one Brazilian area code via GET /v1/phone-lines/available?ddd=11. Returns `{ ddd, totalAvailable, numbers: [{ number, display }], price, currency }` — `price` is the MONTHLY price of ONE line for this workspace and `number` is exactly what phone_lines_purchase takes. Every call spends the supplier's shared request budget: do not poll. Errors: 400 INVALID_AREA_CODE, 503 SUPPLIER_UNAVAILABLE. Requires `phone_lines:purchase` (OWNER only). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `ddd` | string | yes | Two-digit Brazilian area code (DDD), e.g. 11 |
+
+## `phone_lines_purchase`
+
+write · **needs --yes after the user confirms**
+
+💳 BUY 1 to 10 phone lines via POST /v1/phone-lines — this CHARGES MONEY: each number is a monthly subscription charged now (wallet first, then the saved card). Numbers must come from phone_lines_available. Each number is bought on its own: answer 200 `{ results: [{ number, ok, lineId \| code, error }] }` — read EVERY item, one may fail while others are charged. Per-item money codes: PAYMENT_FAILED, PAYMENT_PROVIDER_ERROR (the card MAY have been charged — list lines before retrying), PURCHASE_NOT_COMPLETED (refunded to the wallet), REQUEST_ALREADY_PROCESSED (this idempotency key already ran for that number). A 400/403 means nothing was attempted (403 VERIFICATION_REQUIRED / VERIFICATION_REJECTED: run phone_lines_verification_* first). `idempotencyKey` is sent as the Idempotency-Key header; reuse the SAME value to retry safely after a timeout (a fresh UUID is generated when omitted). The preview reads phone_lines_available for each area code to show the price. Requires `phone_lines:purchase` (OWNER only). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `numbers` | string[] | yes | 1 to 10 numbers to buy, no duplicates |
+| `idempotencyKey` | string | no | Idempotency-Key header; reuse it on a retry so nothing is bought twice |
+
+## `phone_lines_cancel`
+
+write · **needs --yes after the user confirms**
+
+Cancel a phone line via DELETE /v1/phone-lines/{id}; answers `{ line }` as it is afterwards. An ACTIVE (paid) line is NOT refunded: it stays usable until `currentPeriodEnd` and comes back with `cancelAtPeriodEnd: true` (calling again is a no-op). ⚠️ An UNPAID line (PAYMENT_PENDING, SUSPENDED) is returned to the carrier NOW — irreversible, the number can never be bought back. 409 NOT_CANCELABLE for a finished line, 404 LINE_NOT_FOUND. The preview reads GET /v1/phone-lines/{id}. Requires `phone_lines:cancel` (OWNER only). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+
+## `phone_lines_activations_list`
+
+read-only
+
+List a line's verification-code requests, newest first, codes included, via GET /v1/phone-lines/{id}/activations. `limit` 1..100 (default 20). 404 LINE_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up). An activation is `{ id, phoneLineId, status, code, failureReason, hasAudio, pollDeadline, … }`; status WAITING → CAPTURED → TRANSCRIBED (`code`), or TIMED_OUT / FAILED. The code is a credential: show it only to the user who asked. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+| `limit` | integer | no | How many requests (1..100, default 20) |
+
+## `phone_lines_activation_request`
+
+write · **needs --yes after the user confirms**
+
+Prepare a line to capture a NEW WhatsApp verification call via POST /v1/phone-lines/{id}/activations (no body). It does NOT place the call: after the 201 `{ activation }`, ask WhatsApp to verify the number BY CALL within 5 minutes (`pollDeadline`), then poll phone_lines_activation_get every few seconds until TRANSCRIBED (`code`), TIMED_OUT or FAILED; CAPTURED without `failureReason` means the code is still being read — keep polling. Errors: 404 LINE_NOT_FOUND; 409 LINE_NOT_ACTIVE; 409 ACTIVATION_IN_PROGRESS (cancel the waiting one with phone_lines_activation_cancel); 503 SUPPLIER_UNAVAILABLE. Requires `phone_lines:read` (ADMIN and up). An activation is `{ id, phoneLineId, status, code, failureReason, hasAudio, pollDeadline, … }`; status WAITING → CAPTURED → TRANSCRIBED (`code`), or TIMED_OUT / FAILED. The code is a credential: show it only to the user who asked. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+
+## `phone_lines_activation_cancel`
+
+write · **needs --yes after the user confirms**
+
+End a code request that is still WAITING for the call via POST /v1/phone-lines/{id}/activations/{activationId}/cancel (no body), so a new phone_lines_activation_request can start right away. Answers `{ activation }` now TIMED_OUT with `failureReason: canceled_by_customer`, and fires the code_failed webhooks. 409 ACTIVATION_NOT_WAITING when the call was already captured (keep polling) or the request ended; 404 LINE_NOT_FOUND / ACTIVATION_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+| `activationId` | string | yes | Activation (code request) id |
+
+## `phone_lines_activation_get`
+
+read-only
+
+Read one code request via GET /v1/phone-lines/activations/{activationId}: its `status` and, once TRANSCRIBED, its `code`. Poll it after phone_lines_activation_request. `hasAudio: true` with `code: null` means the recording exists but had no readable code — phone_lines_activation_audio serves it. 404 ACTIVATION_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up). An activation is `{ id, phoneLineId, status, code, failureReason, hasAudio, pollDeadline, … }`; status WAITING → CAPTURED → TRANSCRIBED (`code`), or TIMED_OUT / FAILED. The code is a credential: show it only to the user who asked. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `activationId` | string | yes | Activation (code request) id |
+
 ## `phone_lines_verification_get`
 
 read-only

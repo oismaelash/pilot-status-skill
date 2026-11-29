@@ -48,6 +48,27 @@ Upload the Flow JSON — the screens, fields and navigation of the form — to a
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `flowJson` | string | yes | The COMPLETE Flow JSON, as a string (e.g. the contents of a .json file). Not an object, and not a fragment — it replaces the Flow's entire JSON. Empty or whitespace is refused with 400 FLOW_JSON_REQUIRED before anything reaches Meta. |
 
+## `flows_json_get`
+
+read-only
+
+Read back the Flow JSON document this Flow currently has ON META via GET /v1/flows/{id}/json — the source of truth after flows_json_upload, not a local copy. Use it before editing a Flow to start from what Meta really holds. `id` is the LOCAL Flow id. Requires `flows:read`. Number-scoped API key required; the number is the key's, never an argument. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+
+## `flows_preview`
+
+write
+
+Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/preview — works on a DRAFT, so use it BEFORE flows_publish (publishing is irreversible). Returns `{ previewUrl, expiresAt, requiresLogin: false, warning }`. ⚠️ The link needs NO login: it is a bearer link to the form — share it only with whom the user chooses, and never paste it into a public place. ⚠️ It is NOT a sandbox: on a `data_exchange` Flow the preview calls the real endpoint and the customer's webhook. `invalidate: true` revokes the previous link and mints a new one. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `invalidate` | boolean \| "true" \| "false" \| "1" \| "0" | no | true revokes the current preview link and mints a new one (default false) |
+
 ## `flows_publish`
 
 write · **needs --yes after the user confirms**
@@ -92,6 +113,16 @@ List the forms customers submitted to ONE Flow, newest first, via GET /v1/flows/
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (default 30, max 100) |
 
+## `flows_traces_list`
+
+read-only
+
+List what the Pilot Status proxy saw on this Flow's `data_exchange` calls, most recent first, via GET /v1/flows/{id}/traces: action, screen, outcome, the customer webhook's HTTP status and duration, and on failures the exchange bodies (withheld on a RELAY_ONLY number). Use it to prove whether a failing Flow is the customer's backend. NOT paginated (one capped tail; `page`/`pageSize` are refused with 400). Traces live ~24 hours: an empty list carries a retention `notice` and may mean the calls aged out, not that none happened. Requires `flows:read`. Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+
 ## `flows_endpoint_key_get`
 
 read-only
@@ -112,3 +143,44 @@ write · **needs --yes after the user confirms**
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) whose Flow endpoint key this acts on. ⚠️ It must be the SAME number the credential is scoped to: under a tenant-wide key or OAuth token pass that id here AND as the `whatsappNumberId` selector, identical. A mismatch is 404 FLOW_NUMBER_NOT_FOUND — which means 'that number is not this key's', NOT 'no key is configured'. |
 | `confirm` | boolean \| "true" \| "false" \| "1" \| "0" | no | REQUIRED — and only required — when the number ALREADY has a key registered with Meta (`uploadedAt` non-null in flows_endpoint_key_get). It must be exactly `true`; it has no default. Sending it asserts that the user was told the current key is destroyed and every `data_exchange` Flow on the number stops working until each one is reconfigured. Omit it for the first-time generate. |
+
+## `flows_endpoint_get`
+
+read-only
+
+Read the `data_exchange` destination of ONE Flow via GET /v1/flows/{id}/endpoint: where Pilot Status forwards decrypted exchanges (the customer's `url`), whether a signing secret exists (`hasSecret`), our proxy URL, what Meta has registered, whether the two diverge (`drift`), `numberHasKey` and `warnings`. `numberHasKey: false` means Meta can never call the endpoint — create the key first with flows_endpoint_key_rotate. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. ⚠️ The answer carries `endpointUri`/`metaEndpointUri`, which embed the number's endpoint token — a credential: never echo them into a chat or a log. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+
+## `flows_endpoint_set`
+
+write · **needs --yes after the user confirms**
+
+Store the customer's webhook that receives this Flow's decrypted `data_exchange` calls, via PUT /v1/flows/{id}/endpoint (PUT and PATCH are the same operation). `url: null` CLEARS the destination and keeps the secret; `rotateSecret: true` mints a new signing secret. The `secret` comes back ONLY on the response that minted it (store it now); `secret: null` means one already existed and was kept. ⚠️ This does NOT touch Meta: to route the Flow through Pilot Status, call flows_endpoint_register afterwards — read `drift`/`warnings` in the answer. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. ⚠️ The answer carries `endpointUri`/`metaEndpointUri`, which embed the number's endpoint token — a credential: never echo them into a chat or a log. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `url` | string \| null | yes | HTTPS URL of the customer's webhook, or null to clear the destination |
+| `rotateSecret` | boolean \| "true" \| "false" \| "1" \| "0" | no | true mints a new signing secret (returned once) |
+
+## `flows_endpoint_register`
+
+write · **needs --yes after the user confirms**
+
+Register the Pilot Status proxy as this Flow's `endpoint_uri` AT META via POST /v1/flows/{id}/endpoint — without it Meta refuses to publish a `data_exchange` Flow. Idempotent: a Flow already pointing at us answers 200 with no Graph write. ⚠️ Meta's write is a plain overwrite: if the Flow points somewhere else the default answer is 409 naming that URL; `confirmOverwrite: true` takes every exchange away from it — ask the user first. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. ⚠️ The answer carries `endpointUri`/`metaEndpointUri`, which embed the number's endpoint token — a credential: never echo them into a chat or a log. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `confirmOverwrite` | boolean \| "true" \| "false" \| "1" \| "0" | no | true overwrites an endpoint_uri that points elsewhere (default false → 409) |
+
+## `flows_meta_sync`
+
+write · **needs --yes after the user confirms**
+
+Mirror the key's WABA Flow catalogue from Meta NOW via POST /v1/flows/meta/sync, instead of waiting for the hourly sweep (a Flow made in Meta's Flow Manager is invisible to flows_list until then). Rewrites local Flow rows in bulk from Meta. Returns `{ created, updated, seen, truncated }` — `truncated: true` is the page ceiling, the rest arrives on the next run. One sync per number at a time: 429 with `Retry-After` while one is in flight; do not loop. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
+
+No arguments.

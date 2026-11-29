@@ -21,7 +21,7 @@ Connect (or reconnect with new credentials) the WhatsApp number to a Chatwoot ac
 | `instanceUrl` | string | yes | Base URL of the Chatwoot instance (e.g. https://app.chatwoot.com) |
 | `accountId` | string | yes | Chatwoot account id (numeric string) |
 | `userAccessToken` | string | yes | Chatwoot user access token (agent/admin api_access_token) |
-| `channelMode` | "auto" \| "api" \| "native" | no | Channel preference: auto (default — official numbers use the native whatsapp_cloud inbox, the rest an API mirror inbox), api (force the mirror inbox), native (force the whatsapp_cloud inbox when eligible) |
+| `channelMode` | "auto" \| "api" \| "native" | no | Channel preference: auto (default — always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set — Chatwoot Cloud is not supported) |
 
 ## `chatwoot_update`
 
@@ -36,7 +36,7 @@ Update the WhatsApp number's Chatwoot integration via PATCH /v1/chatwoot (requir
 | `accountId` | string | no | New Chatwoot account id |
 | `userAccessToken` | string | no | New Chatwoot access token |
 | `action` | string | no | reconnect = rebuild the inbox reusing the saved credentials |
-| `channelMode` | "auto" \| "api" \| "native" | no | Channel preference: auto (default — official numbers use the native whatsapp_cloud inbox, the rest an API mirror inbox), api (force the mirror inbox), native (force the whatsapp_cloud inbox when eligible) |
+| `channelMode` | "auto" \| "api" \| "native" | no | Channel preference: auto (default — always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set — Chatwoot Cloud is not supported) |
 
 ## `chatwoot_disconnect`
 

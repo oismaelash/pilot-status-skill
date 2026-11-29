@@ -6034,7 +6034,7 @@ var messagesGroup = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on Evolution (EVO/EVO_GO) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`)." + UTC_NOTE,
+  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`)." + UTC_NOTE,
   inputSchema: {
     ...dateRangeShape,
     ...paginationShape
@@ -6051,7 +6051,7 @@ var messagesUnread = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List unread inbound messages via GET /v1/messages/unread. `total` is the true unread count (the same the dashboard shows, from the conversation unread counters); the messages are the latest unread inbound per conversation (at most 100 per conversation), newest first. Paginate with `cursor`: pass the previous response's `nextCursor` (null = last page); page/pageSize still work. To check whether anything new arrived, call messages_unread_counts instead \u2014 it is far cheaper \u2014 and only then fetch messages with a small pageSize. Do not start a new call while the previous one is still running. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on Evolution (EVO/EVO_GO) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`)." + UTC_NOTE,
+  description: "List unread inbound messages via GET /v1/messages/unread. `total` is the true unread count (the same the dashboard shows, from the conversation unread counters); the messages are the latest unread inbound per conversation (at most 100 per conversation), newest first. Paginate with `cursor`: pass the previous response's `nextCursor` (null = last page); page/pageSize still work. To check whether anything new arrived, call messages_unread_counts instead \u2014 it is far cheaper \u2014 and only then fetch messages with a small pageSize. Do not start a new call while the previous one is still running. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`)." + UTC_NOTE,
   inputSchema: {
     ...paginationShape,
     cursor: external_exports.string().min(1).max(512).optional().describe("Keyset cursor: the `nextCursor` of the previous response. Do not combine with page > 1")
@@ -6118,7 +6118,7 @@ var messagesHistory = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Read the CONVERSATION history of the key's WhatsApp number via GET /v1/messages/history, newest first. Serves every provider (Evolution GO/v2 and Meta Cloud API alike) and covers both directions, including messages imported from the device on connect.\nDiffers from messages_list: that one lists SENT-message logs and their delivery status; this one is the chat thread itself. Filter by `startDate`/`endDate` (ISO-8601) over the provider timestamp \u2014 i.e. when the message actually happened, not when we ingested it. This is the right way to fetch old messages; the webhook does not replay history by default.\nReturns { messages, total, page, pageSize, totalPages }. Rows covered by the number's PII policy come back with content/media/peer nulled and `redacted: true` \u2014 the envelope is kept. Number-scoped API key required." + UTC_NOTE,
+  description: "Read the CONVERSATION history of the key's WhatsApp number via GET /v1/messages/history, newest first. Serves every provider (QR Code connections and Meta Cloud API alike) and covers both directions, including messages imported from the device on connect.\nDiffers from messages_list: that one lists SENT-message logs and their delivery status; this one is the chat thread itself. Filter by `startDate`/`endDate` (ISO-8601) over the provider timestamp \u2014 i.e. when the message actually happened, not when we ingested it. This is the right way to fetch old messages; the webhook does not replay history by default.\nReturns { messages, total, page, pageSize, totalPages }. Rows covered by the number's PII policy come back with content/media/peer nulled and `redacted: true` \u2014 the envelope is kept. Number-scoped API key required." + UTC_NOTE,
   inputSchema: {
     ...dateRangeShape,
     ...paginationShape,
@@ -6127,6 +6127,34 @@ var messagesHistory = defineTool({
   handler: (client, args) => client.get("/v1/messages/history", {
     query: pickQuery(args, ["startDate", "endDate", "page", "pageSize"])
   })
+});
+var messagesResend = defineTool({
+  name: "messages_resend",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Send a FAILED or CANCELED message again via POST /v1/messages/{id}/resend. It replays the original stored send request through the same path as messages_send, so it creates a NEW message (new id/correlationId), spends plan quota and is refused while the account is suspended; the original row stays untouched. A template is re-rendered as it is NOW. Errors: 404 MESSAGE_NOT_FOUND; 409 MESSAGE_NOT_RESENDABLE (QUEUED/SENT/DELIVERED/READ \u2014 still in flight or delivered, resending would duplicate it); 409 RESEND_ALREADY_IN_FLIGHT (resent moments ago); RESEND_SNAPSHOT_MISSING when the original request was not kept; RESEND_DELIVERY_WINDOW_EXPIRED when its `deliverUntil` already passed (e.g. an OTP). No body. Requires `messages:resend`. Number-scoped API key required.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Internal id of the FAILED or CANCELED message (from messages_list)")
+  },
+  handler: (client, args) => client.post(`/v1/messages/${encodeURIComponent(String(args.id))}/resend`)
+});
+var serviceWindowGet = defineTool({
+  name: "service_window_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Check whether the 24-hour customer-service window is OPEN for one contact on the credential's number, via GET /v1/service-window?destinationNumber=\u2026 \u2014 call it before a free-form (non-template) send on an official number. Returns `{ open, windowType, lastInboundAt, expiresAt }`. Official (Meta) numbers: `windowType: META_24H`, `open` = the contact messaged within 24 h; when closed only an approved template can be sent. QR numbers: `windowType: NONE` and `open` is ALWAYS true (no Meta restriction). Errors: 400 INVALID_DESTINATION. Requires `chat:read`. Number-scoped API key required." + UTC_NOTE,
+  inputSchema: {
+    destinationNumber: external_exports.string().min(1).describe("The contact's phone in E.164 (with or without +)")
+  },
+  handler: (client, args) => client.get("/v1/service-window", { query: { destinationNumber: String(args.destinationNumber) } })
 });
 var messageTools = [
   messagesSend,
@@ -6138,7 +6166,9 @@ var messageTools = [
   messagesUnread,
   messagesUnreadCounts,
   messagesMarkRead,
-  messagesTyping
+  messagesTyping,
+  messagesResend,
+  serviceWindowGet
 ];
 
 // ../mcp-tools/dist/tools/stories.js
@@ -6161,7 +6191,7 @@ var storiesSend = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Post a WhatsApp status (story) via POST /v1/stories: text (with background color, text color and font), image or video. Only works on CONNECTED Evolution Go numbers \u2014 not on Meta (official, Cloud API) numbers (400 NOT_SUPPORTED_FOR_META) nor other providers (400 NOT_SUPPORTED_FOR_PROVIDER); a disconnected number is 409 WHATSAPP_INSTANCE_NOT_CONNECTED. Charges 1 message, whatever the number of recipients. Without `recipients` it goes to the phone\'s status privacy audience (the contacts the phone\'s status privacy setting allows); with `recipients` only those numbers see it. Pass `deliverAt` to schedule it for later (charged only when it goes out; cancel with story_delete before then). Returns 202 {id, status, type, recipients, deliverAt} (recipients = "explicit" or "privacy"; deliverAt = ISO time or null when immediate); follow with story_get. The outcome also reaches your webhook as `message.sent` / `message.failed` with `type: "story"`. A role without permission gets 403 PERMISSION_DENIED. Number-scoped API key required.',
+  description: 'Post a WhatsApp status (story) via POST /v1/stories: text (with background color, text color and font), image or video. Only works on CONNECTED QR Code numbers (not every QR Code connection supports it) \u2014 not on Meta (official, Cloud API) numbers (400 NOT_SUPPORTED_FOR_META) nor other providers (400 NOT_SUPPORTED_FOR_PROVIDER); a disconnected number is 409 WHATSAPP_INSTANCE_NOT_CONNECTED. Charges 1 message, whatever the number of recipients. Without `recipients` it goes to the phone\'s status privacy audience (the contacts the phone\'s status privacy setting allows); with `recipients` only those numbers see it. Pass `deliverAt` to schedule it for later (charged only when it goes out; cancel with story_delete before then). Returns 202 {id, status, type, recipients, deliverAt} (recipients = "explicit" or "privacy"; deliverAt = ISO time or null when immediate); follow with story_get. The outcome also reaches your webhook as `message.sent` / `message.failed` with `type: "story"`. A role without permission gets 403 PERMISSION_DENIED. Number-scoped API key required.',
   inputSchema: {
     type: external_exports.enum(["text", "image", "video"]).describe("Story kind"),
     text: external_exports.string().min(1).max(700).optional().describe("Story text (1\u2013700 chars) \u2014 required when type is `text`, only for `text`"),
@@ -6329,6 +6359,8 @@ var leadTools = [leadsList, leadsGet];
 var CONFIG_AUTH_NOTE = " Needs the `integrations:manage` permission (workspace ADMIN or OWNER) \u2014 ANALYST and AGENT are refused.";
 var WRITE_NOTE = " This is a WRITE: it changes the workspace's configuration.";
 var LEAD_SCOPE_NOTE = " Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace.";
+var OFFICIAL_NUMBER_NOTE = " Ads and Lead Ads belong to ONE official (Cloud API / WABA) WhatsApp number: a number that is not official is refused with 422 ADS_REQUIRE_OFFICIAL_NUMBER (QR/Evolution numbers have no ads). A number-scoped key works on its own number; an account-wide key works on any number of the workspace.";
+var numberFilter = external_exports.string().min(1).optional().describe("restrict to one WhatsApp number id (must be inside the credential's scope and official); omitted = every number in scope");
 var ACCESS_NOTE = " There is no login/consent step: access comes from PARTNER SHARING \u2014 the advertiser adds the Pilot Status business portfolio (`partnerBusinessId`) as a partner in Meta Business Manager.";
 function path(base, id) {
   return `${base}/${encodeURIComponent(String(id))}`;
@@ -6343,9 +6375,9 @@ var adsAccountsList = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "List the Meta ad accounts connected to the workspace via GET /v1/ads/accounts, used to resolve ad, ad set and campaign NAMES for Click-to-WhatsApp and Lead Ads traffic. Returns {linked, candidates, partnerBusinessId, sharingLookup}. `linked[]` = {adAccountId, adAccountName, linkedAt, sharingActive}: sharingActive true = the partner grant is live, false = the advertiser revoked or never completed it, null = we could NOT check (Meta unavailable or not configured) \u2014 never report null as revoked. `candidates[]` = {adAccountId, adAccountName, accountStatus}: accounts already shared with Pilot Status that provably belong to this workspace's own ad traffic (a new workspace usually has none; it can still link its own act_ id with ads_accounts_link). `sharingLookup` is ok | unavailable | not_configured." + ACCESS_NOTE + " The advertiser must grant `ads_read` (view performance) on the ad account to that portfolio. Account-wide credential required (a number-scoped key is refused)." + CONFIG_AUTH_NOTE + UTC_NOTE,
-  inputSchema: {},
-  handler: (client) => client.get("/v1/ads/accounts")
+  description: "List the Meta ad accounts connected to the workspace's numbers via GET /v1/ads/accounts, used to resolve ad, ad set and campaign NAMES for Click-to-WhatsApp and Lead Ads traffic. Returns {linked, candidates, partnerBusinessId, sharingLookup}. `linked[]` = {adAccountId, adAccountName, whatsappNumberId, linkedAt, sharingActive} (whatsappNumberId = the number the account is linked to; null on a legacy workspace-wide link): sharingActive true = the partner grant is live, false = the advertiser revoked or never completed it, null = we could NOT check (Meta unavailable or not configured) \u2014 never report null as revoked. `candidates[]` = {adAccountId, adAccountName, accountStatus}: accounts already shared with Pilot Status that provably belong to this workspace's own ad traffic (a new workspace usually has none; it can still link its own act_ id with ads_accounts_link). `sharingLookup` is ok | unavailable | not_configured." + ACCESS_NOTE + " The advertiser must grant `ads_read` (view performance) on the ad account to that portfolio." + OFFICIAL_NUMBER_NOTE + CONFIG_AUTH_NOTE + UTC_NOTE,
+  inputSchema: { whatsappNumberId: numberFilter },
+  handler: (client, args) => client.get("/v1/ads/accounts", { query: pickQuery(args, ["whatsappNumberId"]) })
 });
 var adsAccountsLink = defineTool({
   name: "ads_accounts_link",
@@ -6355,9 +6387,17 @@ var adsAccountsLink = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Connect one Meta ad account to the workspace via POST /v1/ads/accounts, so its ads get names." + WRITE_NOTE + " The account must (1) be provably this workspace's \u2014 an ad from it reached this workspace's conversations, or it was linked before \u2014 else 409 AD_ACCOUNT_NOT_PROVEN; and (2) already be shared with the Pilot Status portfolio as a partner, else 409 AD_ACCOUNT_NOT_SHARED (tell the user to finish the partner grant in Meta Business Manager). 502 ADS_LOOKUP_UNAVAILABLE = Meta could not be asked, retry later; 503 ADS_NOT_CONFIGURED = the installation has no ads integration. Returns {link}. Account-wide credential required." + CONFIG_AUTH_NOTE,
-  inputSchema: { adAccountId },
-  handler: (client, args) => client.post("/v1/ads/accounts", { body: { adAccountId: args.adAccountId } })
+  description: "Connect one Meta ad account to ONE official WhatsApp number via POST /v1/ads/accounts, so its ads get names." + WRITE_NOTE + " The account must (1) be provably this number's \u2014 an ad from it brought a conversation to THIS number, or it was linked before \u2014 else 409 AD_ACCOUNT_NOT_PROVEN; and (2) already be shared with the Pilot Status portfolio as a partner, else 409 AD_ACCOUNT_NOT_SHARED (tell the user to finish the partner grant in Meta Business Manager). 502 ADS_LOOKUP_UNAVAILABLE = Meta could not be asked, retry later; 503 ADS_NOT_CONFIGURED = the installation has no ads integration; 409 AD_ACCOUNT_LINKED_TO_ANOTHER_NUMBER (with the current `whatsappNumberId`) = the account is already linked to another number of this workspace \u2014 unlink it there first; 403 NUMBER_NOT_IN_GRANT = the number is outside the credential's scope. Returns {link}." + OFFICIAL_NUMBER_NOTE + CONFIG_AUTH_NOTE,
+  inputSchema: {
+    adAccountId,
+    whatsappNumberId: external_exports.string().min(1).optional().describe("official WhatsApp number the account is linked to \u2014 REQUIRED with an account-wide (workspace) key; with a number-scoped key omit it (defaults to the key's number)")
+  },
+  handler: (client, args) => client.post("/v1/ads/accounts", {
+    body: {
+      adAccountId: args.adAccountId,
+      ...args.whatsappNumberId !== void 0 ? { whatsappNumberId: args.whatsappNumberId } : {}
+    }
+  })
 });
 var adsAccountsUnlink = defineTool({
   name: "ads_accounts_unlink",
@@ -6367,7 +6407,7 @@ var adsAccountsUnlink = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Disconnect one Meta ad account from the workspace via DELETE /v1/ads/accounts/{adAccountId}." + WRITE_NOTE + " Soft disconnect: names already resolved stay, but NEW ads of that account stop getting names. 404 NOT_FOUND when it is not linked. Confirm with the user before calling unless they explicitly asked. Account-wide credential required." + CONFIG_AUTH_NOTE,
+  description: "Disconnect one Meta ad account from the workspace via DELETE /v1/ads/accounts/{adAccountId}." + WRITE_NOTE + " Soft disconnect: names already resolved stay, but NEW ads of that account stop getting names. 404 NOT_FOUND when it is not linked \u2014 with a number-scoped key, also when it is linked to ANOTHER number. Confirm with the user before calling unless they explicitly asked." + OFFICIAL_NUMBER_NOTE + CONFIG_AUTH_NOTE,
   inputSchema: { adAccountId },
   handler: (client, args) => client.delete(path("/v1/ads/accounts", args.adAccountId))
 });
@@ -6396,9 +6436,9 @@ var leadPagesList = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "List the Facebook Pages linked for Meta Lead Ads capture, and the Pages that can be linked, via GET /v1/lead-pages. Returns {linked, candidates, configured, partnerBusinessId, candidatesLookup, eligibilityBlocker}. `linked[]` = {pageLinkId, pageId, pageName, whatsappNumberId, subscribedAt, subscriptionError, linkedAt, leadsCount}: subscribedAt null means Meta is NOT pushing new leads for that Page (subscriptionError says why; lead_pages_resync retries). `candidates[]` = {pageId, pageName, missingTasks}: Pages shared with Pilot Status whose owner business owns the WABA of one of the workspace's official numbers; missingTasks [] = ready to link, a list = Page tasks Pilot Status still lacks, null = could not check. `eligibilityBlocker` NO_OFFICIAL_NUMBER = no official (Meta) number to prove ownership, so there are no candidates. `candidatesLookup` is ok | unavailable | not_configured." + ACCESS_NOTE + LEAD_SCOPE_NOTE + CONFIG_AUTH_NOTE + UTC_NOTE,
-  inputSchema: {},
-  handler: (client) => client.get("/v1/lead-pages")
+  description: "List the Facebook Pages linked for Meta Lead Ads capture, and the Pages that can be linked, via GET /v1/lead-pages. Returns {linked, candidates, configured, partnerBusinessId, candidatesLookup, eligibilityBlocker}. `linked[]` = {pageLinkId, pageId, pageName, whatsappNumberId, subscribedAt, subscriptionError, linkedAt, leadsCount}: subscribedAt null means Meta is NOT pushing new leads for that Page (subscriptionError says why; lead_pages_resync retries). `candidates[]` = {pageId, pageName, missingTasks}: Pages shared with Pilot Status whose owner business owns the WABA of one of the workspace's official numbers; missingTasks [] = ready to link, a list = Page tasks Pilot Status still lacks, null = could not check. `eligibilityBlocker` NO_OFFICIAL_NUMBER = no official (Meta) number to prove ownership, so there are no candidates. `candidatesLookup` is ok | unavailable | not_configured." + ACCESS_NOTE + LEAD_SCOPE_NOTE + OFFICIAL_NUMBER_NOTE + CONFIG_AUTH_NOTE + UTC_NOTE,
+  inputSchema: { whatsappNumberId: numberFilter },
+  handler: (client, args) => client.get("/v1/lead-pages", { query: pickQuery(args, ["whatsappNumberId"]) })
 });
 var leadPagesLink = defineTool({
   name: "lead_pages_link",
@@ -6664,7 +6704,7 @@ var groupPin = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Provide the messageId and action ('pin' or 'unpin'). Supported on Meta Cloud API and Evolution GO; Evolution v2 does not support pinning group messages. Number-scoped API key required.",
+  description: "Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Provide the messageId and action ('pin' or 'unpin'). Supported on Meta Cloud API and on QR Code connections; some QR Code connections do not support pinning group messages. Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     messageId: external_exports.string().min(1).describe("Provider message id to pin/unpin"),
@@ -6686,10 +6726,25 @@ var newslettersList = defineTool({
   inputSchema: {},
   handler: (client) => client.get("/v1/newsletters")
 });
+var groupLeave = defineTool({
+  name: "group_leave",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Leave a WhatsApp group (close it, for a Meta group) via DELETE /v1/groups/{groupId}. The number stops receiving the group's messages and cannot rejoin without a new invite. Returns `{ success: true }`. Errors: 400 FEATURE_NOT_SUPPORTED when the number's provider cannot leave groups. Requires `groups:manage`. Number-scoped API key required. Confirm with the user first.",
+  inputSchema: {
+    groupId: groupIdParam
+  },
+  handler: (client, args) => client.delete(groupPath(args.groupId))
+});
 var groupTools = [
   groupsList,
   groupsCreate,
   groupInfo,
+  groupLeave,
   groupParticipantsAdd,
   groupParticipantsRemove,
   groupParticipantsPromote,
@@ -6697,239 +6752,6 @@ var groupTools = [
   groupInvite,
   groupPin,
   newslettersList
-];
-
-// ../mcp-tools/dist/tools/numbers.js
-var numbersList = defineTool({
-  name: "numbers_list",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "List all WhatsApp numbers for the tenant via GET /v1/numbers, including per-connection state and aggregate connection status. Works with tenant- or number-scoped keys. Soft-deleted numbers are HIDDEN here even while they are still restorable, so a number missing from this list is not necessarily gone: within 30 days of a numbers_delete it can still be recovered with numbers_restore using the id the delete was called with. Meta (Cloud API) items carry a `coexistence` block \u2014 see numbers_get for how to read it.",
-  inputSchema: {},
-  handler: (client) => client.get("/v1/numbers")
-});
-var numbersGet = defineTool({
-  name: "numbers_get",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number / instance id"),
-    refresh: zBool.optional().describe("Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only)")
-  },
-  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}`, {
-    query: args.refresh ? { refresh: "1" } : void 0
-  })
-});
-var numbersCreate = defineTool({
-  name: "numbers_create",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: true
-  },
-  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it; `instance` (and `instance.id`) is the provider connection, not the number id. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete.",
-  inputSchema: {
-    name: external_exports.string().min(1).max(60).describe("Display name for the number"),
-    number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits"),
-    linkToApiKey: zBool.optional().describe("Link the new number to the calling number-scoped key (default true for number keys)"),
-    historyImportEnabled: zBool.optional().describe("Import the device history the provider dumps on connect (default TRUE). Decide it HERE: the dump is a one-off burst right after the connection and cannot be requested later, so turning it off with numbers_settings_update after creating races it."),
-    webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
-    ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
-    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there).")
-  },
-  handler: (client, args) => {
-    const { historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend, ...rest } = args;
-    const settings = {};
-    if (historyImportEnabled !== void 0)
-      settings.historyImportEnabled = historyImportEnabled;
-    if (webhookHistoricalMessages !== void 0) {
-      settings.webhookHistoricalMessages = webhookHistoricalMessages;
-    }
-    if (ignoreNewsletters !== void 0)
-      settings.ignoreNewsletters = ignoreNewsletters;
-    if (markReadOnSend !== void 0)
-      settings.markReadOnSend = markReadOnSend;
-    return client.post("/v1/numbers", {
-      body: { ...rest, ...Object.keys(settings).length ? { settings } : {} }
-    });
-  }
-});
-var numbersDelete = defineTool({
-  name: "numbers_delete",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: true,
-    openWorldHint: true
-  },
-  description: "Delete a WhatsApp number / instance via DELETE /v1/numbers/{id}. This is a REVERSIBLE 30-day soft delete, not a wipe: the row is kept and the response returns `{ ok, restorableUntil }` \u2014 an ISO-8601 deadline until which numbers_restore brings the number back. After that deadline a background job purges it for good. What is NOT reversible is the CONNECTION: the paired device is logged out immediately, so a restored number comes back DISCONNECTED and has to be re-paired with numbers_connect (or re-provisioned at Meta). Message history, templates, webhooks and API keys survive the window and are only destroyed at purge time. Does NOT reduce your paid number capacity \u2014 the freed slot stays available to reconnect another number within the current billing cycle; to lower paid capacity, schedule a reduction with subscription_extra_numbers_remove (applies next cycle). IMPORTANT for delete-and-recreate flows: while the number sits in the window, re-creating the SAME phone with numbers_create fails with 409 `NUMBER_SOFT_DELETED` (the body carries `numberId` and `restorableUntil`). Recover it with numbers_restore, or destroy it immediately \u2014 and irreversibly \u2014 with numbers_purge (DELETE /v1/numbers/{id}/purge).",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
-  },
-  handler: (client, args) => client.delete(`/v1/numbers/${encodeURIComponent(String(args.id))}`)
-});
-var numbersRestore = defineTool({
-  name: "numbers_restore",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is still inside its 30-day recovery window (the `restorableUntil` the delete returned). Returns `{ ok, requiresReconnect: true }`. \u26A0\uFE0F It restores the number's RECORD, not its connection: the device was logged out when the number was deleted, so after restoring you must re-pair it \u2014 numbers_connect for an unofficial (QR) number, or re-provisioning at Meta for a Cloud API one. Do not tell the user the number is working again until it reconnects. Errors: 404 when the id is unknown, was never deleted, or the 30 days have already elapsed (past the window it is indistinguishable from not existing, and there is NO way back \u2014 a purged number must be created again from scratch); 409 `NUMBER_ALREADY_ACTIVE` when the same phone has meanwhile been reconnected somewhere else, in which case restoring is impossible and the existing active number is the one to use.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number id that was soft-deleted")
-  },
-  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/restore`)
-});
-var numbersPurge = defineTool({
-  name: "numbers_purge",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: true,
-    openWorldHint: true
-  },
-  description: "PERMANENTLY destroy a WhatsApp number via DELETE /v1/numbers/{id}/purge \u2014 IRREVERSIBLE, there is no restore afterwards. Unlike numbers_delete (a 30-day soft delete), this erases the number and everything hanging from it right away: message history, chats, templates, webhooks scoped to it and its API keys, and it deregisters a Meta number at Meta. Accepts a number that is already in the recovery window (the usual case: numbers_delete, then numbers_purge) or an active one. Use it when the SAME phone must be created again right now \u2014 numbers_create answers 409 `NUMBER_SOFT_DELETED` while the deleted row is still inside the window. Billing is the same as after numbers_delete, so never purge to save money: on Pay As You Go a deleted number is already out of the next cycle's charge, and on the other plans paid capacity only drops through subscription_extra_numbers_remove. Returns `{ ok: true }`. Errors: 403 `PERMISSION_DENIED` unless the consenting user is the workspace OWNER; 404 when the id is unknown or was already purged. Always confirm with the user before calling it.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number id (active or already soft-deleted)")
-  },
-  handler: (client, args) => client.delete(`/v1/numbers/${encodeURIComponent(String(args.id))}/purge`)
-});
-var numbersStatus = defineTool({
-  name: "numbers_status",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: true
-  },
-  description: "Get the live connection state of a WhatsApp number via GET /v1/numbers/{id}/status (e.g. OPEN, CONNECTING, CLOSE). A Meta number still inside the Embedded Signup dialog answers PENDING, and EXPIRED once that window closed without completion.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
-  },
-  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/status`)
-});
-var numbersConnect = defineTool({
-  name: "numbers_connect",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: true
-  },
-  description: "Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode } \u2014 scan the QR in WhatsApp, or type the pairing code under 'Link with phone number'. Returns 409 if the number is already connected (state OPEN). Not applicable to Meta Cloud API numbers.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
-  },
-  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/connect`)
-});
-var numbersRemotePairing = defineTool({
-  name: "numbers_remote_pairing",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: true
-  },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their browser to finish connecting (POST /v1/numbers/remote-pairing). Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta \u2014 Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta \u2014 Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 Unofficial (Pilot Status QR): `provider:"PILOT_STATUS"` \u2014 `name` AND `number` are REQUIRED; the link shows a QR / pairing code.\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
-  inputSchema: {
-    provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
-    metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
-    name: external_exports.string().min(1).max(60).optional().describe("Display name (required for PILOT_STATUS; optional label for META)"),
-    number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").optional().describe("Phone in E.164 digits (required for PILOT_STATUS)"),
-    redirectUrl: external_exports.string().url().optional().describe("Where to send the user after connecting"),
-    externalRef: external_exports.string().max(200).optional().describe("Your own reference id, echoed back")
-  },
-  handler: (client, args) => client.post("/v1/numbers/remote-pairing", { body: args })
-});
-var numbersCheck = defineTool({
-  name: "numbers_check",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: true
-  },
-  description: "Check whether one or more phone numbers exist on WhatsApp via POST /v1/numbers/check. ONLY for non-official (Evolution GO/v2) numbers \u2014 Meta Cloud API numbers return 400 NOT_SUPPORTED_FOR_META. For Brazilian (+55) mobile numbers it double-checks the 9th-digit variant to avoid false negatives. Returns results[] with { input, exists, number (the registered WhatsApp digits to send to, or null), name }.",
-  inputSchema: {
-    numbers: external_exports.array(external_exports.string().min(1)).min(1).max(20).optional().describe("Phone numbers to check (1\u201320, E.164 digits). Provide this OR `number`."),
-    number: external_exports.string().min(1).optional().describe("A single phone number to check (E.164 digits). Alternative to `numbers`.")
-  },
-  handler: (client, args) => client.post("/v1/numbers/check", { body: args })
-});
-var goFlag = (what) => zBool.nullable().optional().describe(`${what}. null = volta ao default do provider.`);
-var numbersSettingsUpdate = defineTool({
-  name: "numbers_settings_update",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: true,
-    openWorldHint: true
-  },
-  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and Evolution's `syncFullHistory` does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT an Evolution GO field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (Evolution GO / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Field names are the GO dialect \u2014 NOT the v2 `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.",
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number id"),
-    historyImportEnabled: zBool.optional().describe("Import the provider's on-connect history dump into the chat (default TRUE). On an already-connected number this only affects the NEXT connection: the history of the one that already happened cannot be fetched again."),
-    webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
-    ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
-    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there)."),
-    alwaysOnline: goFlag("Keep the WhatsApp presence permanently online"),
-    rejectCall: goFlag("Auto-reject incoming calls"),
-    msgRejectCall: external_exports.string().max(1e3).nullable().optional().describe("Text replied when a call is rejected (empty = no reply). null = provider default."),
-    readMessages: goFlag("Mark every received message as read"),
-    ignoreGroups: goFlag("Drop group messages inside the provider (GO dialect: ignoreGroups)"),
-    ignoreStatus: goFlag("Drop status/stories updates")
-  },
-  handler: (client, args) => {
-    const { id, ...rest } = args;
-    const settings = {};
-    for (const [key, value] of Object.entries(rest)) {
-      if (value !== void 0)
-        settings[key] = value;
-    }
-    return client.patch(`/v1/numbers/${encodeURIComponent(String(id))}`, {
-      body: { settings }
-    });
-  }
-});
-var numbersPay = defineTool({
-  name: "numbers_pay",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: true
-  },
-  description: 'Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay and resume sending from it. \u26A0\uFE0F This CHARGES MONEY right away (wallet credits first, then the saved card): confirm with the user before calling it. Use it when a number has `extraChargeUnpaidSince` set (numbers_list / numbers_get) or a send was refused with `409 NUMBER_BLOCKED` and `reason: "extra_charge_unpaid"`: the extra number is charged when a number first connects, and a refused charge blocks sending from that number until it is paid. Returns `{ ok, status }`: `paid` (one extra was bought, the block is lifted) or `not_required` (nothing is owed for this number; safe to call again). Errors: 402 `PAYMENT_FAILED` (the saved card was refused: the user must fix or replace the card) or `INSUFFICIENT_FUNDS` (no balance and no usable card: top up the wallet or save a card, either one retries the charge by itself); 502 `PAYMENT_PROVIDER_ERROR` (the charge could not be confirmed; it is retried automatically, do NOT call again in a loop); 409 `PAYMENT_IN_PROGRESS` (another payment for this workspace is running, retry in a few seconds); 404 `NUMBER_NOT_FOUND`; 403 when the key is number-scoped or lacks `billing:manage` (with an OAuth token only the workspace OWNER has it). A number connected by QR code that stays unpaid for 7 days is disconnected (`extraChargeDisconnectAt`); a Meta Cloud API number is not, it stays blocked.',
-  inputSchema: {
-    id: external_exports.string().min(1).describe("WhatsApp number id whose extra-number charge is unpaid")
-  },
-  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/pay`)
-});
-var numberTools = [
-  numbersList,
-  numbersGet,
-  numbersCreate,
-  numbersDelete,
-  numbersRestore,
-  numbersPurge,
-  numbersPay,
-  numbersStatus,
-  numbersConnect,
-  numbersRemotePairing,
-  numbersCheck,
-  numbersSettingsUpdate
 ];
 
 // ../mcp-tools/dist/lib/confirm-token.js
@@ -7078,6 +6900,300 @@ function defineConfirmedTool(spec) {
     }
   };
 }
+
+// ../mcp-tools/dist/tools/numbers.js
+var numbersList = defineTool({
+  name: "numbers_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "List all WhatsApp numbers for the tenant via GET /v1/numbers, including per-connection state and aggregate connection status. Needs an account-wide credential: a tenant key, a full-tenant OAuth grant, or an account key with x-workspace-id whose member is not limited to specific numbers (x-whatsapp-number-id does not change this); number keys and per-number grants get 403 NUMBER_SCOPE_NOT_ALLOWED. Soft-deleted numbers are HIDDEN here even while they are still restorable, so a number missing from this list is not necessarily gone: within 30 days of a numbers_delete it can still be recovered with numbers_restore using the id the delete was called with. Meta (Cloud API) items carry a `coexistence` block \u2014 see numbers_get for how to read it.",
+  inputSchema: {},
+  handler: (client) => client.get("/v1/numbers")
+});
+var numbersGet = defineTool({
+  name: "numbers_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number / instance id"),
+    refresh: zBool.optional().describe("Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only)")
+  },
+  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}`, {
+    query: args.refresh ? { refresh: "1" } : void 0
+  })
+});
+var numbersCreate = defineTool({
+  name: "numbers_create",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it; `instance` (and `instance.id`) is the provider connection, not the number id. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete.",
+  inputSchema: {
+    name: external_exports.string().min(1).max(60).describe("Display name for the number"),
+    number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits"),
+    linkToApiKey: zBool.optional().describe("Link the new number to the calling number-scoped key (default true for number keys)"),
+    historyImportEnabled: zBool.optional().describe("Import the device history the provider dumps on connect (default TRUE). Decide it HERE: the dump is a one-off burst right after the connection and cannot be requested later, so turning it off with numbers_settings_update after creating races it."),
+    webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
+    ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
+    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there).")
+  },
+  handler: (client, args) => {
+    const { historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend, ...rest } = args;
+    const settings = {};
+    if (historyImportEnabled !== void 0)
+      settings.historyImportEnabled = historyImportEnabled;
+    if (webhookHistoricalMessages !== void 0) {
+      settings.webhookHistoricalMessages = webhookHistoricalMessages;
+    }
+    if (ignoreNewsletters !== void 0)
+      settings.ignoreNewsletters = ignoreNewsletters;
+    if (markReadOnSend !== void 0)
+      settings.markReadOnSend = markReadOnSend;
+    return client.post("/v1/numbers", {
+      body: { ...rest, ...Object.keys(settings).length ? { settings } : {} }
+    });
+  }
+});
+var numbersDelete = defineTool({
+  name: "numbers_delete",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Delete a WhatsApp number / instance via DELETE /v1/numbers/{id}. This is a REVERSIBLE 30-day soft delete, not a wipe: the row is kept and the response returns `{ ok, restorableUntil }` \u2014 an ISO-8601 deadline until which numbers_restore brings the number back. After that deadline a background job purges it for good. What is NOT reversible is the CONNECTION: the paired device is logged out immediately, so a restored number comes back DISCONNECTED and has to be re-paired with numbers_connect (or re-provisioned at Meta). Message history, templates, webhooks and API keys survive the window and are only destroyed at purge time. Does NOT reduce your paid number capacity \u2014 the freed slot stays available to reconnect another number within the current billing cycle; to lower paid capacity, schedule a reduction with subscription_extra_numbers_remove (applies next cycle). IMPORTANT for delete-and-recreate flows: while the number sits in the window, re-creating the SAME phone with numbers_create fails with 409 `NUMBER_SOFT_DELETED` (the body carries `numberId` and `restorableUntil`). Recover it with numbers_restore, or destroy it immediately \u2014 and irreversibly \u2014 with numbers_purge (DELETE /v1/numbers/{id}/purge).",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
+  },
+  handler: (client, args) => client.delete(`/v1/numbers/${encodeURIComponent(String(args.id))}`)
+});
+var numbersRestore = defineTool({
+  name: "numbers_restore",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is still inside its 30-day recovery window (the `restorableUntil` the delete returned). Returns `{ ok, requiresReconnect: true }`. \u26A0\uFE0F It restores the number's RECORD, not its connection: the device was logged out when the number was deleted, so after restoring you must re-pair it \u2014 numbers_connect for an unofficial (QR) number, or re-provisioning at Meta for a Cloud API one. Do not tell the user the number is working again until it reconnects. Errors: 404 when the id is unknown, was never deleted, or the 30 days have already elapsed (past the window it is indistinguishable from not existing, and there is NO way back \u2014 a purged number must be created again from scratch); 409 `NUMBER_ALREADY_ACTIVE` when the same phone has meanwhile been reconnected somewhere else, in which case restoring is impossible and the existing active number is the one to use.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id that was soft-deleted")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/restore`)
+});
+var numbersPurge = defineConfirmedTool({
+  name: "numbers_purge",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "PERMANENTLY destroy a WhatsApp number via DELETE /v1/numbers/{id}/purge \u2014 IRREVERSIBLE, there is no restore afterwards. Unlike numbers_delete (a 30-day soft delete), this erases the number and everything hanging from it right away: message history, chats, templates, webhooks scoped to it and its API keys, and it deregisters a Meta number at Meta. Accepts a number that is already in the recovery window (the usual case: numbers_delete, then numbers_purge) or an active one. Use it when the SAME phone must be created again right now \u2014 numbers_create answers 409 `NUMBER_SOFT_DELETED` while the deleted row is still inside the window. Billing is the same as after numbers_delete, so never purge to save money: on Pay As You Go a deleted number is already out of the next cycle's charge, and on the other plans paid capacity only drops through subscription_extra_numbers_remove. Returns `{ ok: true }`. Errors: 403 `PERMISSION_DENIED` unless the consenting user is the workspace OWNER; 404 when the id is unknown or was already purged. The preview reads GET /v1/numbers/{id} (a number already soft-deleted may answer 404 there; the purge itself still accepts it).",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id (active or already soft-deleted)")
+  },
+  preview: async (client, args) => {
+    let number = null;
+    try {
+      number = await client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}`);
+    } catch {
+      number = null;
+    }
+    return {
+      action: "PURGE_NUMBER",
+      id: args.id,
+      number,
+      effects: [
+        "The number, its message history, chats, templates, scoped webhooks and API keys are erased now",
+        "A Meta Cloud API number is deregistered at Meta"
+      ],
+      reversible: false,
+      undo: "None \u2014 a purged number must be created again from scratch"
+    };
+  },
+  execute: (client, args) => client.delete(`/v1/numbers/${encodeURIComponent(String(args.id))}/purge`)
+});
+var numbersLogout = defineTool({
+  name: "numbers_logout",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Log a WhatsApp number's paired device out via POST /v1/numbers/{id}/logout WITHOUT deleting the number (unlike numbers_delete): the number goes off the air for everyone until it is paired again with numbers_connect (QR) or re-provisioned at Meta. `id` accepts the number id or one of its instance ids. Returns `{ ok: true, instances: [{ instanceId, ok, error? }] }` \u2014 read each item, a provider failure is per instance. Errors: 404 when the id is unknown or outside the credential's grant. Requires `numbers:connect` (ADMIN and up). Confirm with the user first.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id (or instance id) to log out")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/logout`)
+});
+var numbersMetaCreate = defineTool({
+  name: "numbers_meta_create",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Add an official Meta Cloud API number with credentials the caller ALREADY holds, via POST /v1/numbers/meta (manual onboarding \u2014 typically a reseller with its own WABA and system-user token). Without credentials, use numbers_remote_pairing with provider META (Embedded Signup) instead. Returns 201 `{ number, webhook: { url, verifyToken, routedToPilot }, linkedApiKeyId: null }`: configure `webhook.url` + `verifyToken` in your Meta app UNLESS `routedToPilot` is true. \u26A0\uFE0F `routeWebhooksToPilot: true` re-points the WHOLE WABA's webhook callback to Pilot Status, away from whatever the app uses today \u2014 ask first. Capacity is checked like numbers_create (402 PLAN_NUMBER_LIMIT_REACHED / INSUFFICIENT_FUNDS). Errors: 409 when the number already exists; 403 for a number-scoped key or a per-number OAuth grant (NUMBERS_GRANT_NOT_ALLOWED). Requires `numbers:connect` (ADMIN and up). The access token and app secret are secrets: never echo them." + OAUTH_SECRET_AUDIT_NOTE,
+  inputSchema: {
+    name: external_exports.string().min(1).max(60).describe("Display name of the number in Pilot Status"),
+    number: external_exports.string().min(8).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits (+ optional)"),
+    metaPhoneId: external_exports.string().min(1).describe("Meta phone number id"),
+    metaWabaId: external_exports.string().min(1).describe("WhatsApp Business Account id"),
+    metaAccessToken: external_exports.string().min(1).describe("System-user access token with whatsapp_business_messaging"),
+    metaAppSecret: external_exports.string().min(1).describe("App secret of the Meta app (verifies webhook signatures)"),
+    metaAppId: external_exports.string().min(1).describe("Meta app id"),
+    routeWebhooksToPilot: zBool.optional().describe("true subscribes the WHOLE WABA to Pilot Status's webhook callback (default false)")
+  },
+  handler: (client, args) => {
+    const { routeWebhooksToPilot, ...rest } = args;
+    return client.post("/v1/numbers/meta", {
+      body: { ...rest, ...routeWebhooksToPilot === void 0 ? {} : { routeWebhooksToPilot } }
+    });
+  }
+});
+var numbersStatus = defineTool({
+  name: "numbers_status",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Get the live connection state of a WhatsApp number via GET /v1/numbers/{id}/status (e.g. OPEN, CONNECTING, CLOSE). A Meta number still inside the Embedded Signup dialog answers PENDING, and EXPIRED once that window closed without completion.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
+  },
+  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/status`)
+});
+var numbersConnect = defineTool({
+  name: "numbers_connect",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode } \u2014 scan the QR in WhatsApp, or type the pairing code under 'Link with phone number'. Returns 409 if the number is already connected (state OPEN). Not applicable to Meta Cloud API numbers.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
+  },
+  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/connect`)
+});
+var numbersRemotePairing = defineTool({
+  name: "numbers_remote_pairing",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their browser to finish connecting (POST /v1/numbers/remote-pairing). Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta \u2014 Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta \u2014 Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 Unofficial (Pilot Status QR): `provider:"PILOT_STATUS"` \u2014 `name` AND `number` are REQUIRED; the link shows a QR / pairing code.\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
+  inputSchema: {
+    provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
+    metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
+    name: external_exports.string().min(1).max(60).optional().describe("Display name (required for PILOT_STATUS; optional label for META)"),
+    number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").optional().describe("Phone in E.164 digits (required for PILOT_STATUS)"),
+    redirectUrl: external_exports.string().url().optional().describe("Where to send the user after connecting"),
+    externalRef: external_exports.string().max(200).optional().describe("Your own reference id, echoed back")
+  },
+  handler: (client, args) => client.post("/v1/numbers/remote-pairing", { body: args })
+});
+var numbersCheck = defineTool({
+  name: "numbers_check",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Check whether one or more phone numbers exist on WhatsApp via POST /v1/numbers/check. ONLY for unofficial (QR Code) numbers \u2014 Meta Cloud API numbers return 400 NOT_SUPPORTED_FOR_META. For Brazilian (+55) mobile numbers it double-checks the 9th-digit variant to avoid false negatives. Returns results[] with { input, exists, number (the registered WhatsApp digits to send to, or null), name }.",
+  inputSchema: {
+    numbers: external_exports.array(external_exports.string().min(1)).min(1).max(20).optional().describe("Phone numbers to check (1\u201320, E.164 digits). Provide this OR `number`."),
+    number: external_exports.string().min(1).optional().describe("A single phone number to check (E.164 digits). Alternative to `numbers`.")
+  },
+  handler: (client, args) => client.post("/v1/numbers/check", { body: args })
+});
+var goFlag = (what) => zBool.nullable().optional().describe(`${what}. null = provider default.`);
+var numbersSettingsUpdate = defineTool({
+  name: "numbers_settings_update",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and Evolution's `syncFullHistory` does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT a provider field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (QR Code / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Use exactly these field names \u2014 NOT `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id"),
+    historyImportEnabled: zBool.optional().describe("Import the provider's on-connect history dump into the chat (default TRUE). On an already-connected number this only affects the NEXT connection: the history of the one that already happened cannot be fetched again."),
+    webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
+    ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
+    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there)."),
+    alwaysOnline: goFlag("Keep the WhatsApp presence permanently online"),
+    rejectCall: goFlag("Auto-reject incoming calls"),
+    msgRejectCall: external_exports.string().max(1e3).nullable().optional().describe("Text replied when a call is rejected (empty = no reply). null = provider default."),
+    readMessages: goFlag("Mark every received message as read"),
+    ignoreGroups: goFlag("Drop group messages inside the provider (field name: ignoreGroups)"),
+    ignoreStatus: goFlag("Drop status/stories updates")
+  },
+  handler: (client, args) => {
+    const { id, ...rest } = args;
+    const settings = {};
+    for (const [key, value] of Object.entries(rest)) {
+      if (value !== void 0)
+        settings[key] = value;
+    }
+    return client.patch(`/v1/numbers/${encodeURIComponent(String(id))}`, {
+      body: { settings }
+    });
+  }
+});
+var numbersPay = defineTool({
+  name: "numbers_pay",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: 'Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay and resume sending from it. \u26A0\uFE0F This CHARGES MONEY right away (wallet credits first, then the saved card): confirm with the user before calling it. Use it when a number has `extraChargeUnpaidSince` set (numbers_list / numbers_get) or a send was refused with `409 NUMBER_BLOCKED` and `reason: "extra_charge_unpaid"`: the extra number is charged when a number first connects, and a refused charge blocks sending from that number until it is paid. Returns `{ ok, status }`: `paid` (one extra was bought, the block is lifted) or `not_required` (nothing is owed for this number; safe to call again). Errors: 402 `PAYMENT_FAILED` (the saved card was refused: the user must fix or replace the card) or `INSUFFICIENT_FUNDS` (no balance and no usable card: top up the wallet or save a card, either one retries the charge by itself); 502 `PAYMENT_PROVIDER_ERROR` (the charge could not be confirmed; it is retried automatically, do NOT call again in a loop); 409 `PAYMENT_IN_PROGRESS` (another payment for this workspace is running, retry in a few seconds); 404 `NUMBER_NOT_FOUND`; 403 when the key is number-scoped or lacks `billing:manage` (with an OAuth token only the workspace OWNER has it). A number connected by QR code that stays unpaid for 7 days is disconnected (`extraChargeDisconnectAt`); a Meta Cloud API number is not, it stays blocked.',
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id whose extra-number charge is unpaid")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/pay`)
+});
+var numberTools = [
+  numbersList,
+  numbersGet,
+  numbersCreate,
+  numbersDelete,
+  numbersRestore,
+  numbersPurge,
+  numbersLogout,
+  numbersMetaCreate,
+  numbersPay,
+  numbersStatus,
+  numbersConnect,
+  numbersRemotePairing,
+  numbersCheck,
+  numbersSettingsUpdate
+];
 
 // ../mcp-tools/dist/tools/templates.js
 var examplesField = external_exports.record(external_exports.string()).describe('Required. Example values keyed by variable name \u2014 one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example.');
@@ -7395,17 +7511,137 @@ var flowsEndpointKeyRotate = defineTool({
     body: args.confirm === void 0 ? {} : { confirm: args.confirm }
   })
 });
+var flowsJsonGet = defineTool({
+  name: "flows_json_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Read back the Flow JSON document this Flow currently has ON META via GET /v1/flows/{id}/json \u2014 the source of truth after flows_json_upload, not a local copy. Use it before editing a Flow to start from what Meta really holds. `id` is the LOCAL Flow id. Requires `flows:read`. Number-scoped API key required; the number is the key's, never an argument." + FLOW_ERRORS_NOTE,
+  inputSchema: {
+    id: flowIdField
+  },
+  handler: (client, args) => client.get(`/v1/flows/${encodeURIComponent(String(args.id))}/json`)
+});
+var flowsPreview = defineTool({
+  name: "flows_preview",
+  annotations: {
+    readOnlyHint: false,
+    // Not destructive (owner, 2026-11-28: "Desmarcar (Recommended)"): it only mints a link;
+    // `invalidate: true` revokes a preview link, no data is lost. The real-endpoint call on a
+    // data_exchange Flow is covered by openWorldHint.
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/preview \u2014 works on a DRAFT, so use it BEFORE flows_publish (publishing is irreversible). Returns `{ previewUrl, expiresAt, requiresLogin: false, warning }`. \u26A0\uFE0F The link needs NO login: it is a bearer link to the form \u2014 share it only with whom the user chooses, and never paste it into a public place. \u26A0\uFE0F It is NOT a sandbox: on a `data_exchange` Flow the preview calls the real endpoint and the customer's webhook. `invalidate: true` revokes the previous link and mints a new one. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  inputSchema: {
+    id: flowIdField,
+    invalidate: zBool.optional().describe("true revokes the current preview link and mints a new one (default false)")
+  },
+  handler: (client, args) => client.post(`/v1/flows/${encodeURIComponent(String(args.id))}/preview`, {
+    body: args.invalidate === void 0 ? {} : { invalidate: args.invalidate }
+  })
+});
+var flowsTracesList = defineTool({
+  name: "flows_traces_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "List what the Pilot Status proxy saw on this Flow's `data_exchange` calls, most recent first, via GET /v1/flows/{id}/traces: action, screen, outcome, the customer webhook's HTTP status and duration, and on failures the exchange bodies (withheld on a RELAY_ONLY number). Use it to prove whether a failing Flow is the customer's backend. NOT paginated (one capped tail; `page`/`pageSize` are refused with 400). Traces live ~24 hours: an empty list carries a retention `notice` and may mean the calls aged out, not that none happened. Requires `flows:read`. Number-scoped API key required." + FLOW_ERRORS_NOTE + UTC_NOTE,
+  inputSchema: {
+    id: flowIdField
+  },
+  handler: (client, args) => client.get(`/v1/flows/${encodeURIComponent(String(args.id))}/traces`)
+});
+var FLOW_ENDPOINT_SECRET_NOTE = " \u26A0\uFE0F The answer carries `endpointUri`/`metaEndpointUri`, which embed the number's endpoint token \u2014 a credential: never echo them into a chat or a log.";
+var flowsEndpointGet = defineTool({
+  name: "flows_endpoint_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Read the `data_exchange` destination of ONE Flow via GET /v1/flows/{id}/endpoint: where Pilot Status forwards decrypted exchanges (the customer's `url`), whether a signing secret exists (`hasSecret`), our proxy URL, what Meta has registered, whether the two diverge (`drift`), `numberHasKey` and `warnings`. `numberHasKey: false` means Meta can never call the endpoint \u2014 create the key first with flows_endpoint_key_rotate. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ENDPOINT_SECRET_NOTE + FLOW_ERRORS_NOTE,
+  inputSchema: {
+    id: flowIdField
+  },
+  handler: (client, args) => client.get(`/v1/flows/${encodeURIComponent(String(args.id))}/endpoint`)
+});
+var flowsEndpointSet = defineTool({
+  name: "flows_endpoint_set",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Store the customer's webhook that receives this Flow's decrypted `data_exchange` calls, via PUT /v1/flows/{id}/endpoint (PUT and PATCH are the same operation). `url: null` CLEARS the destination and keeps the secret; `rotateSecret: true` mints a new signing secret. The `secret` comes back ONLY on the response that minted it (store it now); `secret: null` means one already existed and was kept. \u26A0\uFE0F This does NOT touch Meta: to route the Flow through Pilot Status, call flows_endpoint_register afterwards \u2014 read `drift`/`warnings` in the answer. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ENDPOINT_SECRET_NOTE + FLOW_ERRORS_NOTE,
+  inputSchema: {
+    id: flowIdField,
+    url: external_exports.string().url().nullable().describe("HTTPS URL of the customer's webhook, or null to clear the destination"),
+    rotateSecret: zBool.optional().describe("true mints a new signing secret (returned once)")
+  },
+  handler: (client, args) => client.put(`/v1/flows/${encodeURIComponent(String(args.id))}/endpoint`, {
+    body: {
+      url: args.url,
+      ...args.rotateSecret === void 0 ? {} : { rotateSecret: args.rotateSecret }
+    }
+  })
+});
+var flowsEndpointRegister = defineTool({
+  name: "flows_endpoint_register",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Register the Pilot Status proxy as this Flow's `endpoint_uri` AT META via POST /v1/flows/{id}/endpoint \u2014 without it Meta refuses to publish a `data_exchange` Flow. Idempotent: a Flow already pointing at us answers 200 with no Graph write. \u26A0\uFE0F Meta's write is a plain overwrite: if the Flow points somewhere else the default answer is 409 naming that URL; `confirmOverwrite: true` takes every exchange away from it \u2014 ask the user first. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ENDPOINT_SECRET_NOTE + FLOW_ERRORS_NOTE,
+  inputSchema: {
+    id: flowIdField,
+    confirmOverwrite: zBool.optional().describe("true overwrites an endpoint_uri that points elsewhere (default false \u2192 409)")
+  },
+  handler: (client, args) => client.post(`/v1/flows/${encodeURIComponent(String(args.id))}/endpoint`, {
+    body: args.confirmOverwrite === void 0 ? {} : { confirmOverwrite: args.confirmOverwrite }
+  })
+});
+var flowsMetaSync = defineTool({
+  name: "flows_meta_sync",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Mirror the key's WABA Flow catalogue from Meta NOW via POST /v1/flows/meta/sync, instead of waiting for the hourly sweep (a Flow made in Meta's Flow Manager is invisible to flows_list until then). Rewrites local Flow rows in bulk from Meta. Returns `{ created, updated, seen, truncated }` \u2014 `truncated: true` is the page ceiling, the rest arrives on the next run. One sync per number at a time: 429 with `Retry-After` while one is in flight; do not loop. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  inputSchema: {},
+  handler: (client) => client.post("/v1/flows/meta/sync", { body: {} })
+});
 var flowTools = [
   flowsList,
   flowsCreate,
   flowsUpdate,
   flowsJsonUpload,
+  flowsJsonGet,
+  flowsPreview,
   flowsPublish,
   flowsDeprecate,
   flowsDelete,
   flowsResponsesList,
+  flowsTracesList,
   flowsEndpointKeyGet,
-  flowsEndpointKeyRotate
+  flowsEndpointKeyRotate,
+  flowsEndpointGet,
+  flowsEndpointSet,
+  flowsEndpointRegister,
+  flowsMetaSync
 ];
 
 // ../mcp-tools/dist/tools/branding.js
@@ -7467,6 +7703,8 @@ var analyticsDashboard = defineTool({
 var analyticsTools = [analyticsDashboard];
 
 // ../mcp-tools/dist/tools/api-keys.js
+var ZERO_DOWNTIME_NOTE = " The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke).";
+var NUMBER_ZERO_DOWNTIME_NOTE = " The previous default key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke the old one (number_api_key_revoke) or regenerate the default.";
 var apiKeysList = defineTool({
   name: "api_keys_list",
   annotations: {
@@ -7479,7 +7717,7 @@ var apiKeysList = defineTool({
   inputSchema: {},
   handler: (client) => client.get("/v1/api-keys")
 });
-var apiKeysRegenerateNumber = defineTool({
+var apiKeysRegenerateNumber = defineConfirmedTool({
   name: "api_keys_regenerate_number",
   annotations: {
     readOnlyHint: false,
@@ -7487,13 +7725,105 @@ var apiKeysRegenerateNumber = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Regenerate (rotate) the default API key of ONE WhatsApp number via POST /v1/api-keys (TENANT-scoped). Pilot Status keeps a single default key per number \u2014 there is no 'create another key' concept, only regenerate. The number's previous key is immediately revoked and the new raw key is returned exactly once (store it now). This does NOT regenerate the tenant's own key. Pass the target number as `whatsappNumberId`. Confirm with the user before calling: every integration using the old key stops at once. The new key outlives this connection's revocation \u2014 revoking the connector does not revoke it." + OAUTH_SECRET_OWNER_NOTE,
+  description: "Regenerate (rotate) the default API key of ONE WhatsApp number via POST /v1/api-keys (TENANT-scoped). It revokes ONLY the number's DEFAULT key \u2014 named number keys (number_api_key_create) keep working. The previous default key is immediately revoked and the new raw key is returned exactly once (store it now). This does NOT regenerate the tenant's own key. Pass the target number as `whatsappNumberId`. Confirm with the user before calling: every integration using the old key stops at once. The new key outlives this connection's revocation \u2014 revoking the connector does not revoke it." + NUMBER_ZERO_DOWNTIME_NOTE + OAUTH_SECRET_OWNER_NOTE,
   inputSchema: {
     whatsappNumberId: external_exports.string().min(1).describe("WhatsApp number id whose default API key should be regenerated")
   },
-  handler: (client, args) => client.post("/v1/api-keys", { body: { whatsappNumberId: args.whatsappNumberId } })
+  preview: async (_client, args) => ({
+    action: "REGENERATE_NUMBER_API_KEY",
+    whatsappNumberId: args.whatsappNumberId,
+    effects: [
+      "The number's current key stops working IMMEDIATELY; every integration using it fails until updated",
+      "A new key is returned once and must be stored right away"
+    ],
+    zeroDowntime: "To rotate without downtime, do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke or regenerate the old one",
+    reversible: false
+  }),
+  execute: (client, args) => client.post("/v1/api-keys", { body: { whatsappNumberId: args.whatsappNumberId } })
 });
-var apiKeyTools = [apiKeysList, apiKeysRegenerateNumber];
+var apiKeysRegenerate = defineConfirmedTool({
+  name: "api_keys_regenerate",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false
+  },
+  description: "\u26D4 REVOKE AND REPLACE THE CALLER'S OWN API KEY via POST /v1/api-keys/regenerate. With a workspace (tenant) key or an OAuth/MCP connection this rotates the WORKSPACE'S PRIMARY KEY; with a number key it rotates that number's key. The old key stops working IMMEDIATELY \u2014 every integration, server, n8n flow or SDK that uses it breaks until it is updated, and if this connection itself authenticates with that key, THIS CONNECTION STOPS WORKING on its next call. The new raw key is returned exactly once (`{ id, name, key, keyPrefix, keyLast4, scope, whatsappNumberId, createdAt }`) \u2014 store it now. To rotate ONE number's key without touching the workspace key use api_keys_regenerate_number. Errors: 403 NUMBERS_GRANT_NOT_ALLOWED for a per-number OAuth grant; 403 for a non-OWNER (needs `apikeys:reveal`)." + ZERO_DOWNTIME_NOTE + OAUTH_SECRET_OWNER_NOTE,
+  inputSchema: {},
+  preview: async () => ({
+    action: "REGENERATE_CALLER_API_KEY",
+    rotates: "The key of the credential making this call: the workspace PRIMARY key for a workspace key or OAuth connection, or the number's key for a number key",
+    effects: [
+      "The current key is revoked immediately; every integration using it fails until updated",
+      "If this MCP connection uses that key, it stops working on the next call",
+      "A new key is returned once and must be stored right away"
+    ],
+    reversible: false,
+    undo: "None \u2014 the revoked key cannot be restored; distribute the new one"
+  }),
+  execute: (client) => client.post("/v1/api-keys/regenerate")
+});
+var NUMBER_KEYS_NOTE = " Workspace (ps_workspace_) or account key only \u2014 a number key gets 403. Writes need `apikeys:rotate`. `numberId` accepts the number id or its primary instance id.";
+var numberKeyNumberId = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list)");
+function numberKeysPath(numberId, keyId) {
+  const base = `/v1/numbers/${encodeURIComponent(String(numberId))}/api-keys`;
+  return keyId === void 0 ? base : `${base}/${encodeURIComponent(String(keyId))}`;
+}
+var numberApiKeysList = defineTool({
+  name: "number_api_keys_list",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "List the live API keys of ONE number via GET /v1/numbers/{numberId}/api-keys, default key first: `{ data: [{ id, name, prefix, last4, isPrimary, createdAt, lastUsedAt }] }`. Values are MASKED \u2014 never the key itself. 404 for an unknown number." + NUMBER_KEYS_NOTE,
+  inputSchema: { numberId: numberKeyNumberId },
+  handler: (client, args) => client.get(numberKeysPath(args.numberId))
+});
+var numberApiKeyCreate = defineConfirmedTool({
+  name: "number_api_key_create",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+  description: "Create a NAMED API key (ps_number_) for ONE number via POST /v1/numbers/{numberId}/api-keys \u2014 the zero-downtime way to rotate: create, switch the integration, then revoke the old key. Returns 201 `{ apiKey: { id, name, key, prefix, last4, isPrimary: false, createdAt } }`. \u26A0\uFE0F The raw `key` is shown ONCE: store it now, never echo it into a chat or a log. At most 20 keys per number including the default (409 limit_reached). Errors: 400 name_required / name_too_long, 404 unknown number." + NUMBER_KEYS_NOTE,
+  inputSchema: {
+    numberId: numberKeyNumberId,
+    name: external_exports.string().trim().min(1).max(60).describe("Key label, 1-60 characters (e.g. 'n8n production')")
+  },
+  preview: async (_client, args) => ({
+    action: "CREATE_NUMBER_API_KEY",
+    numberId: args.numberId,
+    name: args.name,
+    effects: [
+      "A new working key for this number is minted; the raw value is shown once",
+      "Existing keys keep working"
+    ]
+  }),
+  execute: (client, args) => client.post(numberKeysPath(args.numberId), { body: { name: args.name } })
+});
+var numberApiKeyRevoke = defineConfirmedTool({
+  name: "number_api_key_revoke",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  description: "Revoke ONE named API key of a number via DELETE /v1/numbers/{numberId}/api-keys/{keyId}; it stops working IMMEDIATELY. Returns `{ revoked: true, id }`. The default key cannot be revoked here (409 primary_key_use_regenerate \u2014 use api_keys_regenerate_number). 404 for an unknown number or key. The preview reads number_api_keys_list to show which key goes." + NUMBER_KEYS_NOTE,
+  inputSchema: {
+    numberId: numberKeyNumberId,
+    keyId: external_exports.string().min(1).describe("Key id (from number_api_keys_list)")
+  },
+  preview: async (client, args) => {
+    const list = await client.get(numberKeysPath(args.numberId));
+    const key = (list?.data ?? []).find((k) => k.id === args.keyId) ?? null;
+    return {
+      action: "REVOKE_NUMBER_API_KEY",
+      key,
+      effects: ["Every integration using this key fails immediately"],
+      reversible: false
+    };
+  },
+  execute: (client, args) => client.delete(numberKeysPath(args.numberId, args.keyId))
+});
+var apiKeyTools = [
+  apiKeysList,
+  apiKeysRegenerateNumber,
+  apiKeysRegenerate,
+  numberApiKeysList,
+  numberApiKeyCreate,
+  numberApiKeyRevoke
+];
 
 // ../mcp-tools/dist/tools/subscription.js
 var extraNumbersGet = defineTool({
@@ -7780,7 +8110,7 @@ var webhookTools = [
 ];
 
 // ../mcp-tools/dist/tools/calls.js
-var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... / Evolution GO CallID)");
+var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id)");
 var callInitiate = defineTool({
   name: "call_initiate",
   annotations: {
@@ -7820,7 +8150,7 @@ var callGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Get one call via GET /v1/calls/{callId}. The id may be the Pilot Status id (call_...) OR the provider call id (Meta wacid / Evolution GO CallID). Set includeSdp: true to receive sdpOffer/sdpAnswer (needed e.g. to answer an inbound Meta call; always null on web numbers). Statuses: INITIATED, RINGING, ACCEPTED, REJECTED, COMPLETED, FAILED, MISSED. Meta Cloud API and web (Pilot Status) numbers.",
+  description: "Get one call via GET /v1/calls/{callId}. The id may be the Pilot Status id (call_...) OR the provider call id (Meta wacid or the QR Code connection's call id). Set includeSdp: true to receive sdpOffer/sdpAnswer (needed e.g. to answer an inbound Meta call; always null on web numbers). Statuses: INITIATED, RINGING, ACCEPTED, REJECTED, COMPLETED, FAILED, MISSED. Meta Cloud API and web (Pilot Status) numbers.",
   inputSchema: {
     callId: callIdArg,
     includeSdp: zBool.optional().describe("Include sdpOffer/sdpAnswer in the DTO (omitted by default)")
@@ -7996,7 +8326,7 @@ var callTools = [
 ];
 
 // ../mcp-tools/dist/tools/chatwoot.js
-var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 official numbers use the native whatsapp_cloud inbox, the rest an API mirror inbox), api (force the mirror inbox), native (force the whatsapp_cloud inbox when eligible)");
+var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set \u2014 Chatwoot Cloud is not supported)");
 var chatwootGet = defineTool({
   name: "chatwoot_get",
   annotations: {
@@ -8494,6 +8824,7 @@ var workspaceTools = [
 ];
 
 // ../mcp-tools/dist/tools/phone-lines.js
+import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
 var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
 var DOCUMENT_RULE = "Identity document as a base64 data URI (data:<mime>;base64,...): PDF, JPG, PNG or WEBP, at most 10 MB";
@@ -8732,7 +9063,137 @@ var deliveryGet = defineTool({
   },
   handler: (client, args) => client.get(`${webhookPath(args.webhookId)}/deliveries/${encodeURIComponent(String(args.deliveryId))}`)
 });
+var LINES_PATH = "/v1/phone-lines";
+var lineIdField = external_exports.string().min(1).describe("Phone line id (from phone_lines_list)");
+var activationIdField = external_exports.string().min(1).describe("Activation (code request) id");
+function linePath(id, suffix = "") {
+  return `${LINES_PATH}/${encodeURIComponent(String(id))}${suffix}`;
+}
+var LINES_NOTE = " Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).";
+var ACTIVATION_SHAPE_NOTE = " An activation is `{ id, phoneLineId, status, code, failureReason, hasAudio, pollDeadline, \u2026 }`; status WAITING \u2192 CAPTURED \u2192 TRANSCRIBED (`code`), or TIMED_OUT / FAILED. The code is a credential: show it only to the user who asked.";
+var linesList = defineTool({
+  name: "phone_lines_list",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "List the workspace's phone lines (Brazilian landlines rented to receive WhatsApp verification calls), newest purchase first, via GET /v1/phone-lines. `includeClosed: true` adds finished lines (RETURNED, CANCELED). Not paginated. Returns `{ lines }`. Requires `phone_lines:read` (ADMIN and up)." + LINES_NOTE + UTC_NOTE,
+  inputSchema: {
+    includeClosed: zBool.optional().describe("true also lists RETURNED and CANCELED lines")
+  },
+  handler: (client, args) => client.get(LINES_PATH, { query: pickQuery(args, ["includeClosed"]) })
+});
+var lineGet = defineTool({
+  name: "phone_lines_get",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "Get one phone line via GET /v1/phone-lines/{id}: status (ACTIVE, PAYMENT_PENDING, SUSPENDED, RETURNED, CANCELED), `currentPeriodEnd`, `cancelAtPeriodEnd`, price. 404 LINE_NOT_FOUND for an unknown line or another workspace's. Requires `phone_lines:read` (ADMIN and up)." + LINES_NOTE + UTC_NOTE,
+  inputSchema: { id: lineIdField },
+  handler: (client, args) => client.get(linePath(args.id))
+});
+var linesAvailable = defineTool({
+  name: "phone_lines_available",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  description: "Search numbers that can be bought right now in one Brazilian area code via GET /v1/phone-lines/available?ddd=11. Returns `{ ddd, totalAvailable, numbers: [{ number, display }], price, currency }` \u2014 `price` is the MONTHLY price of ONE line for this workspace and `number` is exactly what phone_lines_purchase takes. Every call spends the supplier's shared request budget: do not poll. Errors: 400 INVALID_AREA_CODE, 503 SUPPLIER_UNAVAILABLE. Requires `phone_lines:purchase` (OWNER only)." + LINES_NOTE,
+  inputSchema: {
+    ddd: external_exports.string().regex(/^[1-9][0-9]$/, "two-digit area code").describe("Two-digit Brazilian area code (DDD), e.g. 11")
+  },
+  handler: (client, args) => client.get(`${LINES_PATH}/available`, { query: { ddd: String(args.ddd) } })
+});
+var landlineField = external_exports.string().regex(/^55[1-9][0-9][0-9]{8}$/, "E.164 digits without +, e.g. 551199990000").describe("A number from phone_lines_available, E.164 digits without +, e.g. 551199990000");
+var linesPurchase = defineConfirmedTool({
+  name: "phone_lines_purchase",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  description: "\u{1F4B3} BUY 1 to 10 phone lines via POST /v1/phone-lines \u2014 this CHARGES MONEY: each number is a monthly subscription charged now (wallet first, then the saved card). Numbers must come from phone_lines_available. Each number is bought on its own: answer 200 `{ results: [{ number, ok, lineId | code, error }] }` \u2014 read EVERY item, one may fail while others are charged. Per-item money codes: PAYMENT_FAILED, PAYMENT_PROVIDER_ERROR (the card MAY have been charged \u2014 list lines before retrying), PURCHASE_NOT_COMPLETED (refunded to the wallet), REQUEST_ALREADY_PROCESSED (this idempotency key already ran for that number). A 400/403 means nothing was attempted (403 VERIFICATION_REQUIRED / VERIFICATION_REJECTED: run phone_lines_verification_* first). `idempotencyKey` is sent as the Idempotency-Key header; reuse the SAME value to retry safely after a timeout (a fresh UUID is generated when omitted). The preview reads phone_lines_available for each area code to show the price. Requires `phone_lines:purchase` (OWNER only)." + LINES_NOTE,
+  inputSchema: {
+    numbers: external_exports.array(landlineField).min(1).max(10).describe("1 to 10 numbers to buy, no duplicates"),
+    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Idempotency-Key header; reuse it on a retry so nothing is bought twice")
+  },
+  preview: async (client, args) => {
+    const numbers = Array.isArray(args.numbers) ? args.numbers : [];
+    const ddds = [...new Set(numbers.map((n) => n.slice(2, 4)))];
+    const offers = await Promise.all(ddds.map(async (ddd) => [ddd, await client.get(`${LINES_PATH}/available`, { query: { ddd } })]));
+    const byDdd = new Map(offers);
+    return {
+      action: "PURCHASE_PHONE_LINES",
+      lines: numbers.map((number) => {
+        const found = byDdd.get(number.slice(2, 4));
+        return {
+          number,
+          stillAvailable: Boolean(found?.numbers?.some((n) => n.number === number)),
+          monthlyPrice: found?.price ?? null,
+          currency: found?.currency ?? null
+        };
+      }),
+      effects: [
+        "Each number is charged now (wallet first, then the saved card) and renews monthly",
+        "A number that fails is not charged, or is refunded to the wallet"
+      ],
+      reversible: false,
+      undo: "phone_lines_cancel stops renewal; a paid period is not refunded"
+    };
+  },
+  execute: (client, args) => client.post(LINES_PATH, {
+    body: { numbers: args.numbers },
+    headers: {
+      "Idempotency-Key": typeof args.idempotencyKey === "string" ? args.idempotencyKey : randomUUID()
+    }
+  })
+});
+var lineCancel = defineConfirmedTool({
+  name: "phone_lines_cancel",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: true },
+  description: "Cancel a phone line via DELETE /v1/phone-lines/{id}; answers `{ line }` as it is afterwards. An ACTIVE (paid) line is NOT refunded: it stays usable until `currentPeriodEnd` and comes back with `cancelAtPeriodEnd: true` (calling again is a no-op). \u26A0\uFE0F An UNPAID line (PAYMENT_PENDING, SUSPENDED) is returned to the carrier NOW \u2014 irreversible, the number can never be bought back. 409 NOT_CANCELABLE for a finished line, 404 LINE_NOT_FOUND. The preview reads GET /v1/phone-lines/{id}. Requires `phone_lines:cancel` (OWNER only)." + LINES_NOTE,
+  inputSchema: { id: lineIdField },
+  preview: async (client, args) => {
+    const answer = await client.get(linePath(args.id));
+    const paid = answer?.line?.status === "ACTIVE";
+    return {
+      action: "CANCEL_PHONE_LINE",
+      line: answer?.line ?? null,
+      effect: paid ? "Renewal stops; the line keeps working until currentPeriodEnd, with no refund" : "The line is returned to the carrier NOW and the number can never be bought back",
+      reversible: false
+    };
+  },
+  execute: (client, args) => client.delete(linePath(args.id))
+});
+var activationsList = defineTool({
+  name: "phone_lines_activations_list",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "List a line's verification-code requests, newest first, codes included, via GET /v1/phone-lines/{id}/activations. `limit` 1..100 (default 20). 404 LINE_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up)." + ACTIVATION_SHAPE_NOTE + LINES_NOTE + UTC_NOTE,
+  inputSchema: {
+    id: lineIdField,
+    limit: external_exports.number().int().min(1).max(100).optional().describe("How many requests (1..100, default 20)")
+  },
+  handler: (client, args) => client.get(linePath(args.id, "/activations"), { query: pickQuery(args, ["limit"]) })
+});
+var activationRequest = defineTool({
+  name: "phone_lines_activation_request",
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
+  description: "Prepare a line to capture a NEW WhatsApp verification call via POST /v1/phone-lines/{id}/activations (no body). It does NOT place the call: after the 201 `{ activation }`, ask WhatsApp to verify the number BY CALL within 5 minutes (`pollDeadline`), then poll phone_lines_activation_get every few seconds until TRANSCRIBED (`code`), TIMED_OUT or FAILED; CAPTURED without `failureReason` means the code is still being read \u2014 keep polling. Errors: 404 LINE_NOT_FOUND; 409 LINE_NOT_ACTIVE; 409 ACTIVATION_IN_PROGRESS (cancel the waiting one with phone_lines_activation_cancel); 503 SUPPLIER_UNAVAILABLE. Requires `phone_lines:read` (ADMIN and up)." + ACTIVATION_SHAPE_NOTE + LINES_NOTE + UTC_NOTE,
+  inputSchema: { id: lineIdField },
+  handler: (client, args) => client.post(linePath(args.id, "/activations"))
+});
+var activationCancel = defineTool({
+  name: "phone_lines_activation_cancel",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  description: "End a code request that is still WAITING for the call via POST /v1/phone-lines/{id}/activations/{activationId}/cancel (no body), so a new phone_lines_activation_request can start right away. Answers `{ activation }` now TIMED_OUT with `failureReason: canceled_by_customer`, and fires the code_failed webhooks. 409 ACTIVATION_NOT_WAITING when the call was already captured (keep polling) or the request ended; 404 LINE_NOT_FOUND / ACTIVATION_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up)." + LINES_NOTE,
+  inputSchema: { id: lineIdField, activationId: activationIdField },
+  handler: (client, args) => client.post(linePath(args.id, `/activations/${encodeURIComponent(String(args.activationId))}/cancel`))
+});
+var activationGet = defineTool({
+  name: "phone_lines_activation_get",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "Read one code request via GET /v1/phone-lines/activations/{activationId}: its `status` and, once TRANSCRIBED, its `code`. Poll it after phone_lines_activation_request. `hasAudio: true` with `code: null` means the recording exists but had no readable code \u2014 phone_lines_activation_audio serves it. 404 ACTIVATION_NOT_FOUND. Requires `phone_lines:read` (ADMIN and up)." + ACTIVATION_SHAPE_NOTE + LINES_NOTE + UTC_NOTE,
+  inputSchema: { activationId: activationIdField },
+  handler: (client, args) => client.get(`${LINES_PATH}/activations/${encodeURIComponent(String(args.activationId))}`)
+});
 var phoneLineTools = [
+  linesList,
+  lineGet,
+  linesAvailable,
+  linesPurchase,
+  lineCancel,
+  activationsList,
+  activationRequest,
+  activationCancel,
+  activationGet,
   verificationGet,
   verificationStart,
   verificationConfirmContact,
@@ -8873,6 +9334,29 @@ var deliveryGet2 = defineTool({
   },
   handler: (client, args) => client.get(`${webhookPath2(args.webhookId)}/deliveries/${encodeURIComponent(String(args.deliveryId))}`)
 });
+var webhookRotateSecret = defineConfirmedTool({
+  name: "workspace_webhooks_rotate_secret",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false
+  },
+  description: 'Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "plwh_\u2026" } \u2014 it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE2 + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE2,
+  inputSchema: {
+    webhookId: webhookIdSchema2
+  },
+  preview: async (client, args) => ({
+    action: "ROTATE_WEBHOOK_SECRET",
+    webhook: (await client.get(webhookPath2(args.webhookId)))?.webhook ?? null,
+    effects: [
+      "A new plwh_ secret is returned once",
+      "The current secret stops working immediately; the receiver fails signature checks until updated"
+    ],
+    reversible: false
+  }),
+  execute: (client, args) => client.post(`${webhookPath2(args.webhookId)}/rotate-secret`)
+});
 var workspaceWebhookTools = [
   webhooksList3,
   webhookGet3,
@@ -8880,7 +9364,8 @@ var workspaceWebhookTools = [
   webhookUpdate2,
   webhookDelete2,
   deliveriesList2,
-  deliveryGet2
+  deliveryGet2,
+  webhookRotateSecret
 ];
 
 // ../mcp-tools/dist/tools/workspaces.js
@@ -9011,2225 +9496,132 @@ var workspacesTools = [
   workspaceSharedCardUnlink
 ];
 
-// ../mcp-tools/dist/generated/docs-index.js
-var DOCS_INDEX_FALLBACK = [
-  {
-    "title": "Pilot Status: WhatsApp Infrastructure Without the Headache",
-    "url": "https://docs.pilotstatus.com.br/introduction",
-    "description": "Managed WhatsApp infrastructure for developers. Official and unofficial connections, REST API, managed proxy, webhooks, and a complete dashboard included.",
-    "section": "Get Started",
-    "lang": "en",
-    "pairKey": "/introduction"
-  },
-  {
-    "title": "Pilot Status Quickstart: Send Your First WhatsApp Message",
-    "url": "https://docs.pilotstatus.com.br/quickstart",
-    "description": "Create your Pilot Status account, connect a WhatsApp number, and send your first message via the REST API. No server or proxy setup required.",
-    "section": "Get Started",
-    "lang": "en",
-    "pairKey": "/quickstart"
-  },
-  {
-    "title": "Add and Connect WhatsApp Numbers in Pilot Status Dashboard",
-    "url": "https://docs.pilotstatus.com.br/connecting-numbers",
-    "description": "Add official or unofficial WhatsApp numbers to Pilot Status. Supports Meta Cloud API, Coexistence mode, and non-official connections with managed proxy.",
-    "section": "Get Started",
-    "lang": "en",
-    "pairKey": "/connecting-numbers"
-  },
-  {
-    "title": "Official vs Unofficial WhatsApp API: Which to Use",
-    "url": "https://docs.pilotstatus.com.br/concepts/official-vs-unofficial",
-    "description": "Understand the difference between Official and Unofficial WhatsApp connections in Pilot Status, including tradeoffs, features, and how to choose the right one.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/official-vs-unofficial"
-  },
-  {
-    "title": "WhatsApp Numbers and Multi-Tenant Architecture in Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/concepts/numbers-and-tenants",
-    "description": "Manage multiple WhatsApp numbers and build multi-tenant SaaS with Pilot Status. Each number is isolated with its own API, webhooks, and message history.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/numbers-and-tenants"
-  },
-  {
-    "title": "Workspaces in Pilot Status \u2014 Shared Accounts for Teams",
-    "url": "https://docs.pilotstatus.com.br/concepts/workspaces",
-    "description": "A workspace is the account your team shares: its numbers, its conversations, its bill. Learn how one person can belong to several workspaces and switch between them.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/workspaces"
-  },
-  {
-    "title": "Roles and Permissions in Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/concepts/roles-and-permissions",
-    "description": "Owner, Admin, Agent and Analyst \u2014 what each role can do in a Pilot Status workspace, and why the Analyst deliberately cannot read conversations.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/roles-and-permissions"
-  },
-  {
-    "title": "Real-Time Webhooks: Message Events from Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/concepts/webhooks",
-    "description": "Pilot Status sends webhooks to your URL within milliseconds of message events. Learn the event types, payload structure, and how to verify and handle them.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/webhooks"
-  },
-  {
-    "title": "Reusable Message Templates and Variables in Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/concepts/templates",
-    "description": "Create reusable message templates with dynamic variables in Pilot Status. Official API requires Meta approval; unofficial API supports free-form templates.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/templates"
-  },
-  {
-    "title": "WhatsApp Flows: Interactive Forms Inside the Chat",
-    "url": "https://docs.pilotstatus.com.br/concepts/flows",
-    "description": "Build and publish WhatsApp Flows in Pilot Status \u2014 forms that open inside the chat. Includes data_exchange, where Pilot Status handles Meta's encryption and forwards plain JSON to your webhook.",
-    "section": "Core Concepts",
-    "lang": "en",
-    "pairKey": "/concepts/flows"
-  },
-  {
-    "title": "Send WhatsApp Messages via API | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/send-messages",
-    "description": "How to send template, free-form text, and media WhatsApp messages with POST /v1/messages/send using x-api-key authentication.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/send-messages"
-  },
-  {
-    "title": "Chatbots With Buttons and Lists \u2014 No Template Needed",
-    "url": "https://docs.pilotstatus.com.br/guides/interactive-messages",
-    "description": "Reply to customers with interactive buttons and single-select lists through POST /v1/messages/send. They are service (free-form) messages: no template, no Meta approval \u2014 on official numbers they only need the 24-hour window your bot already has.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/interactive-messages"
-  },
-  {
-    "title": "Receive WhatsApp Messages and Delivery Events via Webhooks",
-    "url": "https://docs.pilotstatus.com.br/guides/receive-messages",
-    "description": "Set up a webhook endpoint to receive inbound WhatsApp messages and delivery events from Pilot Status in real time, with Node.js and Python examples.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/receive-messages"
-  },
-  {
-    "title": "Send a WhatsApp Flow Without a Template",
-    "url": "https://docs.pilotstatus.com.br/guides/send-flow-dynamic",
-    "description": "Pick the Flow at send time instead of baking it into an approved template. Requires the 24-hour window \u2014 and Meta answers 200 and silently discards the message when it is closed, which is why we refuse instead.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/send-flow-dynamic"
-  },
-  {
-    "title": "Receive WhatsApp Flow Responses on Your Webhook",
-    "url": "https://docs.pilotstatus.com.br/guides/flow-responses",
-    "description": "A submitted Flow arrives as interactive.nfm_reply and the chat bubble only says Sent. The answers travel on the flow.response_received webhook event \u2014 which you have to subscribe to.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/flow-responses"
-  },
-  {
-    "title": "Flows That Answer With Live Data",
-    "url": "https://docs.pilotstatus.com.br/guides/flow-live-data",
-    "description": "Set up a Flow whose screens are decided by your own system while the customer is filling the form \u2014 what you need, in what order, what can go wrong, and what the customer sees when it does.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/flow-live-data"
-  },
-  {
-    "title": "Connect Your API to a WhatsApp Flow (data_exchange)",
-    "url": "https://docs.pilotstatus.com.br/guides/flow-data-exchange",
-    "description": "Serve a Flow's screens from your own backend. Pilot Status is the encrypted endpoint Meta calls, and forwards plain signed JSON to your API \u2014 the exact request and response contract.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/flow-data-exchange"
-  },
-  {
-    "title": "Send Images, Videos, and Files via the WhatsApp API",
-    "url": "https://docs.pilotstatus.com.br/guides/media-messages",
-    "description": "Send images, audio, video, documents over WhatsApp using POST /v1/messages/send with media + mediaType. Supports public URLs and base64 (per provider).",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/media-messages"
-  },
-  {
-    "title": "Build AI-Powered WhatsApp Agents with Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/ai-agents",
-    "description": "Connect LLMs and AI workflows to WhatsApp using Pilot Status webhooks, MCP server, and REST API. Build chatbots that respond in real time, 24/7.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/ai-agents"
-  },
-  {
-    "title": "Migrate to Pilot Status Without Rewriting Your Code",
-    "url": "https://docs.pilotstatus.com.br/guides/migration",
-    "description": "Switch to Pilot Status from Evolution API (Evolution GO or Evolution V2) by changing a single base URL. No code changes required with the API Layer.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/migration"
-  },
-  {
-    "title": "Meta Embedded Signup in your app | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/embedded-signup",
-    "description": "Connect your customer's official WhatsApp Cloud API number by embedding Pilot Status's hosted Connect button in an iframe \u2014 no Facebook SDK, no Meta app of your own, and no config to serve.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/embedded-signup"
-  },
-  {
-    "title": "WhatsApp Signup for Lovable, Replit, Bolt, v0 and Cursor | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/embedded-signup-ai-builders",
-    "description": "Add a working WhatsApp signup button to an app built on Lovable, Replit, Bolt, v0 or Cursor by embedding Pilot Status's hosted button \u2014 no Facebook SDK, no Meta app of your own \u2014 with four copy-paste prompts for backend, iframe, connect:paired and webhooks.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/embedded-signup-ai-builders"
-  },
-  {
-    "title": "Phone lines in your app via the API | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/phone-lines-api",
-    "description": "Offer phone lines inside your own product: your backend searches numbers by area code, buys with an Idempotency-Key, opens the WhatsApp activation-code window, downloads the call recording and registers the line webhook through the API \u2014 all with a single tenant ps_ key.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/phone-lines-api"
-  },
-  {
-    "title": "Phone lines for Lovable, Replit, Bolt, v0 and Cursor | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/phone-lines-api-ai-builders",
-    "description": "Offer phone lines in an app built on Lovable, Replit, Bolt, v0 or Cursor: four copy-paste prompts for the backend that holds the ps_ key, the purchase screen with an Idempotency-Key, the WhatsApp activation code and the signed phone-line webhook.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/phone-lines-api-ai-builders"
-  },
-  {
-    "title": "Connect unofficial WhatsApp numbers from your app | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/guides/unofficial-numbers",
-    "description": "Let your own users pair their WhatsApp number by QR code from inside your SaaS or CRM \u2014 create the number, render the QR in your UI, detect the connection, and send and receive on it through the public API.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/unofficial-numbers"
-  },
-  {
-    "title": "Phone Lines: Buy One and Use It on WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/guides/phone-lines",
-    "description": "Rent a Brazilian landline number from the dashboard, verify the account holder, pick the area code, pay from the wallet or card, and see on screen the 6-digit code WhatsApp sends by phone call.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/phone-lines"
-  },
-  {
-    "title": "Make and Receive WhatsApp Voice Calls",
-    "url": "https://docs.pilotstatus.com.br/guides/voice-calls",
-    "description": "Place business-initiated calls, answer user calls, request call permissions, and use the built-in dashboard softphone with WhatsApp Business Calling.",
-    "section": "Guides",
-    "lang": "en",
-    "pairKey": "/guides/voice-calls"
-  },
-  {
-    "title": "MCP Server",
-    "url": "https://docs.pilotstatus.com.br/integrations/mcp-server",
-    "description": "Connect AI agents to WhatsApp via the hosted Pilot Status MCP server: OAuth or x-api-key auth, 121 tools over the public /v1 API, per-number grants.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/mcp-server"
-  },
-  {
-    "title": "MCP Code Mode",
-    "url": "https://docs.pilotstatus.com.br/integrations/mcp-code-mode",
-    "description": "The /code endpoint of the hosted Pilot Status MCP server: 2 tools instead of 121, a TypeScript script that calls the API in a sandbox with no network, limits per run and the run report.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/mcp-code-mode"
-  },
-  {
-    "title": "SDKs & n8n",
-    "url": "https://docs.pilotstatus.com.br/integrations/sdks",
-    "description": "Official Pilot Status SDKs for Node.js/TypeScript and Python, plus the native n8n community node with a Trigger node for webhooks.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/sdks"
-  },
-  {
-    "title": "Chatwoot",
-    "url": "https://docs.pilotstatus.com.br/integrations/chatwoot",
-    "description": "Connect any WhatsApp number to Chatwoot with three credentials \u2014 Pilot Status auto-creates the inbox and webhook and keeps conversations in bidirectional sync.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/chatwoot"
-  },
-  {
-    "title": "Embed the Chat Inbox",
-    "url": "https://docs.pilotstatus.com.br/integrations/embed-chat",
-    "description": "Embed the white-label WhatsApp inbox in your own SaaS via iframe and the @pilot-status/embed SDK, with short-lived scoped session tokens.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/embed-chat"
-  },
-  {
-    "title": "Embed the Connect Page",
-    "url": "https://docs.pilotstatus.com.br/integrations/embed-connect",
-    "description": "Embed the white-label number-pairing flow (QR code or Meta Embedded Signup) in your SaaS using remote-pairing tokens and the embed SDK.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/embed-connect"
-  },
-  {
-    "title": "Chatwoot Voice Calls",
-    "url": "https://docs.pilotstatus.com.br/integrations/chatwoot-voice",
-    "description": "Route Chatwoot's native WhatsApp voice channel through Pilot Status: agents answer and place calls in Chatwoot while your Meta token stays with Pilot Status.",
-    "section": "Integrations",
-    "lang": "en",
-    "pairKey": "/integrations/chatwoot-voice"
-  },
-  {
-    "title": "Pilot Status Dashboard: Manage Numbers and Messages",
-    "url": "https://docs.pilotstatus.com.br/dashboard/overview",
-    "description": "The Pilot Status dashboard lets you connect numbers, manage templates, configure webhooks, view logs, and chat live with contacts \u2014 all in one place.",
-    "section": "Dashboard",
-    "lang": "en",
-    "pairKey": "/dashboard/overview"
-  },
-  {
-    "title": "Live Chat: Respond to WhatsApp from Your Dashboard",
-    "url": "https://docs.pilotstatus.com.br/dashboard/live-chat",
-    "description": "Use the Pilot Status Live Chat panel to read and reply to WhatsApp conversations from any browser in real time, without switching to your phone.",
-    "section": "Dashboard",
-    "lang": "en",
-    "pairKey": "/dashboard/live-chat"
-  },
-  {
-    "title": "Message Logs and Analytics \u2014 Pilot Status Dashboard",
-    "url": "https://docs.pilotstatus.com.br/dashboard/logs-analytics",
-    "description": "View auditable message history, delivery status, and real-time analytics for all your WhatsApp numbers in the Pilot Status dashboard.",
-    "section": "Dashboard",
-    "lang": "en",
-    "pairKey": "/dashboard/logs-analytics"
-  },
-  {
-    "title": "Managing Workspace Members in Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/dashboard/members",
-    "description": "Invite teammates, resend or revoke invitations, change roles, and understand what happens to a member's API keys when they leave.",
-    "section": "Dashboard",
-    "lang": "en",
-    "pairKey": "/dashboard/members"
-  },
-  {
-    "title": "Phone Lines in the Dashboard",
-    "url": "https://docs.pilotstatus.com.br/dashboard/phone-lines",
-    "description": "The Phone lines screens of the dashboard: the lines list, each line's page with its activation code, the three-step purchase, the line webhooks, and the parts of Plans that show what the lines charge.",
-    "section": "Dashboard",
-    "lang": "en",
-    "pairKey": "/dashboard/phone-lines"
-  },
-  {
-    "title": "Data Retention & PII Modes",
-    "url": "https://docs.pilotstatus.com.br/trust/data-retention",
-    "description": "Control how long Pilot Status stores message content per number: STORE_INDEFINITE, STORE_X_DAYS, or RELAY_ONLY \u2014 webhooks and Chatwoot keep working regardless.",
-    "section": "Trust & Data",
-    "lang": "en",
-    "pairKey": "/trust/data-retention"
-  },
-  {
-    "title": "WhatsApp Blocks & Bans",
-    "url": "https://docs.pilotstatus.com.br/trust/whatsapp-blocks",
-    "description": "Reduce the risk of WhatsApp blocks and bans: watch spam-report rates, warm up numbers, collect opt-in, honor opt-out, and vary message patterns.",
-    "section": "Trust & Data",
-    "lang": "en",
-    "pairKey": "/trust/whatsapp-blocks"
-  },
-  {
-    "title": "Best Practices & FAQ",
-    "url": "https://docs.pilotstatus.com.br/trust/best-practices",
-    "description": "Operational best practices for the Pilot Status API \u2014 error handling, retries, webhook usage, key security \u2014 plus quick answers to common errors.",
-    "section": "Trust & Data",
-    "lang": "en",
-    "pairKey": "/trust/best-practices"
-  },
-  {
-    "title": "Using AI/LLMs with Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/trust/llms",
-    "description": "Point any AI tool at llms.txt for the canonical machine-readable reference, or connect agents directly through the hosted MCP server.",
-    "section": "Trust & Data",
-    "lang": "en",
-    "pairKey": "/trust/llms"
-  },
-  {
-    "title": "Reliability & Anti-Block Engineering",
-    "url": "https://docs.pilotstatus.com.br/trust/reliability",
-    "description": "How Pilot Status reduces the risk of WhatsApp blocks: dedicated residential connections, human-like pacing, AI rewriting, delivery confirmation, health alerts \u2014 and what you should do on your side.",
-    "section": "Trust & Data",
-    "lang": "en",
-    "pairKey": "/trust/reliability"
-  },
-  {
-    "title": "Pilot Status Plans: Pricing and Feature Comparison",
-    "url": "https://docs.pilotstatus.com.br/plans",
-    "description": "Compare Pilot Status plans \u2014 Free, B\xE1sico, Premium, and Enterprise. Choose the right number of WhatsApp connections and features for your product.",
-    "section": "Plans & Support",
-    "lang": "en",
-    "pairKey": "/plans"
-  },
-  {
-    "title": "Phone Line Pricing and Billing",
-    "url": "https://docs.pilotstatus.com.br/phone-lines-pricing",
-    "description": "How much a phone line costs, when each line is charged, the wallet-then-card order, what happens when a renewal fails \u2014 payment due, suspended, returned \u2014 and where to see the charges under Plans \u2192 Finance.",
-    "section": "Plans & Support",
-    "lang": "en",
-    "pairKey": "/phone-lines-pricing"
-  },
-  {
-    "title": "Reselling: how billing works and what your system must track",
-    "url": "https://docs.pilotstatus.com.br/reseller-billing",
-    "description": "For anyone reselling WhatsApp connections and phone lines: when Pilot Status charges each number and each line, what happens when a payment fails, and what your system must record to bill your own customers without paying for the ones who already left.",
-    "section": "Plans & Support",
-    "lang": "en",
-    "pairKey": "/reseller-billing"
-  },
-  {
-    "title": "Pilot Status FAQ: Setup, Plans, and API Integration",
-    "url": "https://docs.pilotstatus.com.br/faq",
-    "description": "Answers to common questions about Pilot Status: setup, official vs unofficial API, migration, plans, security, webhooks, and AI integration.",
-    "section": "Plans & Support",
-    "lang": "en",
-    "pairKey": "/faq"
-  },
-  {
-    "title": "Changelog",
-    "url": "https://docs.pilotstatus.com.br/changelog",
-    "description": "Product updates and API changes for the Pilot Status platform.",
-    "section": "Changelog",
-    "lang": "en",
-    "pairKey": "/changelog"
-  },
-  {
-    "title": "Pilot Status API Overview",
-    "url": "https://docs.pilotstatus.com.br/api/overview",
-    "description": "Base URL, x-api-key authentication, key scopes, and common HTTP errors for the Pilot Status WhatsApp API.",
-    "section": "Overview",
-    "lang": "en",
-    "pairKey": "/api/overview"
-  },
-  {
-    "title": "API Authentication with x-api-key | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/api/authentication",
-    "description": "Authenticate with the x-api-key header, ps_ key prefix, number-scoped vs tenant-scoped keys, and key rotation.",
-    "section": "Overview",
-    "lang": "en",
-    "pairKey": "/api/authentication"
-  },
-  {
-    "title": "Workspace API \u2014 Members, Roles and Invitations",
-    "url": "https://docs.pilotstatus.com.br/api/workspace",
-    "description": "Read your workspace, list members, invite, resend, change roles, choose which numbers a member sees and remove \u2014 over /v1/workspace. Includes why writes require OAuth and never a classic API key.",
-    "section": "Overview",
-    "lang": "en",
-    "pairKey": "/api/workspace"
-  },
-  {
-    "title": "Flows API Reference",
-    "url": "https://docs.pilotstatus.com.br/api/flows",
-    "description": "REST endpoints to create, edit, publish, clone and deprecate WhatsApp Flows, read form responses, and configure the data_exchange endpoint key.",
-    "section": "Overview",
-    "lang": "en",
-    "pairKey": "/api/flows"
-  },
-  {
-    "title": "POST /v1/messages/send \u2014 Send a WhatsApp Message",
-    "url": "https://docs.pilotstatus.com.br/api/messages/send",
-    "description": "Send template, free-form text, or direct media WhatsApp messages through a single endpoint.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/send"
-  },
-  {
-    "title": "GET /v1/messages/{messageId} \u2014 Message Status",
-    "url": "https://docs.pilotstatus.com.br/api/messages/status",
-    "description": "Query the current delivery status of a sent WhatsApp message.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/status"
-  },
-  {
-    "title": "GET /v1/messages \u2014 List Message Logs",
-    "url": "https://docs.pilotstatus.com.br/api/messages/list",
-    "description": "List and filter the message logs (sent and received) of the API key's WhatsApp number.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/list"
-  },
-  {
-    "title": "DELETE /v1/messages/cancel \u2014 Cancel Scheduled Sends",
-    "url": "https://docs.pilotstatus.com.br/api/messages/cancel",
-    "description": "Cancel scheduling for messages still queued for a future send.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/cancel"
-  },
-  {
-    "title": "POST /v1/messages/{id}/resend \u2014 Resend a Failed Message",
-    "url": "https://docs.pilotstatus.com.br/api/messages/resend",
-    "description": "Send the stored request of a failed or canceled message again, as a new message.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/resend"
-  },
-  {
-    "title": "Log Error Codes",
-    "url": "https://docs.pilotstatus.com.br/api/messages/log-error-codes",
-    "description": "Every errorCode value a failed message can carry, on the public message endpoints and in Logs.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/log-error-codes"
-  },
-  {
-    "title": "WhatsApp Groups API",
-    "url": "https://docs.pilotstatus.com.br/api/groups",
-    "description": "Send to, list, create, and manage WhatsApp groups, including participants, invites, and pinned messages.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/groups"
-  },
-  {
-    "title": "WhatsApp Channels (Newsletters) API",
-    "url": "https://docs.pilotstatus.com.br/api/newsletters",
-    "description": "List WhatsApp channels (newsletters) tied to the connected number.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/newsletters"
-  },
-  {
-    "title": "Send a Text Message \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/api/messages/send-text",
-    "description": "Send a free-form WhatsApp text message using the text mode of POST /v1/messages/send with x-api-key authentication.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/send-text"
-  },
-  {
-    "title": "Send a Media Message \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/api/messages/send-media",
-    "description": "Send an image, video, document, or audio WhatsApp message using the direct media mode of POST /v1/messages/send with x-api-key authentication.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/send-media"
-  },
-  {
-    "title": "Send Interactive Buttons \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/api/messages/send-interactive",
-    "description": "Add reply, URL, call, and copy buttons, single-select lists and carousels to sends with POST /v1/messages/send, and receive taps as normal inbound webhooks.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/send-interactive"
-  },
-  {
-    "title": "POST /v1/messages/read \u2014 Mark Messages as Read",
-    "url": "https://docs.pilotstatus.com.br/api/messages/read",
-    "description": "Send a WhatsApp read receipt (blue ticks) for a contact's last inbound message, without sending a message.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/read"
-  },
-  {
-    "title": "POST /v1/messages/typing \u2014 Typing / Recording Indicator",
-    "url": "https://docs.pilotstatus.com.br/api/messages/typing",
-    "description": "Show a live 'typing' or 'recording' indicator to a contact, without sending a message.",
-    "section": "Messaging",
-    "lang": "en",
-    "pairKey": "/api/messages/typing"
-  },
-  {
-    "title": "Templates API \u2014 Create, Update, Delete",
-    "url": "https://docs.pilotstatus.com.br/api/templates",
-    "description": "Manage WhatsApp message templates programmatically: POST/PUT/DELETE /v1/templates, required examples, header media, buttons, and Meta approval/rejection errors.",
-    "section": "Templates",
-    "lang": "en",
-    "pairKey": "/api/templates"
-  },
-  {
-    "title": "GET /v1/numbers \u2014 List & Detail",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/list",
-    "description": "GET /v1/numbers \u2014 Returns all WhatsApp numbers connected to your Pilot Status project, including their status, type, and unique identifiers.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/list"
-  },
-  {
-    "title": "GET /v1/numbers/{id}/status \u2014 Connection Status",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/status",
-    "description": "GET /v1/numbers/{id}/status \u2014 Check the live connection status of a specific WhatsApp number in your Pilot Status project at any moment.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/status"
-  },
-  {
-    "title": "POST /v1/numbers \u2014 Create a Number",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/create",
-    "description": "Create a WhatsApp number via the API \u2014 QR code / pairing code for unofficial numbers, provider META flows, regenerate QR, and delete.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/create"
-  },
-  {
-    "title": "POST /v1/numbers/remote-pairing \u2014 Hosted Pairing Link",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/remote-pairing",
-    "description": "Generate a hosted pairing link your end customer opens to connect their WhatsApp number \u2014 with white-label branding and Meta Embedded Signup.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/remote-pairing"
-  },
-  {
-    "title": "POST /v1/numbers/{id}/logout \u2014 Logout WhatsApp Instance",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/logout",
-    "description": "POST /v1/numbers/{id}/logout \u2014 Disconnect a WhatsApp instance without removing it from the database.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/logout"
-  },
-  {
-    "title": "POST /v1/numbers/{id}/pay \u2014 Pay a number's extra-number charge",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/pay",
-    "description": "POST /v1/numbers/{id}/pay \u2014 Pay the pending extra-number charge of one number and resume sending from it.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/pay"
-  },
-  {
-    "title": "PATCH /v1/numbers/{id} \u2014 Number settings",
-    "url": "https://docs.pilotstatus.com.br/api/numbers/settings",
-    "description": "PATCH /v1/numbers/{id} \u2014 retention policy, history behaviour, read receipt on send and the Evolution GO advanced settings of one number.",
-    "section": "Numbers",
-    "lang": "en",
-    "pairKey": "/api/numbers/settings"
-  },
-  {
-    "title": "Phone Lines API \u2014 Overview",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/overview",
-    "description": "Rent Brazilian landline numbers to activate WhatsApp Business accounts: key scope, permissions, holder verification, pricing, the line lifecycle, the activation-code flow, idempotency and every error code of /v1/phone-lines, phone-line webhooks included.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/overview"
-  },
-  {
-    "title": "/v1/phone-lines/verification \u2014 Account Holder Verification",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/verification",
-    "description": "Verify the account holder (CNPJ or CPF, the document that shows it and the contact codes) through the API before the first phone line purchase: submit, confirm the codes, read the decision.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/verification"
-  },
-  {
-    "title": "GET /v1/phone-lines/available \u2014 Search Numbers",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/available",
-    "description": "Search the Brazilian landline numbers you can buy right now in an area code (DDD). Each result is exactly what POST /v1/phone-lines takes.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/available"
-  },
-  {
-    "title": "POST /v1/phone-lines \u2014 Buy Phone Lines",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/purchase",
-    "description": "Buy 1 to 10 Brazilian landline numbers in one request. Each number is charged and acquired on its own; the Idempotency-Key header is required so a retry never buys twice.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/purchase"
-  },
-  {
-    "title": "GET /v1/phone-lines \u2014 List & Detail",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/list",
-    "description": "List the phone lines of your workspace, or fetch one line: status, price, current period, cancellation and the timestamps of every lifecycle step.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/list"
-  },
-  {
-    "title": "DELETE /v1/phone-lines/{id} \u2014 Cancel a Line",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/cancel",
-    "description": "Cancel a phone line. A paid line stays usable until the end of its period and is not refunded; an unpaid line is returned to the carrier immediately, with no guarantee it can be bought back, and its code history is deleted.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/cancel"
-  },
-  {
-    "title": "POST /v1/phone-lines/{id}/activations \u2014 Activation Codes",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/activation-codes",
-    "description": "Get the WhatsApp verification code of a phone line: open a 5-minute capture window, ask WhatsApp to call the line, poll the request until the transcribed code arrives \u2014 or cancel the wait to ask again \u2014 and download the call recording.",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/activation-codes"
-  },
-  {
-    "title": "Phone Line Webhook Events \u2014 Reference",
-    "url": "https://docs.pilotstatus.com.br/api/phone-lines/webhooks",
-    "description": "The webhooks of the Phone Lines product \u2014 registered in the dashboard or through the API (/v1/phone-lines/webhooks) \u2014 and their events: purchase, activation call and code, renewal, payment failure, suspension, return, cancellation and verification \u2014 with payloads, headers, signature verification and\u2026",
-    "section": "Phone Lines",
-    "lang": "en",
-    "pairKey": "/api/phone-lines/webhooks"
-  },
-  {
-    "title": "GET /v1/conversations \u2014 List Conversations",
-    "url": "https://docs.pilotstatus.com.br/api/conversations",
-    "description": "List conversations for the connected number, ordered by the most recent message activity.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/conversations"
-  },
-  {
-    "title": "GET /v1/messages/unread \u2014 Unread Messages",
-    "url": "https://docs.pilotstatus.com.br/api/messages/unread",
-    "description": "Retrieve all inbound messages that have not been read yet for the connected number.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/messages/unread"
-  },
-  {
-    "title": "GET /v1/messages/group \u2014 Group Messages",
-    "url": "https://docs.pilotstatus.com.br/api/messages/group-messages",
-    "description": "Retrieve messages from GROUP conversations for the connected number.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/messages/group-messages"
-  },
-  {
-    "title": "GET /v1/messages/history \u2014 Message History",
-    "url": "https://docs.pilotstatus.com.br/api/messages/history",
-    "description": "Retrieve the full stored message history (direct and group conversations) for the connected number.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/messages/history"
-  },
-  {
-    "title": "GET /v1/referrals \u2014 Click-to-WhatsApp attribution",
-    "url": "https://docs.pilotstatus.com.br/api/referrals",
-    "description": "Find which ad or post each conversation came from, and group your WhatsApp traffic by ad.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/referrals"
-  },
-  {
-    "title": "GET /v1/leads \u2014 Meta Lead Ads leads",
-    "url": "https://docs.pilotstatus.com.br/api/leads",
-    "description": "Read the leads your Facebook and Instagram Instant Forms captured, with their form, ad and consent answer.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/leads"
-  },
-  {
-    "title": "Ads API \u2014 Meta ad accounts and the per-ad summary",
-    "url": "https://docs.pilotstatus.com.br/api/ads",
-    "description": "Connect the Meta ad accounts that name your Click-to-WhatsApp ads, and read conversations, messages and Lead Ads leads per ad over /v1/ads.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/ads"
-  },
-  {
-    "title": "Lead Ads Pages API \u2014 Facebook Pages and Instant Forms",
-    "url": "https://docs.pilotstatus.com.br/api/lead-pages",
-    "description": "Link Facebook Pages for Meta Lead Ads capture, move or unlink them, resync their leads and configure each Instant Form's consent and automatic WhatsApp message over /v1/lead-pages.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/lead-pages"
-  },
-  {
-    "title": "GET /v1/media/{mediaId} \u2014 Download Inbound Media",
-    "url": "https://docs.pilotstatus.com.br/api/media-download",
-    "description": "Download inbound media received via Meta Cloud API as base64.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/media-download"
-  },
-  {
-    "title": "GET /v1/analytics/dashboard \u2014 Analytics",
-    "url": "https://docs.pilotstatus.com.br/api/analytics",
-    "description": "Retrieve dashboard KPIs and daily message series, scoped to the API key's number.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/analytics"
-  },
-  {
-    "title": "Check if a Number Is on WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/api/check-number",
-    "description": "Check whether phone numbers are registered on WhatsApp using the connected number's session.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/check-number"
-  },
-  {
-    "title": "Labels",
-    "url": "https://docs.pilotstatus.com.br/api/labels",
-    "description": "Tag contacts and groups with tenant-scoped labels, via the dashboard or the send API.",
-    "section": "Conversations & Data",
-    "lang": "en",
-    "pairKey": "/api/labels"
-  },
-  {
-    "title": "Pilot Status Webhook Events \u2014 Complete Reference",
-    "url": "https://docs.pilotstatus.com.br/api/webhooks/events",
-    "description": "Reference for all Pilot Status webhook events: message received, sent, delivered, read, failed, and number connection events with payload schemas.",
-    "section": "Webhooks",
-    "lang": "en",
-    "pairKey": "/api/webhooks/events"
-  },
-  {
-    "title": "Configure Webhooks in Pilot Status \u2014 API and Dashboard",
-    "url": "https://docs.pilotstatus.com.br/api/webhooks/configure",
-    "description": "Register and manage webhook URLs via the Pilot Status API or dashboard. Subscribe to specific events or receive all events on a single endpoint.",
-    "section": "Webhooks",
-    "lang": "en",
-    "pairKey": "/api/webhooks/configure"
-  },
-  {
-    "title": "WhatsApp Business Calling \u2014 Overview",
-    "url": "https://docs.pilotstatus.com.br/api/calls/overview",
-    "description": "Receive and make WhatsApp voice calls through the Pilot Status API \u2014 signaling-only SDP relay, browser softphone, and Meta-side billing.",
-    "section": "Voice Calls",
-    "lang": "en",
-    "pairKey": "/api/calls/overview"
-  },
-  {
-    "title": "Calls API Reference",
-    "url": "https://docs.pilotstatus.com.br/api/calls/endpoints",
-    "description": "All /v1/calls endpoints \u2014 start, answer, reject and terminate calls, calling settings, and call permissions.",
-    "section": "Voice Calls",
-    "lang": "en",
-    "pairKey": "/api/calls/endpoints"
-  },
-  {
-    "title": "API Layer: Migrate to Pilot Status Without Code Changes",
-    "url": "https://docs.pilotstatus.com.br/api/layer/overview",
-    "description": "The Pilot Status API Layer accepts Evolution API-compatible requests. Switch providers by changing only your base URL \u2014 no code rewriting needed.",
-    "section": "API Layer",
-    "lang": "en",
-    "pairKey": "/api/layer/overview"
-  },
-  {
-    "title": "Evolution GO Compatibility Layer \u2014 API Reference",
-    "url": "https://docs.pilotstatus.com.br/api/layer/evolution-go",
-    "description": "Use the Pilot Status Evolution GO API Layer to run Evolution GO-compatible requests. Replace your base URL with the Pilot Status layer endpoint to migrate.",
-    "section": "API Layer",
-    "lang": "en",
-    "pairKey": "/api/layer/evolution-go"
-  },
-  {
-    "title": "Evolution V2 Compatibility Layer \u2014 API Reference",
-    "url": "https://docs.pilotstatus.com.br/api/layer/evolution-v2",
-    "description": "Migrate from Evolution API V2 to Pilot Status by pointing your base URL at the Evolution V2 layer. No code changes to request bodies or handlers required.",
-    "section": "API Layer",
-    "lang": "en",
-    "pairKey": "/api/layer/evolution-v2"
-  },
-  {
-    "title": "Meta Cloud API Layer \u2014 API Reference",
-    "url": "https://docs.pilotstatus.com.br/api/layer/meta",
-    "description": "Call the WhatsApp Cloud API (Graph API) through the Pilot Status Meta layer. Point your base URL at the layer and keep your existing Graph API requests \u2014 Pilot swaps your ps_ key for the number's real Meta system token.",
-    "section": "API Layer",
-    "lang": "en",
-    "pairKey": "/api/layer/meta"
-  },
-  {
-    "title": "API Keys \u2014 List, Regenerate, Rotate",
-    "url": "https://docs.pilotstatus.com.br/api/api-keys",
-    "description": "List per-number API keys, regenerate a number's key, and rotate your own key via /v1/api-keys.",
-    "section": "Account & Billing",
-    "lang": "en",
-    "pairKey": "/api/api-keys"
-  },
-  {
-    "title": "Extra Numbers & On Demand",
-    "url": "https://docs.pilotstatus.com.br/api/extra-numbers",
-    "description": "Buy extra WhatsApp numbers via /v1/subscription/extra-numbers \u2014 prorated first charge, Free \u2192 On Demand conversion, and payment from the prepaid wallet or a saved card.",
-    "section": "Account & Billing",
-    "lang": "en",
-    "pairKey": "/api/extra-numbers"
-  },
-  {
-    "title": "GET /v1/meta/pricing \u2014 Message Rate",
-    "url": "https://docs.pilotstatus.com.br/api/pricing",
-    "description": "Published Meta / WhatsApp per-message rate by market, currency and category.",
-    "section": "Account & Billing",
-    "lang": "en",
-    "pairKey": "/api/pricing"
-  },
-  {
-    "title": "Connect Page Branding (White-label)",
-    "url": "https://docs.pilotstatus.com.br/api/branding",
-    "description": "Brand the public connect page per tenant \u2014 logo, colors, titles, white-label toggle \u2014 via dashboard, GET/PUT /v1/branding, per-link overrides, or URL params.",
-    "section": "Branding & Embedding",
-    "lang": "en",
-    "pairKey": "/api/branding"
-  },
-  {
-    "title": "POST /v1/embed/sessions \u2014 Embed Tokens",
-    "url": "https://docs.pilotstatus.com.br/api/embed-sessions",
-    "description": "Mint short-lived embed tokens server-to-server to embed the white-label Chat and Connect microfrontends into your own SaaS.",
-    "section": "Branding & Embedding",
-    "lang": "en",
-    "pairKey": "/api/embed-sessions"
-  },
-  {
-    "title": "Pilot Status: Infraestrutura de WhatsApp Sem Dor de Cabe\xE7a",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/introduction",
-    "description": "Infraestrutura de WhatsApp gerenciada para desenvolvedores. Conex\xF5es oficiais e n\xE3o oficiais, API REST, proxy gerenciado, webhooks e um painel completo inclu\xEDdos.",
-    "section": "Primeiros Passos",
-    "lang": "pt",
-    "pairKey": "/introduction"
-  },
-  {
-    "title": "In\xEDcio R\xE1pido do Pilot Status: Envie Sua Primeira Mensagem no WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/quickstart",
-    "description": "Crie sua conta no Pilot Status, conecte um n\xFAmero de WhatsApp e envie sua primeira mensagem pela API REST. Sem necessidade de configurar servidor ou proxy.",
-    "section": "Primeiros Passos",
-    "lang": "pt",
-    "pairKey": "/quickstart"
-  },
-  {
-    "title": "Adicionar e Conectar N\xFAmeros de WhatsApp no Painel do Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/connecting-numbers",
-    "description": "Adicione n\xFAmeros de WhatsApp oficiais ou n\xE3o oficiais ao Pilot Status. Suporta Meta Cloud API, modo de Coexist\xEAncia e conex\xF5es n\xE3o oficiais com proxy gerenciado.",
-    "section": "Primeiros Passos",
-    "lang": "pt",
-    "pairKey": "/connecting-numbers"
-  },
-  {
-    "title": "API Oficial vs N\xE3o Oficial do WhatsApp: Qual Usar",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/official-vs-unofficial",
-    "description": "Entenda a diferen\xE7a entre as conex\xF5es Oficial e N\xE3o Oficial do WhatsApp no Pilot Status, incluindo vantagens, desvantagens, recursos e como escolher a certa.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/official-vs-unofficial"
-  },
-  {
-    "title": "N\xFAmeros de WhatsApp e Arquitetura Multi-Tenant no Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/numbers-and-tenants",
-    "description": "Gerencie m\xFAltiplos n\xFAmeros de WhatsApp e construa um SaaS multi-tenant com o Pilot Status. Cada n\xFAmero \xE9 isolado, com sua pr\xF3pria API, webhooks e hist\xF3rico de mensagens.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/numbers-and-tenants"
-  },
-  {
-    "title": "Workspaces no Pilot Status \u2014 a conta que o time compartilha",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/workspaces",
-    "description": "Um workspace \xE9 a conta que seu time compartilha: os n\xFAmeros dela, as conversas, a fatura. Entenda como uma pessoa pode estar em v\xE1rios workspaces e alternar entre eles.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/workspaces"
-  },
-  {
-    "title": "Pap\xE9is e permiss\xF5es no Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/roles-and-permissions",
-    "description": "Propriet\xE1rio, Administrador, Atendente e Analista \u2014 o que cada papel pode fazer num workspace, e por que o Analista de prop\xF3sito n\xE3o l\xEA conversas.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/roles-and-permissions"
-  },
-  {
-    "title": "Webhooks em Tempo Real: Eventos de Mensagens do Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/webhooks",
-    "description": "O Pilot Status envia webhooks para a sua URL em milissegundos ap\xF3s eventos de mensagens. Conhe\xE7a os tipos de evento, a estrutura do payload e como verific\xE1-los e trat\xE1-los.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/webhooks"
-  },
-  {
-    "title": "Modelos de Mensagem Reutiliz\xE1veis e Vari\xE1veis no Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/templates",
-    "description": "Crie modelos de mensagem reutiliz\xE1veis com vari\xE1veis din\xE2micas no Pilot Status. A API oficial exige aprova\xE7\xE3o da Meta; a API n\xE3o oficial suporta modelos de formato livre.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/templates"
-  },
-  {
-    "title": "WhatsApp Flows: formul\xE1rios dentro da conversa",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/concepts/flows",
-    "description": "Crie e publique WhatsApp Flows no Pilot Status \u2014 formul\xE1rios que abrem dentro do chat. Inclui data_exchange, em que o Pilot Status cuida da criptografia da Meta e repassa JSON puro ao seu webhook.",
-    "section": "Conceitos",
-    "lang": "pt",
-    "pairKey": "/concepts/flows"
-  },
-  {
-    "title": "Enviar mensagens de WhatsApp via API | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/send-messages",
-    "description": "Como enviar mensagens de WhatsApp com template, texto livre e m\xEDdia usando POST /v1/messages/send com autentica\xE7\xE3o x-api-key.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/send-messages"
-  },
-  {
-    "title": "Chatbots com bot\xF5es e listas \u2014 sem template",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/interactive-messages",
-    "description": "Responda clientes com bot\xF5es interativos e listas de sele\xE7\xE3o \xFAnica pelo POST /v1/messages/send. S\xE3o mensagens de servi\xE7o (texto livre): sem template e sem aprova\xE7\xE3o da Meta \u2014 em n\xFAmeros oficiais s\xF3 precisam da janela de 24 horas que o seu rob\xF4 j\xE1 tem.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/interactive-messages"
-  },
-  {
-    "title": "Receba mensagens do WhatsApp e eventos de entrega via webhooks",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/receive-messages",
-    "description": "Configure um endpoint de webhook para receber mensagens recebidas do WhatsApp e eventos de entrega do Pilot Status em tempo real, com exemplos em Node.js e Python.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/receive-messages"
-  },
-  {
-    "title": "Enviar um Flow do WhatsApp sem template",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/send-flow-dynamic",
-    "description": "Escolha o Flow na hora do envio, em vez de o fixar num template aprovado. Exige a janela de 24 horas \u2014 e com ela fechada a Meta responde 200 e descarta a mensagem em sil\xEAncio, por isso recusamos antes.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/send-flow-dynamic"
-  },
-  {
-    "title": "Receba as respostas de um Flow do WhatsApp no seu webhook",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/flow-responses",
-    "description": "Um Flow enviado chega como interactive.nfm_reply e a bolha do chat s\xF3 diz Enviado. As respostas viajam no evento de webhook flow.response_received \u2014 que precisa ser assinado.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/flow-responses"
-  },
-  {
-    "title": "Flows que respondem com dados ao vivo",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/flow-live-data",
-    "description": "Configure um Flow cujas telas s\xE3o decididas por um sistema seu enquanto o cliente preenche o formul\xE1rio \u2014 o que \xE9 preciso, em que ordem, o que pode dar errado e o que o cliente v\xEA quando d\xE1.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/flow-live-data"
-  },
-  {
-    "title": "Conecte a sua API a um Flow do WhatsApp (data_exchange)",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/flow-data-exchange",
-    "description": "Sirva as telas de um Flow a partir do seu pr\xF3prio backend. O Pilot Status \xE9 o endpoint criptografado que a Meta chama e encaminha JSON puro e assinado para a sua API \u2014 o contrato exato de requisi\xE7\xE3o e resposta.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/flow-data-exchange"
-  },
-  {
-    "title": "Envie Imagens, V\xEDdeos e Arquivos pela API do WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/media-messages",
-    "description": "Envie imagens, \xE1udio, v\xEDdeo e documentos pelo WhatsApp usando POST /v1/messages/send com media + mediaType. Suporta URLs p\xFAblicas e base64 (conforme o provedor).",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/media-messages"
-  },
-  {
-    "title": "Crie Agentes de WhatsApp com IA usando a Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/ai-agents",
-    "description": "Conecte LLMs e fluxos de trabalho de IA ao WhatsApp usando webhooks, servidor MCP e API REST da Pilot Status. Crie chatbots que respondem em tempo real, 24 horas por dia, 7 dias por semana.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/ai-agents"
-  },
-  {
-    "title": "Migre para o Pilot Status Sem Reescrever Seu C\xF3digo",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/migration",
-    "description": "Mude para o Pilot Status a partir da Evolution API (Evolution GO ou Evolution V2) alterando uma \xFAnica base URL. Nenhuma mudan\xE7a de c\xF3digo \xE9 necess\xE1ria com a API Layer.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/migration"
-  },
-  {
-    "title": "Meta Embedded Signup no seu app com bot\xE3o hospedado | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/embedded-signup",
-    "description": "Conecte o n\xFAmero WhatsApp oficial (Cloud API) do seu cliente embutindo a p\xE1gina de conex\xE3o hospedada da Pilot Status num iframe (mode=button) \u2014 o bot\xE3o Continuar com o Facebook e o popup j\xE1 vivem l\xE1 dentro. Sem SDK do Facebook, sem app Meta pr\xF3prio, uma \xFAnica chave ps_ de tenant.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/embedded-signup"
-  },
-  {
-    "title": "Cadastro de WhatsApp no Lovable, Replit, Bolt, v0 e Cursor | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/embedded-signup-ai-builders",
-    "description": "Coloque um bot\xE3o Continuar com o Facebook num app feito no Lovable, Replit, Bolt, v0 ou Cursor incorporando o bot\xE3o hospedado da Pilot Status \u2014 sem carregar o SDK do Facebook e sem app Meta pr\xF3prio. Quatro prompts prontos para backend, iframe, connect:paired e webhooks.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/embedded-signup-ai-builders"
-  },
-  {
-    "title": "Linhas telef\xF4nicas no seu app pela API | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/phone-lines-api",
-    "description": "Ofere\xE7a linhas telef\xF4nicas dentro do seu produto: o seu backend busca n\xFAmeros por DDD, compra com Idempotency-Key, abre a janela do c\xF3digo de ativa\xE7\xE3o do WhatsApp, baixa a grava\xE7\xE3o e cadastra o webhook das linhas pela API \u2014 tudo com uma \xFAnica chave ps_ de tenant.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/phone-lines-api"
-  },
-  {
-    "title": "Linhas telef\xF4nicas no Lovable, Replit, Bolt, v0 e Cursor | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/phone-lines-api-ai-builders",
-    "description": "Ofere\xE7a linhas telef\xF4nicas num app feito no Lovable, Replit, Bolt, v0 ou Cursor: quatro prompts prontos para o backend que guarda a chave ps_, a tela de compra com Idempotency-Key, o c\xF3digo de ativa\xE7\xE3o do WhatsApp e o webhook assinado das linhas.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/phone-lines-api-ai-builders"
-  },
-  {
-    "title": "Conecte n\xFAmeros WhatsApp n\xE3o-oficiais pelo seu app | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/unofficial-numbers",
-    "description": "Crie, pareie por QR Code e passe a enviar mensagens por um n\xFAmero WhatsApp n\xE3o-oficial inteiramente pela API p\xFAblica: POST /v1/numbers devolve o primeiro QR, /connect renova, /status e o webhook number.connected avisam quando conectou.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/unofficial-numbers"
-  },
-  {
-    "title": "Linhas telef\xF4nicas: comprar e usar no WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/phone-lines",
-    "description": "Alugue um n\xFAmero fixo brasileiro pelo painel, verifique o titular, escolha o DDD, pague pela carteira ou pelo cart\xE3o e veja na tela o c\xF3digo de 6 d\xEDgitos que o WhatsApp manda por liga\xE7\xE3o.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/phone-lines"
-  },
-  {
-    "title": "Fazer e Receber Chamadas de Voz no WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/guides/voice-calls",
-    "description": "Fa\xE7a chamadas iniciadas pela empresa, atenda chamadas do usu\xE1rio, solicite permiss\xF5es de chamada e use o softphone integrado do painel com o WhatsApp Business Calling.",
-    "section": "Guias",
-    "lang": "pt",
-    "pairKey": "/guides/voice-calls"
-  },
-  {
-    "title": "Servidor MCP",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/mcp-server",
-    "description": "Conecte agentes de IA ao WhatsApp atrav\xE9s do servidor MCP hospedado da Pilot Status: autentica\xE7\xE3o OAuth ou x-api-key, 121 ferramentas sobre a API p\xFAblica /v1, concess\xF5es por n\xFAmero.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/mcp-server"
-  },
-  {
-    "title": "Modo de c\xF3digo do MCP",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/mcp-code-mode",
-    "description": "O endpoint /code do servidor MCP hospedado da Pilot Status: 2 ferramentas em vez de 121, um script TypeScript que chama a API num sandbox sem rede, limites por execu\xE7\xE3o e o relat\xF3rio da execu\xE7\xE3o.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/mcp-code-mode"
-  },
-  {
-    "title": "SDKs e n8n",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/sdks",
-    "description": "SDKs oficiais do Pilot Status para Node.js/TypeScript e Python, al\xE9m do node nativo da comunidade n8n com um node Trigger para webhooks.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/sdks"
-  },
-  {
-    "title": "Chatwoot",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/chatwoot",
-    "description": "Conecte qualquer n\xFAmero de WhatsApp ao Chatwoot com tr\xEAs credenciais \u2014 o Pilot Status cria automaticamente a inbox e o webhook e mant\xE9m as conversas em sincronia bidirecional.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/chatwoot"
-  },
-  {
-    "title": "Incorpore a Caixa de Entrada do Chat",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/embed-chat",
-    "description": "Incorpore a caixa de entrada white-label do WhatsApp no seu pr\xF3prio SaaS via iframe e o SDK @pilot-status/embed, com tokens de sess\xE3o escopados e de curta dura\xE7\xE3o.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/embed-chat"
-  },
-  {
-    "title": "Incorpore a P\xE1gina de Conex\xE3o",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/embed-connect",
-    "description": "Incorpore o fluxo de pareamento de n\xFAmero white-label (QR code ou Meta Embedded Signup) no seu SaaS usando tokens de pareamento remoto e o SDK de incorpora\xE7\xE3o.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/embed-connect"
-  },
-  {
-    "title": "Chamadas de Voz no Chatwoot",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/integrations/chatwoot-voice",
-    "description": "Roteie o canal de voz nativo de WhatsApp do Chatwoot pelo Pilot Status: agentes atendem e fazem chamadas no Chatwoot enquanto seu token da Meta permanece no Pilot Status.",
-    "section": "Integra\xE7\xF5es",
-    "lang": "pt",
-    "pairKey": "/integrations/chatwoot-voice"
-  },
-  {
-    "title": "Painel do Pilot Status: gerencie n\xFAmeros e mensagens",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/dashboard/overview",
-    "description": "O painel do Pilot Status permite conectar n\xFAmeros, gerenciar templates, configurar webhooks, visualizar logs e conversar ao vivo com contatos \u2014 tudo em um s\xF3 lugar.",
-    "section": "Painel",
-    "lang": "pt",
-    "pairKey": "/dashboard/overview"
-  },
-  {
-    "title": "Chat ao Vivo: Responda ao WhatsApp pelo Seu Painel",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/dashboard/live-chat",
-    "description": "Use o painel de Chat ao Vivo do Pilot Status para ler e responder conversas do WhatsApp de qualquer navegador em tempo real, sem precisar recorrer ao seu celular.",
-    "section": "Painel",
-    "lang": "pt",
-    "pairKey": "/dashboard/live-chat"
-  },
-  {
-    "title": "Logs de Mensagens e An\xE1lises \u2014 Painel Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/dashboard/logs-analytics",
-    "description": "Visualize o hist\xF3rico audit\xE1vel de mensagens, o status de entrega e as an\xE1lises em tempo real de todos os seus n\xFAmeros de WhatsApp no painel do Pilot Status.",
-    "section": "Painel",
-    "lang": "pt",
-    "pairKey": "/dashboard/logs-analytics"
-  },
-  {
-    "title": "Gerenciar membros do workspace no Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/dashboard/members",
-    "description": "Convide colegas, reenvie ou revogue convites, mude pap\xE9is e entenda o que acontece com as chaves de API de quem sai.",
-    "section": "Painel",
-    "lang": "pt",
-    "pairKey": "/dashboard/members"
-  },
-  {
-    "title": "Linhas telef\xF4nicas no painel",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/dashboard/phone-lines",
-    "description": "As telas de Linhas telef\xF4nicas do painel: a lista de linhas, a p\xE1gina de cada linha com o c\xF3digo de ativa\xE7\xE3o, a compra em tr\xEAs etapas, os webhooks das linhas e as partes de Planos que mostram o que as linhas cobram.",
-    "section": "Painel",
-    "lang": "pt",
-    "pairKey": "/dashboard/phone-lines"
-  },
-  {
-    "title": "Reten\xE7\xE3o de dados e modos de PII",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/trust/data-retention",
-    "description": "Controle por quanto tempo o Pilot Status armazena o conte\xFAdo das mensagens por n\xFAmero: STORE_INDEFINITE, STORE_X_DAYS ou RELAY_ONLY \u2014 webhooks e Chatwoot continuam funcionando independentemente.",
-    "section": "Confian\xE7a & Dados",
-    "lang": "pt",
-    "pairKey": "/trust/data-retention"
-  },
-  {
-    "title": "Bloqueios e Banimentos no WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/trust/whatsapp-blocks",
-    "description": "Reduza o risco de bloqueios e banimentos no WhatsApp: monitore as taxas de den\xFAncia de spam, aque\xE7a n\xFAmeros, colete opt-in, respeite o opt-out e varie os padr\xF5es de mensagem.",
-    "section": "Confian\xE7a & Dados",
-    "lang": "pt",
-    "pairKey": "/trust/whatsapp-blocks"
-  },
-  {
-    "title": "Boas Pr\xE1ticas e FAQ",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/trust/best-practices",
-    "description": "Boas pr\xE1ticas operacionais para a API do Pilot Status \u2014 tratamento de erros, tentativas, uso de webhooks, seguran\xE7a de chaves \u2014 al\xE9m de respostas r\xE1pidas para erros comuns.",
-    "section": "Confian\xE7a & Dados",
-    "lang": "pt",
-    "pairKey": "/trust/best-practices"
-  },
-  {
-    "title": "Usando IA/LLMs com o Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/trust/llms",
-    "description": "Aponte qualquer ferramenta de IA para o llms.txt para obter a refer\xEAncia can\xF4nica leg\xEDvel por m\xE1quina, ou conecte agentes diretamente atrav\xE9s do servidor MCP hospedado.",
-    "section": "Confian\xE7a & Dados",
-    "lang": "pt",
-    "pairKey": "/trust/llms"
-  },
-  {
-    "title": "Confiabilidade e Engenharia Anti-Bloqueio",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/trust/reliability",
-    "description": "Como o Pilot Status reduz o risco de bloqueios no WhatsApp: conex\xF5es residenciais dedicadas, ritmo humano, reescrita por IA, confirma\xE7\xE3o de entrega, alertas de sa\xFAde \u2014 e o que voc\xEA deve fazer do seu lado.",
-    "section": "Confian\xE7a & Dados",
-    "lang": "pt",
-    "pairKey": "/trust/reliability"
-  },
-  {
-    "title": "Planos do Pilot Status: Pre\xE7os e Compara\xE7\xE3o de Recursos",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/plans",
-    "description": "Compare os planos do Pilot Status \u2014 Free, B\xE1sico, Premium e Enterprise. Escolha a quantidade certa de conex\xF5es de WhatsApp e recursos para o seu produto.",
-    "section": "Planos & Suporte",
-    "lang": "pt",
-    "pairKey": "/plans"
-  },
-  {
-    "title": "Pre\xE7o e cobran\xE7a das linhas telef\xF4nicas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/phone-lines-pricing",
-    "description": "Quanto custa uma linha telef\xF4nica, quando cada linha \xE9 cobrada, a ordem carteira e cart\xE3o, o que acontece quando uma renova\xE7\xE3o falha \u2014 pendente, suspensa, devolvida \u2014 e onde ver as cobran\xE7as em Planos \u2192 Financeiro.",
-    "section": "Planos & Suporte",
-    "lang": "pt",
-    "pairKey": "/phone-lines-pricing"
-  },
-  {
-    "title": "Revenda: como a cobran\xE7a funciona e o que o seu sistema precisa controlar",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/reseller-billing",
-    "description": "Para quem revende conex\xF5es de WhatsApp e linhas telef\xF4nicas: quando a Pilot Status cobra cada n\xFAmero e cada linha, o que acontece quando o pagamento falha, e o que o seu sistema precisa registrar para cobrar os seus clientes sem pagar por quem j\xE1 saiu.",
-    "section": "Planos & Suporte",
-    "lang": "pt",
-    "pairKey": "/reseller-billing"
-  },
-  {
-    "title": "FAQ do Pilot Status: Configura\xE7\xE3o, Planos e Integra\xE7\xE3o via API",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/faq",
-    "description": "Respostas para d\xFAvidas comuns sobre o Pilot Status: configura\xE7\xE3o, API oficial vs n\xE3o oficial, migra\xE7\xE3o, planos, seguran\xE7a, webhooks e integra\xE7\xE3o com IA.",
-    "section": "Planos & Suporte",
-    "lang": "pt",
-    "pairKey": "/faq"
-  },
-  {
-    "title": "Changelog",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/changelog",
-    "description": "Atualiza\xE7\xF5es do produto e mudan\xE7as de API da plataforma Pilot Status.",
-    "section": "Changelog",
-    "lang": "pt",
-    "pairKey": "/changelog"
-  },
-  {
-    "title": "Vis\xE3o Geral da API Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/overview",
-    "description": "URL base, autentica\xE7\xE3o x-api-key, escopos de chave e erros HTTP comuns da API de WhatsApp do Pilot Status.",
-    "section": "Vis\xE3o Geral",
-    "lang": "pt",
-    "pairKey": "/api/overview"
-  },
-  {
-    "title": "Autentica\xE7\xE3o da API com x-api-key | Pilot Status",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/authentication",
-    "description": "Autentique-se com o cabe\xE7alho x-api-key, o prefixo de chave ps_, chaves com escopo de n\xFAmero vs. escopo de tenant e rota\xE7\xE3o de chaves.",
-    "section": "Vis\xE3o Geral",
-    "lang": "pt",
-    "pairKey": "/api/authentication"
-  },
-  {
-    "title": "API de Workspace \u2014 membros, pap\xE9is e convites",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/workspace",
-    "description": "Leia o workspace, liste membros, convide, reenvie, mude papel, escolha quais n\xFAmeros um membro v\xEA e remova \u2014 em /v1/workspace. Inclui por que escrita exige OAuth e nunca chave de API cl\xE1ssica.",
-    "section": "Vis\xE3o Geral",
-    "lang": "pt",
-    "pairKey": "/api/workspace"
-  },
-  {
-    "title": "Refer\xEAncia da API de Flows",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/flows",
-    "description": "Endpoints REST para criar, editar, publicar, clonar e depreciar WhatsApp Flows, ler as respostas dos formul\xE1rios e configurar a chave do endpoint data_exchange.",
-    "section": "Vis\xE3o Geral",
-    "lang": "pt",
-    "pairKey": "/api/flows"
-  },
-  {
-    "title": "POST /v1/messages/send \u2014 Enviar uma mensagem de WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/send",
-    "description": "Envie mensagens de WhatsApp de template, texto livre ou m\xEDdia direta por meio de um \xFAnico endpoint.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/send"
-  },
-  {
-    "title": "GET /v1/messages/{messageId} \u2014 Status da Mensagem",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/status",
-    "description": "Consulte o status atual de entrega de uma mensagem do WhatsApp enviada.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/status"
-  },
-  {
-    "title": "GET /v1/messages \u2014 Listar Logs de Mensagens",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/list",
-    "description": "Liste e filtre os logs de mensagens (enviadas e recebidas) do n\xFAmero de WhatsApp da chave de API.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/list"
-  },
-  {
-    "title": "DELETE /v1/messages/cancel \u2014 Cancelar Envios Agendados",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/cancel",
-    "description": "Cancele o agendamento de mensagens ainda na fila para envio futuro.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/cancel"
-  },
-  {
-    "title": "POST /v1/messages/{id}/resend \u2014 Reenviar Mensagem que Falhou",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/resend",
-    "description": "Envie novamente a requisi\xE7\xE3o guardada de uma mensagem que falhou ou foi cancelada, como uma nova mensagem.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/resend"
-  },
-  {
-    "title": "C\xF3digos de Erro do Log",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/log-error-codes",
-    "description": "Todos os valores de errorCode que uma mensagem com falha pode ter, nos endpoints p\xFAblicos de mensagens e nos Logs.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/log-error-codes"
-  },
-  {
-    "title": "API de Grupos do WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/groups",
-    "description": "Envie para, liste, crie e gerencie grupos do WhatsApp, incluindo participantes, convites e mensagens fixadas.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/groups"
-  },
-  {
-    "title": "API de Canais do WhatsApp (Newsletters)",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/newsletters",
-    "description": "Liste os canais do WhatsApp (newsletters) vinculados ao n\xFAmero conectado.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/newsletters"
-  },
-  {
-    "title": "Enviar uma mensagem de texto \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/send-text",
-    "description": "Envie uma mensagem de texto livre de WhatsApp usando o modo de texto do POST /v1/messages/send com autentica\xE7\xE3o x-api-key.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/send-text"
-  },
-  {
-    "title": "Enviar uma mensagem de m\xEDdia \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/send-media",
-    "description": "Envie imagem, v\xEDdeo, documento ou \xE1udio de WhatsApp usando o modo de m\xEDdia direta do POST /v1/messages/send com autentica\xE7\xE3o x-api-key.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/send-media"
-  },
-  {
-    "title": "Enviar bot\xF5es interativos \u2014 POST /v1/messages/send",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/send-interactive",
-    "description": "Adicione bot\xF5es de resposta, URL, chamada e copiar, listas de sele\xE7\xE3o \xFAnica e carross\xE9is a envios com POST /v1/messages/send, e receba os toques como webhooks de entrada normais.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/send-interactive"
-  },
-  {
-    "title": "POST /v1/messages/read \u2014 Marcar Mensagens como Lidas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/read",
-    "description": "Envie um recibo de leitura (tique azul) para a \xFAltima mensagem recebida de um contato, sem enviar mensagem.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/read"
-  },
-  {
-    "title": "POST /v1/messages/typing \u2014 Indicador de Digitando / Gravando",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/typing",
-    "description": "Mostre um indicador ao vivo de 'digitando' ou 'gravando' para um contato, sem enviar mensagem.",
-    "section": "Mensagens",
-    "lang": "pt",
-    "pairKey": "/api/messages/typing"
-  },
-  {
-    "title": "API de Templates \u2014 Criar, Atualizar, Excluir",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/templates",
-    "description": "Gerencie templates de mensagem do WhatsApp de forma program\xE1tica: POST/PUT/DELETE /v1/templates, examples obrigat\xF3rios, m\xEDdia de header, bot\xF5es e erros de aprova\xE7\xE3o/rejei\xE7\xE3o da Meta.",
-    "section": "Modelos",
-    "lang": "pt",
-    "pairKey": "/api/templates"
-  },
-  {
-    "title": "GET /v1/numbers \u2014 Listar e detalhar",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/list",
-    "description": "GET /v1/numbers \u2014 Retorna todos os n\xFAmeros de WhatsApp conectados ao seu projeto Pilot Status, incluindo status, tipo e identificadores \xFAnicos.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/list"
-  },
-  {
-    "title": "GET /v1/numbers/{id}/status \u2014 Status da conex\xE3o",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/status",
-    "description": "GET /v1/numbers/{id}/status \u2014 Verifique o status de conex\xE3o em tempo real de um n\xFAmero espec\xEDfico do WhatsApp no seu projeto Pilot Status a qualquer momento.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/status"
-  },
-  {
-    "title": "POST /v1/numbers \u2014 Criar um N\xFAmero",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/create",
-    "description": "Crie um n\xFAmero de WhatsApp via API \u2014 QR code / c\xF3digo de pareamento para n\xFAmeros n\xE3o oficiais, fluxos do provedor META, regenerar QR e excluir.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/create"
-  },
-  {
-    "title": "POST /v1/numbers/remote-pairing \u2014 Link de Pareamento Hospedado",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/remote-pairing",
-    "description": "Gere um link de pareamento hospedado que seu cliente final abre para conectar o n\xFAmero de WhatsApp dele \u2014 com marca white-label e Meta Embedded Signup.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/remote-pairing"
-  },
-  {
-    "title": "POST /v1/numbers/{id}/logout \u2014 Desconectar Inst\xE2ncia WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/logout",
-    "description": "POST /v1/numbers/{id}/logout \u2014 Desconecta uma inst\xE2ncia WhatsApp sem remov\xEA-la do banco de dados.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/logout"
-  },
-  {
-    "title": "POST /v1/numbers/{id}/pay \u2014 Pagar a cobran\xE7a do n\xFAmero extra",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/pay",
-    "description": "POST /v1/numbers/{id}/pay \u2014 Paga a cobran\xE7a pendente do n\xFAmero extra de um n\xFAmero e libera o envio por ele.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/pay"
-  },
-  {
-    "title": "PATCH /v1/numbers/{id} \u2014 Configura\xE7\xE3o do n\xFAmero",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/numbers/settings",
-    "description": "PATCH /v1/numbers/{id} \u2014 pol\xEDtica de reten\xE7\xE3o, comportamento do hist\xF3rico, confirma\xE7\xE3o de leitura no envio e os advanced settings do Evolution GO de um n\xFAmero.",
-    "section": "N\xFAmeros",
-    "lang": "pt",
-    "pairKey": "/api/numbers/settings"
-  },
-  {
-    "title": "API de Linhas Telef\xF4nicas \u2014 Vis\xE3o Geral",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/overview",
-    "description": "Alugue n\xFAmeros fixos brasileiros para ativar contas do WhatsApp Business: escopo da chave, permiss\xF5es, verifica\xE7\xE3o do titular, pre\xE7o, o ciclo de vida da linha, o fluxo do c\xF3digo de ativa\xE7\xE3o, idempot\xEAncia e todos os c\xF3digos de erro de /v1/phone-lines, inclusive dos webhooks das linhas.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/overview"
-  },
-  {
-    "title": "/v1/phone-lines/verification \u2014 Verifica\xE7\xE3o do Titular",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/verification",
-    "description": "Verifique o titular da conta (CNPJ ou CPF, o documento que o comprova e os c\xF3digos de contato) pela API antes da primeira compra de linha telef\xF4nica: envie os dados, confirme os c\xF3digos e leia a decis\xE3o.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/verification"
-  },
-  {
-    "title": "GET /v1/phone-lines/available \u2014 Buscar N\xFAmeros",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/available",
-    "description": "Busque os n\xFAmeros fixos brasileiros que voc\xEA pode comprar agora em um DDD. Cada resultado \xE9 exatamente o que o POST /v1/phone-lines recebe.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/available"
-  },
-  {
-    "title": "POST /v1/phone-lines \u2014 Comprar Linhas Telef\xF4nicas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/purchase",
-    "description": "Compre de 1 a 10 n\xFAmeros fixos brasileiros em uma requisi\xE7\xE3o. Cada n\xFAmero \xE9 cobrado e adquirido separadamente; o header Idempotency-Key \xE9 obrigat\xF3rio para que uma nova tentativa nunca compre duas vezes.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/purchase"
-  },
-  {
-    "title": "GET /v1/phone-lines \u2014 Listar e detalhar",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/list",
-    "description": "Liste as linhas telef\xF4nicas do seu workspace ou obtenha uma linha: status, pre\xE7o, per\xEDodo atual, cancelamento e as datas de cada etapa do ciclo de vida.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/list"
-  },
-  {
-    "title": "DELETE /v1/phone-lines/{id} \u2014 Cancelar uma Linha",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/cancel",
-    "description": "Cancele uma linha telef\xF4nica. Uma linha paga continua utiliz\xE1vel at\xE9 o fim do per\xEDodo, sem estorno; uma linha em atraso \xE9 devolvida \xE0 operadora na hora, sem garantia de que possa ser comprada de volta, e o hist\xF3rico de c\xF3digos dela \xE9 apagado.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/cancel"
-  },
-  {
-    "title": "POST /v1/phone-lines/{id}/activations \u2014 C\xF3digos de Ativa\xE7\xE3o",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/activation-codes",
-    "description": "Obtenha o c\xF3digo de verifica\xE7\xE3o do WhatsApp de uma linha telef\xF4nica: abra uma janela de captura de 5 minutos, pe\xE7a ao WhatsApp que ligue para a linha, consulte o pedido at\xE9 o c\xF3digo transcrito chegar \u2014 ou cancele a espera para pedir de novo \u2014 e baixe a grava\xE7\xE3o da liga\xE7\xE3o.",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/activation-codes"
-  },
-  {
-    "title": "Eventos de Webhook das Linhas \u2014 Refer\xEAncia",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/phone-lines/webhooks",
-    "description": "Os webhooks do produto Linhas Telef\xF4nicas \u2014 cadastro pelo painel ou pela API (/v1/phone-lines/webhooks) e os eventos de compra, liga\xE7\xE3o e c\xF3digo de ativa\xE7\xE3o, renova\xE7\xE3o, falha de pagamento, suspens\xE3o, devolu\xE7\xE3o, cancelamento e verifica\xE7\xE3o \u2014 com payloads, headers, verifica\xE7\xE3o de assinatura e retentati\u2026",
-    "section": "Linhas Telef\xF4nicas",
-    "lang": "pt",
-    "pairKey": "/api/phone-lines/webhooks"
-  },
-  {
-    "title": "GET /v1/conversations \u2014 Listar Conversas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/conversations",
-    "description": "Liste as conversas do n\xFAmero conectado, ordenadas pela atividade de mensagem mais recente.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/conversations"
-  },
-  {
-    "title": "GET /v1/messages/unread \u2014 Mensagens n\xE3o lidas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/unread",
-    "description": "Recupere todas as mensagens recebidas que ainda n\xE3o foram lidas para o n\xFAmero conectado.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/messages/unread"
-  },
-  {
-    "title": "GET /v1/messages/group \u2014 Mensagens de Grupo",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/group-messages",
-    "description": "Recupere mensagens de conversas de GRUPO para o n\xFAmero conectado.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/messages/group-messages"
-  },
-  {
-    "title": "GET /v1/messages/history \u2014 Hist\xF3rico de Mensagens",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/messages/history",
-    "description": "Recupere todo o hist\xF3rico de mensagens armazenado (conversas diretas e em grupo) do n\xFAmero conectado.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/messages/history"
-  },
-  {
-    "title": "GET /v1/referrals \u2014 atribui\xE7\xE3o de Click-to-WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/referrals",
-    "description": "Descubra de qual an\xFAncio ou post veio cada conversa e agrupe seu tr\xE1fego do WhatsApp por an\xFAncio.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/referrals"
-  },
-  {
-    "title": "GET /v1/leads \u2014 leads do Meta Lead Ads",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/leads",
-    "description": "Leia os leads que seus Formul\xE1rios Instant\xE2neos do Facebook e do Instagram captaram, com formul\xE1rio, an\xFAncio e resposta de consentimento.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/leads"
-  },
-  {
-    "title": "API de an\xFAncios \u2014 contas de an\xFAncios da Meta e resumo por an\xFAncio",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/ads",
-    "description": "Conecte as contas de an\xFAncios da Meta que d\xE3o nome aos seus an\xFAncios Click-to-WhatsApp e leia conversas, mensagens e leads do Lead Ads por an\xFAncio em /v1/ads.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/ads"
-  },
-  {
-    "title": "API de P\xE1ginas do Lead Ads \u2014 P\xE1ginas do Facebook e Formul\xE1rios Instant\xE2neos",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/lead-pages",
-    "description": "Vincule P\xE1ginas do Facebook para a captura do Meta Lead Ads, mova ou desvincule, ressincronize os leads e configure o consentimento e a mensagem autom\xE1tica de WhatsApp de cada Formul\xE1rio Instant\xE2neo em /v1/lead-pages.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/lead-pages"
-  },
-  {
-    "title": "GET /v1/media/{mediaId} \u2014 Baixar M\xEDdia de Entrada",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/media-download",
-    "description": "Baixe m\xEDdia de entrada recebida via Meta Cloud API como base64.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/media-download"
-  },
-  {
-    "title": "GET /v1/analytics/dashboard \u2014 Analytics",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/analytics",
-    "description": "Recupere os KPIs do painel e a s\xE9rie di\xE1ria de mensagens, com escopo no n\xFAmero da chave de API.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/analytics"
-  },
-  {
-    "title": "Verificar se um N\xFAmero Est\xE1 no WhatsApp",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/check-number",
-    "description": "Verifique se n\xFAmeros de telefone est\xE3o registrados no WhatsApp usando a sess\xE3o do n\xFAmero conectado.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/check-number"
-  },
-  {
-    "title": "Etiquetas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/labels",
-    "description": "Marque contatos e grupos com etiquetas no escopo do tenant, pelo painel ou pela API de envio.",
-    "section": "Conversas & Dados",
-    "lang": "pt",
-    "pairKey": "/api/labels"
-  },
-  {
-    "title": "Eventos de Webhook do Pilot Status \u2014 Refer\xEAncia Completa",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/webhooks/events",
-    "description": "Refer\xEAncia de todos os eventos de webhook do Pilot Status: mensagem recebida, enviada, entregue, lida, falha e eventos de conex\xE3o de n\xFAmero com os esquemas de payload.",
-    "section": "Webhooks",
-    "lang": "pt",
-    "pairKey": "/api/webhooks/events"
-  },
-  {
-    "title": "Configurar Webhooks no Pilot Status \u2014 API e Painel",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/webhooks/configure",
-    "description": "Registre e gerencie URLs de webhook via a API do Pilot Status ou pelo painel. Assine eventos espec\xEDficos ou receba todos os eventos em um \xFAnico endpoint.",
-    "section": "Webhooks",
-    "lang": "pt",
-    "pairKey": "/api/webhooks/configure"
-  },
-  {
-    "title": "Chamadas do WhatsApp Business \u2014 Vis\xE3o geral",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/calls/overview",
-    "description": "Receba e fa\xE7a chamadas de voz do WhatsApp pela API do Pilot Status \u2014 retransmiss\xE3o de SDP apenas para sinaliza\xE7\xE3o, softphone no navegador e cobran\xE7a pelo lado da Meta.",
-    "section": "Chamadas de Voz",
-    "lang": "pt",
-    "pairKey": "/api/calls/overview"
-  },
-  {
-    "title": "Refer\xEAncia da API de Chamadas",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/calls/endpoints",
-    "description": "Todos os endpoints /v1/calls \u2014 iniciar, atender, rejeitar e encerrar chamadas, configura\xE7\xF5es de chamadas e permiss\xF5es de chamada.",
-    "section": "Chamadas de Voz",
-    "lang": "pt",
-    "pairKey": "/api/calls/endpoints"
-  },
-  {
-    "title": "Camada de API: Migre para o Pilot Status sem alterar c\xF3digo",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/layer/overview",
-    "description": "A Camada de API do Pilot Status aceita requisi\xE7\xF5es compat\xEDveis com a Evolution API. Troque de provedor alterando apenas a sua base URL \u2014 sem reescrever c\xF3digo.",
-    "section": "Camada de Compatibilidade",
-    "lang": "pt",
-    "pairKey": "/api/layer/overview"
-  },
-  {
-    "title": "Camada de Compatibilidade Evolution GO \u2014 Refer\xEAncia da API",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/layer/evolution-go",
-    "description": "Use a Camada de API Evolution GO do Pilot Status para executar requisi\xE7\xF5es compat\xEDveis com o Evolution GO. Substitua sua base URL pelo endpoint da camada do Pilot Status para migrar.",
-    "section": "Camada de Compatibilidade",
-    "lang": "pt",
-    "pairKey": "/api/layer/evolution-go"
-  },
-  {
-    "title": "Camada de Compatibilidade Evolution V2 \u2014 Refer\xEAncia da API",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/layer/evolution-v2",
-    "description": "Migre da Evolution API V2 para o Pilot Status apontando sua base URL para a camada Evolution V2. Sem altera\xE7\xF5es de c\xF3digo nos corpos de requisi\xE7\xE3o ou handlers.",
-    "section": "Camada de Compatibilidade",
-    "lang": "pt",
-    "pairKey": "/api/layer/evolution-v2"
-  },
-  {
-    "title": "Camada Meta Cloud API \u2014 Refer\xEAncia da API",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/layer/meta",
-    "description": "Chame a WhatsApp Cloud API (Graph API) pela camada Meta do Pilot Status. Aponte sua base URL para a camada e mantenha suas requisi\xE7\xF5es do Graph API \u2014 o Pilot troca sua chave ps_ pelo token real da Meta do n\xFAmero.",
-    "section": "Camada de Compatibilidade",
-    "lang": "pt",
-    "pairKey": "/api/layer/meta"
-  },
-  {
-    "title": "Chaves de API \u2014 Listar, Regenerar, Rotacionar",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/api-keys",
-    "description": "Liste as chaves de API por n\xFAmero, regenere a chave de um n\xFAmero e rotacione sua pr\xF3pria chave via /v1/api-keys.",
-    "section": "Conta & Cobran\xE7a",
-    "lang": "pt",
-    "pairKey": "/api/api-keys"
-  },
-  {
-    "title": "N\xFAmeros extras e On Demand",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/extra-numbers",
-    "description": "Compre n\xFAmeros extras de WhatsApp via /v1/subscription/extra-numbers \u2014 primeira cobran\xE7a proporcional, convers\xE3o Free \u2192 On Demand e pagamento pela carteira pr\xE9-paga ou pelo cart\xE3o salvo.",
-    "section": "Conta & Cobran\xE7a",
-    "lang": "pt",
-    "pairKey": "/api/extra-numbers"
-  },
-  {
-    "title": "GET /v1/meta/pricing \u2014 Pre\xE7o de Mensagem",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/pricing",
-    "description": "Pre\xE7o por mensagem publicado do Meta / WhatsApp por mercado, moeda e categoria.",
-    "section": "Conta & Cobran\xE7a",
-    "lang": "pt",
-    "pairKey": "/api/pricing"
-  },
-  {
-    "title": "Personaliza\xE7\xE3o da P\xE1gina de Conex\xE3o (White-label)",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/branding",
-    "description": "Personalize a marca da p\xE1gina p\xFAblica de conex\xE3o por tenant \u2014 logotipo, cores, t\xEDtulos, altern\xE2ncia de white-label \u2014 via painel, GET/PUT /v1/branding, sobrescritas por link ou par\xE2metros de URL.",
-    "section": "Marca & Incorpora\xE7\xE3o",
-    "lang": "pt",
-    "pairKey": "/api/branding"
-  },
-  {
-    "title": "POST /v1/embed/sessions \u2014 Tokens de Embed",
-    "url": "https://docs.pilotstatus.com.br/pt-BR/api/embed-sessions",
-    "description": "Gere tokens de embed de curta dura\xE7\xE3o servidor-a-servidor para incorporar os microfrontends white-label de Chat e Connect no seu pr\xF3prio SaaS.",
-    "section": "Marca & Incorpora\xE7\xE3o",
-    "lang": "pt",
-    "pairKey": "/api/embed-sessions"
-  }
-];
-
-// ../mcp-tools/dist/lib/docs-index.js
-var LIST_LINE = /^\s*[-*]\s+\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)(?::\s*(.*?))?\s*$/;
-var HEADING = /^#{2,6}\s+(.+?)\s*$/;
-var SUB_INDEX_PATH = /\/_llms\/.+\.txt$/i;
-var PT_PREFIX = /^\/pt-br(?=\/|$)/i;
-function pageUrl(raw) {
-  const u = new URL(raw);
-  u.search = "";
-  u.hash = "";
-  u.pathname = u.pathname.replace(/\.md$/i, "").replace(/\/+$/, "") || "/";
-  return u.toString();
-}
-function isSubIndexUrl(raw) {
-  try {
-    return SUB_INDEX_PATH.test(new URL(raw).pathname);
-  } catch {
-    return false;
-  }
-}
-function langAndPairKey(url) {
-  const path2 = new URL(url).pathname;
-  if (PT_PREFIX.test(path2)) {
-    return { lang: "pt", pairKey: path2.replace(PT_PREFIX, "") || "/" };
-  }
-  return { lang: "en", pairKey: path2 };
-}
-function parseLlmsIndex(text) {
-  const entries = [];
-  const subIndexes = [];
-  const seen = /* @__PURE__ */ new Set();
-  let section = "";
-  for (const line of text.split(/\r?\n/)) {
-    const heading = HEADING.exec(line);
-    if (heading) {
-      section = heading[1];
-      continue;
-    }
-    const m = LIST_LINE.exec(line);
-    if (!m)
-      continue;
-    const [, title, href, description = ""] = m;
-    if (isSubIndexUrl(href)) {
-      if (!subIndexes.includes(href))
-        subIndexes.push(href);
-      continue;
-    }
-    let url;
-    try {
-      url = pageUrl(href);
-    } catch {
-      continue;
-    }
-    if (seen.has(url))
-      continue;
-    seen.add(url);
-    entries.push({
-      title: title.trim(),
-      url,
-      description: description.trim(),
-      section,
-      ...langAndPairKey(url)
-    });
-  }
-  return { entries, subIndexes };
-}
-function mergeEntries(lists) {
-  const seen = /* @__PURE__ */ new Set();
-  const out = [];
-  for (const list of lists) {
-    for (const e of list) {
-      if (seen.has(e.url))
-        continue;
-      seen.add(e.url);
-      out.push(e);
-    }
-  }
-  return out;
-}
-
-// ../mcp-tools/dist/lib/docs-search.js
-var DOCS_SEARCH_MIN_LIMIT = 3;
-var DOCS_SEARCH_MAX_LIMIT = 5;
-var STOPWORDS = /* @__PURE__ */ new Set([
-  // English
-  "a",
-  "an",
-  "and",
-  "are",
-  "as",
-  "at",
-  "be",
-  "by",
-  "can",
-  "do",
-  "does",
-  "for",
-  "from",
-  "how",
-  "i",
-  "in",
-  "is",
-  "it",
-  "me",
-  "my",
-  "of",
-  "on",
-  "or",
-  "the",
-  "to",
-  "what",
-  "when",
-  "where",
-  "which",
-  "why",
-  "with",
-  "you",
-  "your",
-  "get",
-  "use",
-  // Portuguese (accents already stripped)
-  "o",
-  "os",
-  "as",
-  "um",
-  "uma",
-  "uns",
-  "umas",
-  "e",
-  "ou",
-  "de",
-  "do",
-  "da",
-  "dos",
-  "das",
-  "em",
-  "no",
-  "na",
-  "nos",
-  "nas",
-  "ao",
-  "aos",
-  "para",
-  "pra",
-  "por",
-  "com",
-  "sem",
-  "que",
-  "qual",
-  "quais",
-  "como",
-  "onde",
-  "quando",
-  "porque",
-  "eu",
-  "meu",
-  "minha",
-  "meus",
-  "minhas",
-  "se",
-  "posso",
-  "pode",
-  "fazer",
-  "faco",
-  "sobre",
-  "seu",
-  "sua",
-  "isso",
-  "esse",
-  "essa",
-  "este",
-  "esta",
-  "ja",
-  "nao",
-  "mais"
-]);
-var PT_HINTS = /* @__PURE__ */ new Set([
-  "como",
-  "para",
-  "pra",
-  "que",
-  "qual",
-  "quais",
-  "onde",
-  "quando",
-  "nao",
-  "meu",
-  "minha",
-  // Not "do", "no", "a": English words too.
-  "uma",
-  "um",
-  "da",
-  "dos",
-  "das",
-  "na",
-  "nos",
-  "nas",
-  "com",
-  "sem",
-  "por",
-  "posso",
-  "fazer",
-  "configurar",
-  "enviar",
-  "receber",
-  "criar",
-  "mensagem",
-  "mensagens",
-  "numero",
-  "numeros",
-  "erro",
-  "conectar",
-  "painel",
-  "cobranca",
-  "plano"
-]);
-var ERROR_CODE = /\b[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+\b/;
-var ERROR_CODE_PAGE = /\berror[\s-]?codes?\b|\bcodigos? de erro\b/;
-var ERROR_WORD = /\berrors?\b|\berros?\b/;
-function normalizeText(s) {
-  return s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-}
-function stem(token) {
-  return token.length > 3 && token.endsWith("s") ? token.slice(0, -1) : token;
-}
-function tokenize(s) {
-  return normalizeText(s).split(/[^a-z0-9]+/).filter((t) => t.length >= 2 && !STOPWORDS.has(t)).map(stem);
-}
-function commonPrefix(a, b) {
-  const n = Math.min(a.length, b.length);
-  let i = 0;
-  while (i < n && a[i] === b[i])
-    i++;
-  return i;
-}
-function wordMatch(q, d) {
-  if (q === d)
-    return 1;
-  const cp = commonPrefix(q, d);
-  return cp >= 4 && cp >= 0.75 * Math.min(q.length, d.length) ? 0.6 : 0;
-}
-var SAME_LANG_BOOST = 1.25;
-var FIELD_WEIGHTS = { title: 3, path: 2, section: 1, description: 1 };
-function pathText(url) {
-  return new URL(url).pathname.replace(/^\/pt-br(?=\/|$)/i, "");
-}
-function buildSearchIndex(entries) {
-  const docs = entries.map((entry, order) => {
-    const path2 = pathText(entry.url);
-    return {
-      entry,
-      order,
-      fields: {
-        title: new Set(tokenize(entry.title)),
-        path: new Set(tokenize(path2)),
-        section: new Set(tokenize(entry.section)),
-        description: new Set(tokenize(entry.description))
-      },
-      titleAndPath: normalizeText(`${entry.title} ${path2.replace(/[/_-]+/g, " ")}`),
-      all: normalizeText(`${entry.title} ${entry.description}`)
-    };
-  });
-  const df = /* @__PURE__ */ new Map();
-  for (const doc of docs) {
-    const seen = /* @__PURE__ */ new Set();
-    for (const set of Object.values(doc.fields))
-      for (const t of set)
-        seen.add(t);
-    for (const t of seen)
-      df.set(t, (df.get(t) ?? 0) + 1);
-  }
-  const n = Math.max(docs.length, 1);
-  const idf = /* @__PURE__ */ new Map();
-  for (const [t, count] of df)
-    idf.set(t, Math.log(1 + n / count));
-  return { docs, idf };
-}
-function scoreDoc(index, doc, queryTokens, errorCode) {
-  let score = 0;
-  let matched = 0;
-  for (const q of queryTokens) {
-    let best = 0;
-    for (const field of Object.keys(FIELD_WEIGHTS)) {
-      for (const d of doc.fields[field]) {
-        const m = wordMatch(q, d);
-        if (m === 0)
-          continue;
-        const w = FIELD_WEIGHTS[field] * m * (index.idf.get(m === 1 ? q : d) ?? 0);
-        if (w > best)
-          best = w;
-      }
-    }
-    if (best > 0)
-      matched++;
-    score += best;
-  }
-  if (queryTokens.length > 0)
-    score *= 0.5 + 0.5 * matched / queryTokens.length;
-  if (errorCode) {
-    if (ERROR_CODE_PAGE.test(doc.titleAndPath))
-      score += 20;
-    else if (score > 0 && ERROR_CODE_PAGE.test(doc.all))
-      score += 8;
-    else if (score > 0 && ERROR_WORD.test(doc.all))
-      score += 3;
-  }
-  return score;
-}
-function queryLang(query) {
-  if (/[ãõçáéíóúâêôà]/i.test(query))
-    return "pt";
-  const words = normalizeText(query).split(/[^a-z0-9]+/);
-  return words.some((w) => PT_HINTS.has(w)) ? "pt" : "en";
-}
-function clampLimit(limit) {
-  if (limit === void 0 || !Number.isFinite(limit))
-    return DOCS_SEARCH_MAX_LIMIT;
-  return Math.min(DOCS_SEARCH_MAX_LIMIT, Math.max(DOCS_SEARCH_MIN_LIMIT, Math.trunc(limit)));
-}
-function searchDocs(index, query, limit) {
-  const max = clampLimit(limit);
-  const queryTokens = [...new Set(tokenize(query))];
-  const errorCode = ERROR_CODE.test(query);
-  if (queryTokens.length === 0 && !errorCode)
-    return [];
-  const lang = queryLang(query);
-  const best = /* @__PURE__ */ new Map();
-  for (const doc of index.docs) {
-    const raw = scoreDoc(index, doc, queryTokens, errorCode);
-    if (raw <= 0)
-      continue;
-    const score = doc.entry.lang === lang ? raw * SAME_LANG_BOOST : raw;
-    const key = doc.entry.pairKey;
-    const current = best.get(key);
-    if (!current || score > current.score)
-      best.set(key, { doc, score });
-  }
-  return [...best.values()].sort((a, b) => b.score - a.score || a.doc.order - b.doc.order).slice(0, max).map(({ doc }) => ({ title: doc.entry.title, url: doc.entry.url, description: doc.entry.description }));
-}
-
-// ../mcp-tools/dist/lib/docs-source.js
-var DOCS_DEFAULT_BASE = "https://docs.pilotstatus.com.br";
-var DOCS_INDEX_TTL_MS = 6 * 60 * 60 * 1e3;
-var DOCS_INDEX_RETRY_MS = 5 * 60 * 1e3;
-var DOCS_FETCH_TIMEOUT_MS = 3e3;
-var DOCS_MAX_BYTES = 2 * 1024 * 1024;
-var DOCS_MAX_SUB_INDEXES = 4;
-function followSubIndex(url) {
-  return !/playground/i.test(new URL(url).pathname);
-}
-var DocsIndexSource = class {
-  baseUrl;
-  fetchImpl;
-  now;
-  ttlMs;
-  retryMs;
-  timeoutMs;
-  fallback;
-  cached = null;
-  inFlight = null;
-  constructor(opts = {}) {
-    this.baseUrl = (opts.baseUrl ?? DOCS_DEFAULT_BASE).replace(/\/+$/, "");
-    this.fetchImpl = opts.fetch ?? ((...args) => fetch(...args));
-    this.now = opts.now ?? Date.now;
-    this.ttlMs = opts.ttlMs ?? DOCS_INDEX_TTL_MS;
-    this.retryMs = opts.retryMs ?? DOCS_INDEX_RETRY_MS;
-    this.timeoutMs = opts.timeoutMs ?? DOCS_FETCH_TIMEOUT_MS;
-    this.fallback = opts.fallback ?? DOCS_INDEX_FALLBACK;
-  }
-  /** The current index: cached, refreshed in the background when stale, never throws. */
-  async get() {
-    const cached = this.cached;
-    if (cached) {
-      if (this.now() >= cached.expiresAt)
-        void this.refresh();
-      return cached.snapshot;
-    }
-    return this.refresh();
-  }
-  /** Single-flight: concurrent callers share one fetch. */
-  refresh() {
-    if (!this.inFlight) {
-      this.inFlight = this.load().finally(() => {
-        this.inFlight = null;
-      });
-    }
-    return this.inFlight;
-  }
-  async load() {
-    const previous = this.cached?.snapshot.source === "live" ? this.cached.snapshot : null;
-    let fetched = { entries: [], complete: false };
-    try {
-      fetched = await this.fetchLive();
-    } catch {
-    }
-    if (fetched.entries.length > 0) {
-      if (fetched.complete) {
-        return this.store(fetched.entries, "live", this.ttlMs);
-      }
-      const filler = previous?.entries ?? this.fallback;
-      return this.store(mergeEntries([fetched.entries, filler]), "live", this.retryMs);
-    }
-    if (previous)
-      return this.store(previous.entries, "live", this.retryMs, previous);
-    return this.store(this.fallback, "fallback", this.retryMs);
-  }
-  store(entries, source, forMs, reuse) {
-    const snapshot = reuse ?? { entries, search: buildSearchIndex(entries), source };
-    this.cached = { snapshot, expiresAt: this.now() + forMs };
-    return snapshot;
-  }
-  fetchLive() {
-    return fetchDocsIndex({ baseUrl: this.baseUrl, fetch: this.fetchImpl, timeoutMs: this.timeoutMs });
-  }
-};
-async function readCappedText(res, maxBytes, url) {
-  const declared = Number(res.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > maxBytes) {
-    throw new Error(`GET ${url} -> ${declared} bytes, over the ${maxBytes}-byte cap`);
-  }
-  if (!res.body)
-    return "";
-  const reader = res.body.getReader();
-  const chunks = [];
-  let total = 0;
-  for (; ; ) {
-    const { done, value } = await reader.read();
-    if (done)
-      break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      await reader.cancel().catch(() => void 0);
-      throw new Error(`GET ${url} -> over the ${maxBytes}-byte cap`);
-    }
-    chunks.push(value);
-  }
-  return Buffer.concat(chunks).toString("utf8");
-}
-function isSameOriginHttps(url, base) {
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" && u.origin === new URL(base).origin;
-  } catch {
-    return false;
-  }
-}
-async function fetchDocsIndex(opts = {}) {
-  const base = (opts.baseUrl ?? DOCS_DEFAULT_BASE).replace(/\/+$/, "");
-  const fetchImpl = opts.fetch ?? fetch;
-  const timeoutMs = opts.timeoutMs ?? DOCS_FETCH_TIMEOUT_MS;
-  const maxBytes = opts.maxBytes ?? DOCS_MAX_BYTES;
-  const getText = async (url) => {
-    const res = await fetchImpl(url, {
-      headers: { "user-agent": "pilot-status-docs-search" },
-      signal: AbortSignal.timeout(timeoutMs),
-      redirect: "error"
-    });
-    if (!res.ok)
-      throw new Error(`GET ${url} -> HTTP ${res.status}`);
-    return readCappedText(res, maxBytes, url);
-  };
-  const root = parseLlmsIndex(await getText(`${base}/llms.txt`));
-  const subs = root.subIndexes.filter((url) => isSameOriginHttps(url, base)).filter(followSubIndex).slice(0, DOCS_MAX_SUB_INDEXES);
-  let complete = true;
-  const children = await Promise.all(subs.map((url) => getText(url).then((text) => parseLlmsIndex(text).entries).catch(() => {
-    complete = false;
-    return [];
-  })));
-  return { entries: mergeEntries([root.entries, ...children]), complete };
-}
-var defaultDocsIndexSource = new DocsIndexSource();
-
 // ../mcp-tools/dist/tools/docs.js
-var DOCS_SEARCH_DESCRIPTION = "Search the Pilot Status documentation and get the 3\u20135 most relevant pages (title, URL, description). Call it when the user asks how to do something on Pilot Status, and when another tool returns an error \u2014 search the error code (e.g. MEDIA_TRANSCODE_FAILED). Portuguese or English queries.";
-function createDocsSearchTool(source) {
-  return defineTool({
-    name: "docs_search",
-    annotations: {
-      readOnlyHint: true,
-      destructiveHint: false,
-      idempotentHint: true,
-      openWorldHint: true
-    },
-    description: DOCS_SEARCH_DESCRIPTION,
-    noCredential: true,
-    inputSchema: {
-      query: external_exports.string().min(1).max(500).describe("What to look for: a question, keywords or an error code."),
-      // Coerced: several MCP clients send every argument as a string.
-      limit: external_exports.coerce.number().int().min(DOCS_SEARCH_MIN_LIMIT).max(DOCS_SEARCH_MAX_LIMIT).optional().describe(`Pages to return, ${DOCS_SEARCH_MIN_LIMIT}\u2013${DOCS_SEARCH_MAX_LIMIT} (default ${DOCS_SEARCH_MAX_LIMIT}).`)
-    },
-    handler: async (_client, args) => {
-      const query = String(args.query ?? "");
-      const limit = typeof args.limit === "number" ? args.limit : void 0;
-      const snapshot = await source.get();
-      return {
-        query,
-        results: searchDocs(snapshot.search, query, limit),
-        source: snapshot.source
-      };
-    }
-  });
-}
-var docsSearch = createDocsSearchTool(defaultDocsIndexSource);
+var DOCS_SEARCH_MIN_LIMIT = 1;
+var DOCS_SEARCH_MAX_LIMIT = 20;
+var DOCS_SEARCH_DEFAULT_LIMIT = 5;
+var DOCS_SEARCH_TYPES = ["doc", "blog", "page"];
+var DOCS_SEARCH_LANGUAGES = ["pt-BR", "en", "es"];
+var DOCS_SEARCH_DESCRIPTION = "Search everything Pilot Status publishes: the API documentation, the blog and the public site pages (landing, plans and prices, use cases, legal, status), in Portuguese, English and Spanish. Returns the most relevant passages with title, public URL, type (doc, blog, page), language, date and an excerpt \u2014 cite the URL in the answer. Call it when the user asks how to do something on Pilot Status, whether there is an article or page about a subject, what a plan costs, and when another tool returns an error (search the error code, e.g. MEDIA_TRANSCODE_FAILED). Optional `type` and `language` narrow the search.";
+var docsSearch = defineTool({
+  name: "docs_search",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: DOCS_SEARCH_DESCRIPTION,
+  inputSchema: {
+    query: external_exports.string().min(1).max(500).describe("What to look for: a question, keywords or an error code."),
+    type: external_exports.enum(DOCS_SEARCH_TYPES).optional().describe("Only this kind of content: doc (API documentation), blog, or page (landing, plans, use cases, legal, status)."),
+    language: external_exports.enum(DOCS_SEARCH_LANGUAGES).optional().describe("Only this language: pt-BR, en or es. Omit to search all."),
+    // Coerced: several MCP clients send every argument as a string.
+    limit: external_exports.coerce.number().int().min(DOCS_SEARCH_MIN_LIMIT).max(DOCS_SEARCH_MAX_LIMIT).optional().describe(`Results to return, ${DOCS_SEARCH_MIN_LIMIT}\u2013${DOCS_SEARCH_MAX_LIMIT} (default ${DOCS_SEARCH_DEFAULT_LIMIT}).`)
+  },
+  handler: async (client, args) => {
+    const body = { query: String(args.query ?? "") };
+    if (typeof args.type === "string")
+      body.type = args.type;
+    if (typeof args.language === "string")
+      body.language = args.language;
+    if (typeof args.limit === "number")
+      body.limit = args.limit;
+    return client.post("/v1/knowledge/search", { body });
+  }
+});
 var docsTools = [docsSearch];
+
+// ../mcp-tools/dist/tools/chats.js
+var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
+var phoneField = external_exports.string().min(1).describe("The contact's phone in E.164 (the leading + is optional), e.g. +5511999998888");
+var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, or a full jid ending in @s.whatsapp.net, @g.us (group) or @lid");
+function blockPath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.id))}/contacts/${encodeURIComponent(String(args.phone))}/block`;
+}
+function archivePath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.id))}/chats/${encodeURIComponent(String(args.jid))}/archive`;
+}
+var COMMON_ERRORS = " Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED; 429 RATE_LIMITED (per-number limit, wait a minute); 502 PROVIDER_REJECTED. Requires `contacts:manage` (AGENT and up).";
+var BLOCK_LIMITS = " Works on QR Code and official (Meta) numbers; some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED). On an official number WhatsApp only allows blocking someone who messaged it in the last 24 hours (422 CONTACT_NOT_ELIGIBLE); 400 CANNOT_BLOCK_SELF; 409 BLOCKLIST_FULL (64,000).";
+var ARCHIVE_LIMITS = " QR Code numbers ONLY: an official (Meta) number answers 422 NOT_AVAILABLE_FOR_OFFICIAL_NUMBERS (Meta has no archive API), and some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED) \u2014 no retry fixes either.";
+var contactsBlock = defineTool({
+  name: "contacts_block",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ success, numberId, provider, phone, jid, blocked: true, occurredAt }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  inputSchema: { id: numberIdField, phone: phoneField },
+  handler: (client, args) => client.post(blockPath(args))
+});
+var contactsUnblock = defineTool({
+  name: "contacts_unblock",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ success, numberId, provider, phone, jid, blocked: false, occurredAt }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  inputSchema: { id: numberIdField, phone: phoneField },
+  handler: (client, args) => client.delete(blockPath(args))
+});
+var chatsArchive = defineTool({
+  name: "chats_archive",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Archive a chat (contact or group) on one WhatsApp number via POST /v1/numbers/{id}/chats/{jid}/archive \u2014 it moves to the Archived list on the paired phone. Undo with chats_unarchive. Returns `{ success, numberId, provider, jid, phone, isGroup, archived: true, occurredAt }` and fires the `chat.archived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
+  inputSchema: { id: numberIdField, jid: jidField },
+  handler: (client, args) => client.post(archivePath(args))
+});
+var chatsUnarchive = defineTool({
+  name: "chats_unarchive",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/archive. Returns `{ success, numberId, provider, jid, phone, isGroup, archived: false, occurredAt }` and fires the `chat.unarchived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
+  inputSchema: { id: numberIdField, jid: jidField },
+  handler: (client, args) => client.delete(archivePath(args))
+});
+var chatTools = [contactsBlock, contactsUnblock, chatsArchive, chatsUnarchive];
+
+// ../mcp-tools/dist/tools/embed.js
+var embedSessionsCreate = defineTool({
+  name: "embed_sessions_create",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: false
+  },
+  description: "Mint a short-lived embed session token via POST /v1/embed/sessions, for the embeddable `chat` widget (inbox for given numbers) or the `connect` widget (pair/connect numbers) inside the caller's own web app. Returns 201 `{ token, surface, whatsappNumberIds, allowedOrigins, expiresAt }` \u2014 the token is a bearer credential for the widget: hand it to the browser of the right user only, never log it. `allowedOrigins` are exact origins (`https://app.example.com`, no path) allowed to frame the widget. TTL default 15 min (chat) / 30 min (connect), max 3600 s. `chat` requires `messages:send` and, with a tenant-wide credential, `whatsappNumberIds` (a number key always embeds its own number); `connect` requires `numbers:connect` and a tenant-scoped credential (403 NUMBER_SCOPE_NOT_ALLOWED otherwise). Errors: 400 NUMBERS_REQUIRED, 404 NUMBER_NOT_FOUND (`missing` lists the ids).",
+  inputSchema: {
+    surface: external_exports.enum(["chat", "connect"]).describe("Which widget the session opens"),
+    whatsappNumberIds: external_exports.array(external_exports.string().min(1)).min(1).max(50).optional().describe("Numbers the chat widget shows (required for `chat` with a tenant-wide credential)"),
+    allowedOrigins: external_exports.array(external_exports.string().min(1)).min(1).max(20).describe("Exact origins allowed to embed the widget, e.g. https://app.example.com"),
+    brandingOverride: external_exports.record(external_exports.unknown()).optional().describe("Optional per-session branding override (same fields as branding_upsert)"),
+    ttlSeconds: external_exports.number().int().positive().max(3600).optional().describe("Token lifetime in seconds")
+  },
+  handler: (client, args) => {
+    const body = {};
+    for (const key of ["surface", "whatsappNumberIds", "allowedOrigins", "brandingOverride", "ttlSeconds"]) {
+      if (args[key] !== void 0)
+        body[key] = args[key];
+    }
+    return client.post("/v1/embed/sessions", { body });
+  }
+});
+var embedTools = [embedSessionsCreate];
 
 // ../mcp-tools/dist/tools/index.js
 var toolGroups = {
@@ -11241,9 +9633,11 @@ var toolGroups = {
   ads: adsTools,
   groups: groupTools,
   numbers: numberTools,
+  chats: chatTools,
   templates: templateTools,
   flows: flowTools,
   branding: brandingTools,
+  embed: embedTools,
   analytics: analyticsTools,
   "api-keys": apiKeyTools,
   subscription: subscriptionTools,
@@ -11277,10 +9671,17 @@ function toOpenAiFunctionTool(tool) {
     }
   };
 }
-var chatTools = tools.map(toOpenAiFunctionTool);
+var chatTools2 = tools.map(toOpenAiFunctionTool);
 
 // ../mcp-tools/dist/agent-runtime.js
-var NO_CREDENTIAL_TOOL_NAMES = new Set(tools.filter((t) => t.noCredential).map((t) => t.name));
+function noCredentialToolNames(list) {
+  const names = /* @__PURE__ */ new Set();
+  for (const t of list)
+    if (t.noCredential)
+      names.add(t.name);
+  return names;
+}
+var NO_CREDENTIAL_TOOL_NAMES = noCredentialToolNames(tools);
 var toolByName = new Map(tools.map((t) => [t.name, t]));
 
 // ../mcp-tools/dist/code-mode/declarations.js
@@ -11319,7 +9720,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.1.1";
+var CLI_VERSION = "0.1.2";
 
 // src/http.ts
 function clientMode(env = process.env) {
