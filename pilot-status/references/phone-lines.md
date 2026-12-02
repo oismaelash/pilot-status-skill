@@ -207,7 +207,7 @@ Update a phone-line webhook via PATCH /v1/phone-lines/webhooks/{webhookId}. Any 
 
 write · **needs --yes after the user confirms**
 
-PERMANENTLY delete a phone-line webhook via DELETE /v1/phone-lines/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving phone_line.* events. To stop deliveries without losing it, prefer phone_lines_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { ok: true }. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+PERMANENTLY delete a phone-line webhook via DELETE /v1/phone-lines/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving phone_line.* events. To stop deliveries without losing it, prefer phone_lines_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }. Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|

@@ -39,7 +39,7 @@ Fetch a single template by id via GET /v1/templates/{id}. Returns `source`, `met
 
 read-only
 
-Meta's analytics for one template via GET /v1/templates/{id}/insights: sent/delivered/read `totals`, `readRate` (null when nothing was delivered), button `clicks` ({ type, buttonContent, count }) and a `daily` series ({ date: YYYY-MM-DD, sent, delivered, read }) over the last 7, 30 or 90 days (default 30), plus the template's name, status, category, language and qualityScore. Only META templates have insights: a non-Meta template fails with 409 TEMPLATE_NOT_ON_META, and WhatsApp Business App / coexistence accounts fail with 422 TEMPLATE_INSIGHTS_UNAVAILABLE_SMB (Meta provides no insights there — tell the user, do not retry). The first call may enable template insights on the WABA at Meta. Number-scoped API key required.
+Meta's analytics for one template via GET /v1/templates/{id}/insights: sent/delivered/read `totals` (read rate = read / delivered), button `clicks` ({ type, buttonContent, count }) and a `daily` series ({ date: YYYY-MM-DD, sent, delivered, read }) over the last 7, 30 or 90 days (default 30), plus the template's name, status, category, language and qualityScore. Only META templates have insights: a non-Meta template fails with 409 TEMPLATE_NOT_ON_META, and WhatsApp Business App / coexistence accounts fail with 422 TEMPLATE_INSIGHTS_UNAVAILABLE_SMB (Meta provides no insights there — tell the user, do not retry). The first call may enable template insights on the WABA at Meta. Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

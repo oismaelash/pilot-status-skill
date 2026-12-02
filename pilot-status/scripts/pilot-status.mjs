@@ -181,7 +181,7 @@ async function withLock(dir, fn, opts = {}) {
 }
 
 // src/cli.ts
-import { readFileSync as readFileSync2 } from "node:fs";
+import { readFileSync as readFileSync3 } from "node:fs";
 
 // ../../node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
@@ -5550,6 +5550,17 @@ function flagString(flags, name) {
 
 // ../mcp-tools/dist/lib/api-client.js
 import { createHash } from "node:crypto";
+import { readFileSync as readFileSync2 } from "node:fs";
+function readPackageVersion() {
+  try {
+    const pkg = JSON.parse(readFileSync2(new URL("../../package.json", import.meta.url), "utf8"));
+    return typeof pkg.version === "string" && /^[0-9A-Za-z.+-]+$/.test(pkg.version) ? pkg.version : null;
+  } catch {
+    return null;
+  }
+}
+var MCP_CLIENT_VERSION = readPackageVersion();
+var MCP_CLIENT_HINT = MCP_CLIENT_VERSION ? `mcp-server/${MCP_CLIENT_VERSION}` : "mcp-server";
 var STATUS_HINTS = {
   400: "Bad request",
   401: "Unauthorized (check your API key)",
@@ -5734,7 +5745,8 @@ var ApiClient = class _ApiClient {
       ...this.defaultHeaders,
       ...options.headers,
       accept: "application/json",
-      "user-agent": "pilot-status-mcp-server"
+      "user-agent": "pilot-status-mcp-server",
+      "x-pilot-status-client": MCP_CLIENT_HINT
     };
     if (usingBearer) {
       headers["authorization"] = `Bearer ${bearer}`;
@@ -5941,6 +5953,27 @@ var messagesSend = defineTool({
         })).min(1)
       })).min(1).max(10)
     }).optional().describe("Interactive single-select list (requires text as the body; max 10 rows total across sections; mutually exclusive with templateId, buttons, and direct media). Works on Meta and unofficial numbers."),
+    location: external_exports.object({
+      latitude: external_exports.number().min(-90).max(90),
+      longitude: external_exports.number().min(-180).max(180),
+      name: external_exports.string().min(1).max(1e3).optional(),
+      address: external_exports.string().min(1).max(1e3).optional()
+    }).optional().describe("Send a location pin. Mutually exclusive with templateId, text, media, buttons, list, carousel, flow, header, footer, caption, replyToMessageId and contacts."),
+    contacts: external_exports.array(external_exports.union([
+      external_exports.object({
+        name: external_exports.object({
+          formattedName: external_exports.string().min(1),
+          first: external_exports.string().optional(),
+          last: external_exports.string().optional()
+        }),
+        phones: external_exports.array(external_exports.object({ phone: external_exports.string().min(1), type: external_exports.string().optional() })).min(1).max(20),
+        emails: external_exports.array(external_exports.object({ email: external_exports.string().min(1), type: external_exports.string().optional() })).max(20).optional(),
+        org: external_exports.object({ company: external_exports.string().optional(), title: external_exports.string().optional() }).optional()
+      }),
+      external_exports.object({
+        vcard: external_exports.string().min(1).describe("Raw vCard 3.0/4.0 text; may hold several BEGIN:VCARD blocks")
+      })
+    ])).min(1).max(257).optional().describe("Send 1\u2013257 contact cards: each is either structured { name: { formattedName, first?, last? }, phones: [{ phone, type? }] (1\u201320), emails?, org? } or { vcard } with raw vCard text (converted by the API). Same exclusions as location (and excludes location)."),
     header: external_exports.object({
       type: external_exports.enum(["text", "image", "video", "document"]),
       content: external_exports.string()
@@ -6087,7 +6120,7 @@ var messagesMarkRead = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read \u2014 marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { ok, acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).",
+  description: "Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read \u2014 marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).",
   inputSchema: {
     to: external_exports.string().min(1).describe("Destination phone in E.164 or bare digits \u2014 the contact whose messages to mark read")
   },
@@ -6101,7 +6134,7 @@ var messagesTyping = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) \u2014 skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { ok, sent, provider, effectiveState, note? }.",
+  description: "Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) \u2014 skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { sent, provider, effectiveState, note? }.",
   inputSchema: {
     to: external_exports.string().min(1).describe("Destination phone in E.164 or bare digits"),
     state: external_exports.enum(["typing", "recording", "paused"]).optional().describe("Indicator to show; defaults to 'typing'")
@@ -6109,6 +6142,39 @@ var messagesTyping = defineTool({
   handler: (client, args) => client.post("/v1/messages/typing", {
     body: { to: args.to, ...args.state ? { state: args.state } : {} }
   })
+});
+var messagesReact = defineTool({
+  name: "messages_react",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: 'React to a message with one emoji via POST /v1/messages/{id}/reaction. `id` is the TARGET message: the internal message id, its correlationId, or the WhatsApp id (wamid / provider key id). Reacting again replaces the previous reaction; use messages_unreact to remove it. Counts as a message (billed, plan limit). Number-scoped API key required (messages:send). Returns 202 { id, correlationId, status: "QUEUED", createdAt, origin, sourceNumber }. Errors: 404 MESSAGE_NOT_FOUND; official numbers: 422 REACTION_TARGET_INVALID (target not received from the user, older than 30 days, deleted or itself a reaction) and 422 SERVICE_WINDOW_CLOSED.',
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Target message: internal id, correlationId, or WhatsApp id (wamid)"),
+    emoji: external_exports.string().min(1).describe('Exactly one emoji, e.g. "\u{1F44D}"'),
+    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header; same rules as messages_send.")
+  },
+  handler: (client, args) => client.post(`/v1/messages/${encodeURIComponent(String(args.id))}/reaction`, {
+    body: { emoji: args.emoji },
+    ...args.idempotencyKey ? { headers: { "Idempotency-Key": String(args.idempotencyKey) } } : {}
+  })
+});
+var messagesUnreact = defineTool({
+  name: "messages_unreact",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Remove this number's reaction from a message via DELETE /v1/messages/{id}/reaction (no body). `id` as in messages_react. Returns 202, same shape as messages_send. Unofficial (QR code) numbers only: official (Meta Cloud API) numbers answer 422 NOT_SUPPORTED_ON_OFFICIAL_NUMBER. Number-scoped API key required (messages:send).",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Target message: internal id, correlationId, or WhatsApp id (wamid)")
+  },
+  handler: (client, args) => client.delete(`/v1/messages/${encodeURIComponent(String(args.id))}/reaction`)
 });
 var messagesHistory = defineTool({
   name: "messages_history",
@@ -6167,6 +6233,8 @@ var messageTools = [
   messagesUnreadCounts,
   messagesMarkRead,
   messagesTyping,
+  messagesReact,
+  messagesUnreact,
   messagesResend,
   serviceWindowGet
 ];
@@ -6309,7 +6377,7 @@ var referralsSummary = defineTool({
 var referralTools = [referralsList, referralsSummary];
 
 // ../mcp-tools/dist/tools/leads.js
-var LEAD_FIELDS_NOTE = " Each lead carries `id`, `leadgenId` (Meta's id, globally unique), `pageId`/`pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, `source` ('webhook' = received live, 'backfill' = imported from the form afterwards) and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
+var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
 var leadsList = defineTool({
   name: "leads_list",
   annotations: {
@@ -6318,7 +6386,7 @@ var leadsList = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List leads captured from Meta Lead Ads Instant Forms (Facebook/Instagram) via GET /v1/leads, newest first. Leads arrive only from Facebook Pages linked to the key's WhatsApp number in the Pilot Status panel. Use this to answer 'which leads did my form/ad bring'. Filter with formId, adId, pageId, startDate/endDate (on the lead's Meta creation time) and page/pageSize (default 30, max 100). Returns {leads, total, page, pageSize, totalPages}; `total` is the count for the filter, so use it (not the page length) when reporting how many leads there are. When the response carries notice 'PII_RELAY_ONLY' every lead on it is redacted. Number-scoped API key required." + LEAD_FIELDS_NOTE + UTC_NOTE,
+  description: "List leads captured from Meta Lead Ads Instant Forms (Facebook/Instagram) via GET /v1/leads, newest first. Leads arrive only from Facebook Pages linked to the key's WhatsApp number in the Pilot Status panel. Use this to answer 'which leads did my form/ad bring'. Filter with formId, adId, pageId, startDate/endDate (on the lead's Meta creation time) and page/pageSize (default 30, max 100). Returns {leads, total, page, pageSize}; `total` is the count for the filter, so use it (not the page length) when reporting how many leads there are. When the response carries notice 'PII_RELAY_ONLY' every lead on it is redacted. Number-scoped API key required." + LEAD_FIELDS_NOTE + UTC_NOTE,
   inputSchema: {
     formId: external_exports.string().min(1).optional().describe("restrict to one Instant Form id"),
     adId: external_exports.string().min(1).optional().describe("restrict to one ad id"),
@@ -6485,7 +6553,7 @@ var leadPagesUnlink = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Unlink a Facebook Page from Meta Lead Ads capture via DELETE /v1/lead-pages/{pageLinkId}." + WRITE_NOTE + " DESTRUCTIVE and IRREVERSIBLE: it ERASES every lead captured through this link (their personal data is deleted) and deletes the link's form configurations, and Meta stops sending the Page's leads. Returns {unlinked, pageLinkId, deletedLeads}. ALWAYS confirm with the user, stating how many leads will be erased (`leadsCount` in lead_pages_list), before calling." + LEAD_SCOPE_NOTE + CONFIG_AUTH_NOTE,
+  description: "Unlink a Facebook Page from Meta Lead Ads capture via DELETE /v1/lead-pages/{pageLinkId}." + WRITE_NOTE + " DESTRUCTIVE and IRREVERSIBLE: it ERASES every lead captured through this link (their personal data is deleted) and deletes the link's form configurations, and Meta stops sending the Page's leads. Returns {deletedLeads}. ALWAYS confirm with the user, stating how many leads will be erased (`leadsCount` in lead_pages_list), before calling." + LEAD_SCOPE_NOTE + CONFIG_AUTH_NOTE,
   inputSchema: { pageLinkId },
   handler: (client, args) => client.delete(path("/v1/lead-pages", args.pageLinkId))
 });
@@ -6497,7 +6565,7 @@ var leadPagesResync = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Re-pull the last 90 days of leads of a linked Page via POST /v1/lead-pages/{pageLinkId}/resync, and retry the Meta subscription when the link is not subscribed." + WRITE_NOTE + " Answers 202 {started, pageLinkId, subscribedAt?, subscriptionError?} and runs in the background; already stored leads are not duplicated. One resync per link every 10 minutes: 429 RESYNC_COOLDOWN carries retryAfterSeconds \u2014 wait, do not loop. 409 PAGE_NOT_ELIGIBLE (with reason) means the Page no longer qualifies and the link was flagged; 503 RESYNC_UNAVAILABLE / 502 LEADS_LOOKUP_UNAVAILABLE = try later." + LEAD_SCOPE_NOTE + CONFIG_AUTH_NOTE,
+  description: "Re-pull the last 90 days of leads of a linked Page via POST /v1/lead-pages/{pageLinkId}/resync, and retry the Meta subscription when the link is not subscribed." + WRITE_NOTE + " Answers 202 {pageLinkId, subscribedAt?, subscriptionError?} and runs in the background; already stored leads are not duplicated. One resync per link every 10 minutes: 429 RESYNC_COOLDOWN carries retryAfterSeconds \u2014 wait, do not loop. 409 PAGE_NOT_ELIGIBLE (with reason) means the Page no longer qualifies and the link was flagged; 503 RESYNC_UNAVAILABLE / 502 LEADS_LOOKUP_UNAVAILABLE = try later." + LEAD_SCOPE_NOTE + CONFIG_AUTH_NOTE,
   inputSchema: { pageLinkId },
   handler: (client, args) => client.post(`${path("/v1/lead-pages", args.pageLinkId)}/resync`)
 });
@@ -6734,7 +6802,7 @@ var groupLeave = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Leave a WhatsApp group (close it, for a Meta group) via DELETE /v1/groups/{groupId}. The number stops receiving the group's messages and cannot rejoin without a new invite. Returns `{ success: true }`. Errors: 400 FEATURE_NOT_SUPPORTED when the number's provider cannot leave groups. Requires `groups:manage`. Number-scoped API key required. Confirm with the user first.",
+  description: "Leave a WhatsApp group (close it, for a Meta group) via DELETE /v1/groups/{groupId}. The number stops receiving the group's messages and cannot rejoin without a new invite. Returns `{ id }` (the group JID). Errors: 400 FEATURE_NOT_SUPPORTED when the number's provider cannot leave groups. Requires `groups:manage`. Number-scoped API key required. Confirm with the user first.",
   inputSchema: {
     groupId: groupIdParam
   },
@@ -6939,7 +7007,7 @@ var numbersCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it; `instance` (and `instance.id`) is the provider connection, not the number id. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete.",
+  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete.",
   inputSchema: {
     name: external_exports.string().min(1).max(60).describe("Display name for the number"),
     number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits"),
@@ -6988,7 +7056,7 @@ var numbersRestore = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is still inside its 30-day recovery window (the `restorableUntil` the delete returned). Returns `{ ok, requiresReconnect: true }`. \u26A0\uFE0F It restores the number's RECORD, not its connection: the device was logged out when the number was deleted, so after restoring you must re-pair it \u2014 numbers_connect for an unofficial (QR) number, or re-provisioning at Meta for a Cloud API one. Do not tell the user the number is working again until it reconnects. Errors: 404 when the id is unknown, was never deleted, or the 30 days have already elapsed (past the window it is indistinguishable from not existing, and there is NO way back \u2014 a purged number must be created again from scratch); 409 `NUMBER_ALREADY_ACTIVE` when the same phone has meanwhile been reconnected somewhere else, in which case restoring is impossible and the existing active number is the one to use.",
+  description: "Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is still inside its 30-day recovery window (the `restorableUntil` the delete returned). Returns `{ id }` (the restored number id). \u26A0\uFE0F It restores the number's RECORD, not its connection: the device was logged out when the number was deleted, so after restoring you must re-pair it \u2014 numbers_connect for an unofficial (QR) number, or re-provisioning at Meta for a Cloud API one. Do not tell the user the number is working again until it reconnects. Errors: 404 when the id is unknown, was never deleted, or the 30 days have already elapsed (past the window it is indistinguishable from not existing, and there is NO way back \u2014 a purged number must be created again from scratch); 409 `NUMBER_ALREADY_ACTIVE` when the same phone has meanwhile been reconnected somewhere else, in which case restoring is impossible and the existing active number is the one to use.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id that was soft-deleted")
   },
@@ -7002,7 +7070,7 @@ var numbersPurge = defineConfirmedTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "PERMANENTLY destroy a WhatsApp number via DELETE /v1/numbers/{id}/purge \u2014 IRREVERSIBLE, there is no restore afterwards. Unlike numbers_delete (a 30-day soft delete), this erases the number and everything hanging from it right away: message history, chats, templates, webhooks scoped to it and its API keys, and it deregisters a Meta number at Meta. Accepts a number that is already in the recovery window (the usual case: numbers_delete, then numbers_purge) or an active one. Use it when the SAME phone must be created again right now \u2014 numbers_create answers 409 `NUMBER_SOFT_DELETED` while the deleted row is still inside the window. Billing is the same as after numbers_delete, so never purge to save money: on Pay As You Go a deleted number is already out of the next cycle's charge, and on the other plans paid capacity only drops through subscription_extra_numbers_remove. Returns `{ ok: true }`. Errors: 403 `PERMISSION_DENIED` unless the consenting user is the workspace OWNER; 404 when the id is unknown or was already purged. The preview reads GET /v1/numbers/{id} (a number already soft-deleted may answer 404 there; the purge itself still accepts it).",
+  description: "PERMANENTLY destroy a WhatsApp number via DELETE /v1/numbers/{id}/purge \u2014 IRREVERSIBLE, there is no restore afterwards. Unlike numbers_delete (a 30-day soft delete), this erases the number and everything hanging from it right away: message history, chats, templates, webhooks scoped to it and its API keys, and it deregisters a Meta number at Meta. Accepts a number that is already in the recovery window (the usual case: numbers_delete, then numbers_purge) or an active one. Use it when the SAME phone must be created again right now \u2014 numbers_create answers 409 `NUMBER_SOFT_DELETED` while the deleted row is still inside the window. Billing is the same as after numbers_delete, so never purge to save money: on Pay As You Go a deleted number is already out of the next cycle's charge, and on the other plans paid capacity only drops through subscription_extra_numbers_remove. Returns `{ id }` (the purged number id). Errors: 403 `PERMISSION_DENIED` unless the consenting user is the workspace OWNER; 404 when the id is unknown or was already purged. The preview reads GET /v1/numbers/{id} (a number already soft-deleted may answer 404 there; the purge itself still accepts it).",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id (active or already soft-deleted)")
   },
@@ -7035,7 +7103,7 @@ var numbersLogout = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Log a WhatsApp number's paired device out via POST /v1/numbers/{id}/logout WITHOUT deleting the number (unlike numbers_delete): the number goes off the air for everyone until it is paired again with numbers_connect (QR) or re-provisioned at Meta. `id` accepts the number id or one of its instance ids. Returns `{ ok: true, instances: [{ instanceId, ok, error? }] }` \u2014 read each item, a provider failure is per instance. Errors: 404 when the id is unknown or outside the credential's grant. Requires `numbers:connect` (ADMIN and up). Confirm with the user first.",
+  description: "Log a WhatsApp number's paired device out via POST /v1/numbers/{id}/logout WITHOUT deleting the number (unlike numbers_delete): the number goes off the air for everyone until it is paired again with numbers_connect (QR) or re-provisioned at Meta. `id` accepts the number id or one of its instance ids. Returns `{ instances: [{ ok, error? }] }` \u2014 read each item, a provider failure is per instance. Errors: 404 when the id is unknown or outside the credential's grant. Requires `numbers:connect` (ADMIN and up). Confirm with the user first.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id (or instance id) to log out")
   },
@@ -7049,7 +7117,7 @@ var numbersMetaCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Add an official Meta Cloud API number with credentials the caller ALREADY holds, via POST /v1/numbers/meta (manual onboarding \u2014 typically a reseller with its own WABA and system-user token). Without credentials, use numbers_remote_pairing with provider META (Embedded Signup) instead. Returns 201 `{ number, webhook: { url, verifyToken, routedToPilot }, linkedApiKeyId: null }`: configure `webhook.url` + `verifyToken` in your Meta app UNLESS `routedToPilot` is true. \u26A0\uFE0F `routeWebhooksToPilot: true` re-points the WHOLE WABA's webhook callback to Pilot Status, away from whatever the app uses today \u2014 ask first. Capacity is checked like numbers_create (402 PLAN_NUMBER_LIMIT_REACHED / INSUFFICIENT_FUNDS). Errors: 409 when the number already exists; 403 for a number-scoped key or a per-number OAuth grant (NUMBERS_GRANT_NOT_ALLOWED). Requires `numbers:connect` (ADMIN and up). The access token and app secret are secrets: never echo them." + OAUTH_SECRET_AUDIT_NOTE,
+  description: "Add an official Meta Cloud API number with credentials the caller ALREADY holds, via POST /v1/numbers/meta (manual onboarding \u2014 typically a reseller with its own WABA and system-user token). Without credentials, use numbers_remote_pairing with provider META (Embedded Signup) instead. Returns 201 `{ number, webhook: { url, verifyToken, routedToPilot } }`: configure `webhook.url` + `verifyToken` in your Meta app UNLESS `routedToPilot` is true. \u26A0\uFE0F `routeWebhooksToPilot: true` re-points the WHOLE WABA's webhook callback to Pilot Status, away from whatever the app uses today \u2014 ask first. Capacity is checked like numbers_create (402 PLAN_NUMBER_LIMIT_REACHED / INSUFFICIENT_FUNDS). Errors: 409 when the number already exists; 403 for a number-scoped key or a per-number OAuth grant (NUMBERS_GRANT_NOT_ALLOWED). Requires `numbers:connect` (ADMIN and up). The access token and app secret are secrets: never echo them." + OAUTH_SECRET_AUDIT_NOTE,
   inputSchema: {
     name: external_exports.string().min(1).max(60).describe("Display name of the number in Pilot Status"),
     number: external_exports.string().min(8).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits (+ optional)"),
@@ -7172,7 +7240,7 @@ var numbersPay = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay and resume sending from it. \u26A0\uFE0F This CHARGES MONEY right away (wallet credits first, then the saved card): confirm with the user before calling it. Use it when a number has `extraChargeUnpaidSince` set (numbers_list / numbers_get) or a send was refused with `409 NUMBER_BLOCKED` and `reason: "extra_charge_unpaid"`: the extra number is charged when a number first connects, and a refused charge blocks sending from that number until it is paid. Returns `{ ok, status }`: `paid` (one extra was bought, the block is lifted) or `not_required` (nothing is owed for this number; safe to call again). Errors: 402 `PAYMENT_FAILED` (the saved card was refused: the user must fix or replace the card) or `INSUFFICIENT_FUNDS` (no balance and no usable card: top up the wallet or save a card, either one retries the charge by itself); 502 `PAYMENT_PROVIDER_ERROR` (the charge could not be confirmed; it is retried automatically, do NOT call again in a loop); 409 `PAYMENT_IN_PROGRESS` (another payment for this workspace is running, retry in a few seconds); 404 `NUMBER_NOT_FOUND`; 403 when the key is number-scoped or lacks `billing:manage` (with an OAuth token only the workspace OWNER has it). A number connected by QR code that stays unpaid for 7 days is disconnected (`extraChargeDisconnectAt`); a Meta Cloud API number is not, it stays blocked.',
+  description: 'Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay and resume sending from it. \u26A0\uFE0F This CHARGES MONEY right away (wallet credits first, then the saved card): confirm with the user before calling it. Use it when a number has `extraChargeUnpaidSince` set (numbers_list / numbers_get) or a send was refused with `409 NUMBER_BLOCKED` and `reason: "extra_charge_unpaid"`: the extra number is charged when a number first connects, and a refused charge blocks sending from that number until it is paid. Returns `{ status }`: `paid` (one extra was bought, the block is lifted) or `not_required` (nothing is owed for this number; safe to call again). Errors: 402 `PAYMENT_FAILED` (the saved card was refused: the user must fix or replace the card) or `INSUFFICIENT_FUNDS` (no balance and no usable card: top up the wallet or save a card, either one retries the charge by itself); 502 `PAYMENT_PROVIDER_ERROR` (the charge could not be confirmed; it is retried automatically, do NOT call again in a loop); 409 `PAYMENT_IN_PROGRESS` (another payment for this workspace is running, retry in a few seconds); 404 `NUMBER_NOT_FOUND`; 403 when the key is number-scoped or lacks `billing:manage` (with an OAuth token only the workspace OWNER has it). A number connected by QR code that stays unpaid for 7 days is disconnected (`extraChargeDisconnectAt`); a Meta Cloud API number is not, it stays blocked.',
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id whose extra-number charge is unpaid")
   },
@@ -7251,7 +7319,7 @@ var templatesInsights = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Meta's analytics for one template via GET /v1/templates/{id}/insights: sent/delivered/read `totals`, `readRate` (null when nothing was delivered), button `clicks` ({ type, buttonContent, count }) and a `daily` series ({ date: YYYY-MM-DD, sent, delivered, read }) over the last 7, 30 or 90 days (default 30), plus the template's name, status, category, language and qualityScore. Only META templates have insights: a non-Meta template fails with 409 TEMPLATE_NOT_ON_META, and WhatsApp Business App / coexistence accounts fail with 422 TEMPLATE_INSIGHTS_UNAVAILABLE_SMB (Meta provides no insights there \u2014 tell the user, do not retry). The first call may enable template insights on the WABA at Meta. Number-scoped API key required.",
+  description: "Meta's analytics for one template via GET /v1/templates/{id}/insights: sent/delivered/read `totals` (read rate = read / delivered), button `clicks` ({ type, buttonContent, count }) and a `daily` series ({ date: YYYY-MM-DD, sent, delivered, read }) over the last 7, 30 or 90 days (default 30), plus the template's name, status, category, language and qualityScore. Only META templates have insights: a non-Meta template fails with 409 TEMPLATE_NOT_ON_META, and WhatsApp Business App / coexistence accounts fail with 422 TEMPLATE_INSIGHTS_UNAVAILABLE_SMB (Meta provides no insights there \u2014 tell the user, do not retry). The first call may enable template insights on the WABA at Meta. Number-scoped API key required.",
   inputSchema: {
     id: external_exports.string().min(1).describe("Template id"),
     days: external_exports.union([external_exports.literal(7), external_exports.literal(30), external_exports.literal(90)]).optional().describe("Window in days: 7, 30 (default) or 90")
@@ -7355,7 +7423,7 @@ var flowsList = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the WhatsApp Flows of the WABA behind the key's number via GET /v1/flows, most recently updated first. Returns `{ flows, total, page, pageSize, totalPages }`; each row is `{ id, metaFlowId, name, metaStatus, healthStatus, categories, jsonVersion, clonedFromFlowId, supersededByFlowId, createdAt, updatedAt }`. \u26A0\uFE0F `id` is the LOCAL id and the ONLY id any other flows_* tool accepts; `metaFlowId` is Meta's and is read-only here. `metaStatus` (DRAFT | PUBLISHED | DEPRECATED | BLOCKED | THROTTLED, and null before the first sync) decides which tool applies: only a DRAFT can be changed (flows_update, flows_json_upload, flows_delete) or published (flows_publish); a PUBLISHED one can only be deprecated (flows_deprecate) or cloned (flows_create with `cloneFromFlowId`). Report the state before proposing an action. `healthStatus` is worth surfacing when a customer says a form stopped opening: the Flows Metrics API was discontinued on 2026-04-30 with no successor, so the webhook that fills this column is the last channel that ever says a Flow was throttled or that its public key died. `jsonVersion` is the Flow JSON version Meta compiled \u2014 Meta retires the oldest every few months, so an old value is a warning that the Flow will stop rendering. `clonedFromFlowId`/`supersededByFlowId` are the version chain: backwards from a clone, forwards from a deprecation. This listing NEVER carries the Flow's endpoint URL \u2014 that value is a credential and lives behind flows_endpoint_key_get. Number-scoped API key required." + FLOW_ERRORS_NOTE + UTC_NOTE,
+  description: "List the WhatsApp Flows of the WABA behind the key's number via GET /v1/flows, most recently updated first. Returns `{ flows, total, page, pageSize }`; each row is `{ id, name, metaStatus, healthStatus, categories, supersededByFlowId, createdAt, updatedAt }`. \u26A0\uFE0F `id` is the LOCAL id and the ONLY id any other flows_* tool accepts. `metaStatus` (DRAFT | PUBLISHED | DEPRECATED | BLOCKED | THROTTLED, and null before the first sync) decides which tool applies: only a DRAFT can be changed (flows_update, flows_json_upload, flows_delete) or published (flows_publish); a PUBLISHED one can only be deprecated (flows_deprecate) or cloned (flows_create with `cloneFromFlowId`). Report the state before proposing an action. `healthStatus` is worth surfacing when a customer says a form stopped opening: the Flows Metrics API was discontinued on 2026-04-30 with no successor, so the webhook that fills this column is the last channel that ever says a Flow was throttled or that its public key died. `supersededByFlowId` points forwards in the version chain, from a deprecated Flow to the one that replaced it. This listing NEVER carries the Flow's endpoint URL \u2014 that value is a credential and lives behind flows_endpoint_key_get. Number-scoped API key required." + FLOW_ERRORS_NOTE + UTC_NOTE,
   inputSchema: {
     ...paginationShape,
     pageSize: external_exports.number().int().min(1).max(100).optional().describe("items per page (default 30, max 100)")
@@ -7370,11 +7438,11 @@ var flowsCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a Flow in DRAFT, or clone an existing one, via POST /v1/flows. Answers 201 `{ id, metaFlowId }` \u2014 keep `id`, it is what every other flows_* tool takes. The new Flow is EMPTY: creating it does not give it a form. The usual sequence is flows_create \u2192 flows_json_upload (the screens) \u2192 flows_publish (irreversible). \u26A0\uFE0F CLONING IS THE ONLY WAY TO EDIT A PUBLISHED FLOW. A published Flow is never editable again on Meta, so 'change the published form' means: clone it with `cloneFromFlowId`, edit the clone, publish the clone, then flows_deprecate the old one passing the clone's id as `supersededByFlowId`. Doing the clone without the deprecation leaves two live forms and no record of which supersedes which. The number and its WABA come from the API key: sending `whatsappNumberId`, `wabaId` or `metaWabaId` in the body is REFUSED (400 FLOW_NUMBER_FROM_KEY), not ignored \u2014 use the key of the number the Flow belongs on. Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "Create a Flow in DRAFT, or clone an existing one, via POST /v1/flows. Answers 201 `{ id }` \u2014 keep it, it is what every other flows_* tool takes. The new Flow is EMPTY: creating it does not give it a form. The usual sequence is flows_create \u2192 flows_json_upload (the screens) \u2192 flows_publish (irreversible). \u26A0\uFE0F CLONING IS THE ONLY WAY TO EDIT A PUBLISHED FLOW. A published Flow is never editable again on Meta, so 'change the published form' means: clone it with `cloneFromFlowId`, edit the clone, publish the clone, then flows_deprecate the old one passing the clone's id as `supersededByFlowId`. Doing the clone without the deprecation leaves two live forms and no record of which supersedes which. The number and its WABA come from the API key: sending `whatsappNumberId`, `wabaId` or `metaWabaId` in the body is REFUSED (400 FLOW_NUMBER_FROM_KEY), not ignored \u2014 use the key of the number the Flow belongs on. Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     name: external_exports.string().min(1).describe("Flow name as it appears in Meta's Flow Manager. Non-empty; a blank or whitespace-only name is refused with 400 FLOW_NAME_REQUIRED."),
     categories: categoriesField,
-    cloneFromFlowId: external_exports.string().min(1).optional().describe("Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never its `metaFlowId` \u2014 a `metaFlowId` here answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'. The created row records the origin as `clonedFromFlowId`.")
+    cloneFromFlowId: external_exports.string().min(1).optional().describe("Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never its `metaFlowId` \u2014 a `metaFlowId` here answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'.")
   },
   handler: (client, args) => client.post("/v1/flows", { body: args })
 });
@@ -7386,7 +7454,7 @@ var flowsUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Rename and/or recategorise a Flow that is still in DRAFT, via PATCH /v1/flows/{id}. Send `name`, `categories`, or both; sending neither is refused (400 FLOW_PATCH_EMPTY) rather than answered 200 over a no-op. Answers `{ ok: true, id }`. \u26D4 THIS TOOL CANNOT PUBLISH, DEPRECATE OR CHANGE STATE, and that is deliberate: publishing is irreversible, so it is not reachable from a general-purpose update. A `status` field here is refused with 400 FLOW_UNKNOWN_FIELDS \u2014 publishing is flows_publish, deprecating is flows_deprecate. Do not read that refusal as 'the Flow could not be published'. It does NOT change the Flow's screens either \u2014 the form itself is flows_json_upload. 409 FLOW_NOT_DRAFT when the Flow is already published: it can then only be cloned (flows_create with `cloneFromFlowId`). Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "Rename and/or recategorise a Flow that is still in DRAFT, via PATCH /v1/flows/{id}. Send `name`, `categories`, or both; sending neither is refused (400 FLOW_PATCH_EMPTY) rather than answered 200 over a no-op. A 200 answering `{ id }` means it applied. \u26D4 THIS TOOL CANNOT PUBLISH, DEPRECATE OR CHANGE STATE, and that is deliberate: publishing is irreversible, so it is not reachable from a general-purpose update. A `status` field here is refused with 400 FLOW_UNKNOWN_FIELDS \u2014 publishing is flows_publish, deprecating is flows_deprecate. Do not read that refusal as 'the Flow could not be published'. It does NOT change the Flow's screens either \u2014 the form itself is flows_json_upload. 409 FLOW_NOT_DRAFT when the Flow is already published: it can then only be cloned (flows_create with `cloneFromFlowId`). Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField,
     name: external_exports.string().min(1).optional().describe('New name. When sent it must be a non-empty string \u2014 `""` and whitespace are refused (400 FLOW_NAME_INVALID) rather than leaving the Flow nameless.'),
@@ -7422,7 +7490,7 @@ var flowsPublish = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "\u26D4 IRREVERSIBLE \u2014 THERE IS NO UNPUBLISH. Publishing freezes the Flow on Meta forever: a published Flow can never be edited again, its JSON can never be replaced, and the only way to change anything afterwards is to CLONE it into a different Flow with a different id (flows_create with `cloneFromFlowId`, then flows_deprecate this one naming the clone as `supersededByFlowId`). Nothing on this API, in the dashboard, or at Meta undoes it. Call it only when the user has explicitly asked for THIS Flow to go live; never to 'save', to 'finish', to 'apply' a JSON upload, or because a Flow looks ready. If you are inferring the intent rather than reading it, stop and ask. POST /v1/flows/{id}/publish, answering `{ flowId, published: true }`. `confirm` has NO default and must be exactly the boolean `true`; anything else \u2014 missing, `\"false\"`, `1`, an empty body \u2014 is refused with 400 FLOW_PUBLISH_REQUIRES_CONFIRMATION and NOTHING is published. That flag is your acknowledgement that the user asked for this; do not set it to satisfy the schema. Publish LAST: verify the JSON with flows_json_upload first, because after this call the JSON is sealed. 409 FLOW_NOT_DRAFT means it is already published \u2014 that is not a transient error and resending will never succeed. Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "\u26D4 IRREVERSIBLE \u2014 THERE IS NO UNPUBLISH. Publishing freezes the Flow on Meta forever: a published Flow can never be edited again, its JSON can never be replaced, and the only way to change anything afterwards is to CLONE it into a different Flow with a different id (flows_create with `cloneFromFlowId`, then flows_deprecate this one naming the clone as `supersededByFlowId`). Nothing on this API, in the dashboard, or at Meta undoes it. Call it only when the user has explicitly asked for THIS Flow to go live; never to 'save', to 'finish', to 'apply' a JSON upload, or because a Flow looks ready. If you are inferring the intent rather than reading it, stop and ask. POST /v1/flows/{id}/publish; a 200 answering `{ flowId }` means it IS published. `confirm` has NO default and must be exactly the boolean `true`; anything else \u2014 missing, `\"false\"`, `1`, an empty body \u2014 is refused with 400 FLOW_PUBLISH_REQUIRES_CONFIRMATION and NOTHING is published. That flag is your acknowledgement that the user asked for this; do not set it to satisfy the schema. Publish LAST: verify the JSON with flows_json_upload first, because after this call the JSON is sealed. 409 FLOW_NOT_DRAFT means it is already published \u2014 that is not a transient error and resending will never succeed. Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField,
     confirm: zBool.describe("REQUIRED, no default, and it must be `true`. Sending it asserts that the user asked for this specific Flow to be published and understands it can never be undone. `false` (and any other value) is a refusal: the route answers 400 FLOW_PUBLISH_REQUIRES_CONFIRMATION and publishes nothing.")
@@ -7439,7 +7507,7 @@ var flowsDeprecate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Retire a PUBLISHED Flow from circulation via POST /v1/flows/{id}/deprecate, marking it DEPRECATED on Meta. Answers `{ flowId, deprecated: true, supersededBy }`. \u26A0\uFE0F NOT THE SAME AS flows_delete, and the two names are the easiest confusion on this surface. Deprecating MARKS and KEEPS: the Flow stays in flows_list and the forms customers already submitted stay readable through flows_responses_list, inside their retention window. Deleting ERASES, and only ever works on a DRAFT. So: a published Flow the user wants 'removed' is a deprecation \u2014 flows_delete would answer 409 FLOW_NOT_DRAFT, and reporting that as 'it cannot be removed' is wrong. This API has no un-deprecate route: treat it as one-way and confirm the intent before calling. `supersededByFlowId` is OPTIONAL and it is the LOCAL id of the replacement Flow \u2014 pass it whenever the retirement is a clone-and-replace, because that pointer plus `clonedFromFlowId` is the ONLY record tying the versions of one form together over time; publishing being irreversible, versions are all a Flow has. Omit it when nothing replaces the Flow. The successor must belong to the same tenant, otherwise 404 FLOW_NOT_FOUND. The echoed `supersededBy` (null when none was sent) is how you verify it was recorded \u2014 check it rather than assuming the 200 covered it. Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "Retire a PUBLISHED Flow from circulation via POST /v1/flows/{id}/deprecate, marking it DEPRECATED on Meta. A 200 answering `{ supersededBy }` means it IS deprecated. \u26A0\uFE0F NOT THE SAME AS flows_delete, and the two names are the easiest confusion on this surface. Deprecating MARKS and KEEPS: the Flow stays in flows_list and the forms customers already submitted stay readable through flows_responses_list, inside their retention window. Deleting ERASES, and only ever works on a DRAFT. So: a published Flow the user wants 'removed' is a deprecation \u2014 flows_delete would answer 409 FLOW_NOT_DRAFT, and reporting that as 'it cannot be removed' is wrong. This API has no un-deprecate route: treat it as one-way and confirm the intent before calling. `supersededByFlowId` is OPTIONAL and it is the LOCAL id of the replacement Flow \u2014 pass it whenever the retirement is a clone-and-replace, because that pointer is the ONLY record tying the versions of one form together over time; publishing being irreversible, versions are all a Flow has. Omit it when nothing replaces the Flow. The successor must belong to the same tenant, otherwise 404 FLOW_NOT_FOUND. The echoed `supersededBy` (null when none was sent) is how you verify it was recorded \u2014 check it rather than assuming the 200 covered it. Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField,
     supersededByFlowId: external_exports.string().min(1).optional().describe("LOCAL id of the Flow that replaces this one (from flows_list), never a `metaFlowId` \u2014 a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'.")
@@ -7456,7 +7524,7 @@ var flowsDelete = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "\u26D4 ERASES A DRAFT FLOW, IRREVERSIBLY. DELETE /v1/flows/{id} removes the Flow from Meta AND deletes our row: it disappears from flows_list and nothing restores it. \u26A0\uFE0F IT IS NOT flows_deprecate, however similar the names sound. This tool DELETES and works ONLY on a DRAFT \u2014 Meta's own rule. flows_deprecate MARKS a PUBLISHED Flow as retired without erasing anything, leaving the row listable and its submitted responses readable. Pick by the Flow's `metaStatus` from flows_list: DRAFT \u2192 this tool; PUBLISHED \u2192 flows_deprecate. Calling this on a published Flow answers 409 FLOW_NOT_DRAFT and deletes nothing; that is a signal to offer the deprecation, not a failure to report as 'the Flow could not be deleted'. A draft was never sent to anyone, so no submitted response depends on it \u2014 which is why erasing it is allowed here and never allowed for a published Flow. 404 FLOW_NOT_FOUND covers both 'not in this key's WABA' and the non-obvious case of a local row that was never pushed to Meta (`metaFlowId: null`), where there is nothing on Meta's side to delete. `id` is the LOCAL id. This route takes no body and no query parameter: `?whatsappNumberId=` is REFUSED (400 FLOW_NUMBER_FROM_KEY) instead of quietly deleting the key's own number's Flow. Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "\u26D4 ERASES A DRAFT FLOW, IRREVERSIBLY. DELETE /v1/flows/{id} removes the Flow from Meta AND deletes our row: it disappears from flows_list and nothing restores it. \u26A0\uFE0F IT IS NOT flows_deprecate, however similar the names sound. This tool DELETES and works ONLY on a DRAFT \u2014 Meta's own rule. flows_deprecate MARKS a PUBLISHED Flow as retired without erasing anything, leaving the row listable and its submitted responses readable. Pick by the Flow's `metaStatus` from flows_list: DRAFT \u2192 this tool; PUBLISHED \u2192 flows_deprecate. Calling this on a published Flow answers 409 FLOW_NOT_DRAFT and deletes nothing; that is a signal to offer the deprecation, not a failure to report as 'the Flow could not be deleted'. A draft was never sent to anyone, so no submitted response depends on it \u2014 which is why erasing it is allowed here and never allowed for a published Flow. 404 FLOW_NOT_FOUND covers both 'not in this key's WABA' and the non-obvious case of a local row that was never pushed to Meta (never created on Meta: publish or sync it first), where there is nothing on Meta's side to delete. `id` is the LOCAL id. This route takes no body and no query parameter: `?whatsappNumberId=` is REFUSED (400 FLOW_NUMBER_FROM_KEY) instead of quietly deleting the key's own number's Flow. Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField
   },
@@ -7470,7 +7538,7 @@ var flowsResponsesList = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the forms customers submitted to ONE Flow, newest first, via GET /v1/flows/{id}/responses. Returns `{ responses, total, page, pageSize, totalPages }` and each row is `{ id, flowId, contactPhone, flowToken, externalMessageId, response, media, submitted, receivedAt, expiresAt }`. \u26D4 ON A `data_exchange` FLOW THE ANSWERS ARE IN `submitted`, NOT IN `response` \u2014 READ IT BEFORE TELLING ANYONE NOTHING WAS SUBMITTED. `response` is what the CUSTOMER'S OWN endpoint returned, and Meta's completion payload carries only the `flow_token`, so on such a Flow `response` is empty EVEN ON A NUMBER THAT STORES EVERYTHING. It is parsed for you (Meta delivers a JSON string) and is `null` on a RELAY_ONLY number, when the stored bytes are not an object, or when Meta sent no payload at all \u2014 one bad row costs a field, never the page. `submitted` is what the PERSON typed, screen by screen: one `{ screen, at, data, omitted }` entry per `data_exchange`, in order, and a repeated screen is someone who walked back and submitted it again rather than a duplicate. Nothing is ever truncated in silence \u2014 `omitted` says why `data` is `null`: `DATA_TOO_LARGE` (that one exchange), `LIMIT_REACHED` (the per-form ceiling was hit HERE and every exchange after it went unstored, so it is always the last entry) or `UNREADABLE`. `media` is the files attached inside the form, and those are NOT in `response` either \u2014 what `response` would hold is a reference to Meta's CDN, which Meta erases after 20 days, so these re-hosted `{ field, fileName, mimeType, sizeBytes, status, url }` rows are the only way to the bytes. `url` already works while `status` is `PENDING` (it waits for the transfer and redirects), so do not withhold it until `STORED`; it is `null` only for a deployment that cannot sign a link, a file Meta sent no `media_id` for, or a RELAY_ONLY number \u2014 NEVER because the transfer is unfinished. \u26A0\uFE0F `media` and `submitted` are ALWAYS arrays here, `[]` when empty. The `flow.response_received` webhook carries the same two lists \u2014 under `flowMedia` and `submitted` \u2014 as `null` and NEVER `[]`, so a branch written for one shape does not fire on the other. And `[]` is not 'the person typed nothing': a NAVIGATE-only Flow calls no endpoint (its answers really are all in `response`), a RELAY_ONLY number captures none, and neither does a submission from before this was collected. `externalMessageId` is Meta's `wamid`, which is what joins onto `externalMessageId` on /v1/messages \u2014 it is NOT a local message id. `contactPhone` is `null` when the phone is no longer ours to publish (its retention window closed, or the session behind the token was pruned); the answer itself is still listed and still counted, so a null phone is not a missing response. \u26A0\uFE0F TWO WAYS THIS PAGE CAN BE INCOMPLETE, and both matter before you tell a user how many people replied. (a) `notice: \"FLOW_RESPONSES_WINDOW_TRUNCATED\"` on the page means the Flow has minted more sends than one request correlates (ceiling 10,000 sessions) \u2014 say the answer is PARTIAL, never present the count as the total. (b) responses are stored with a TTL and expired rows are excluded here, so an old submission is gone rather than hidden. `id` is the LOCAL Flow id; a Flow in another WABA \u2014 including another WABA of the same tenant \u2014 answers 404 FLOW_NOT_FOUND and no response is read. Requires `flows:read`. Number-scoped API key required." + FLOW_ERRORS_NOTE + UTC_NOTE,
+  description: "List the forms customers submitted to ONE Flow, newest first, via GET /v1/flows/{id}/responses. Returns `{ responses, total, page, pageSize }` and each row is `{ id, flowId, contactPhone, flowToken, externalMessageId, response, media, submitted, receivedAt, expiresAt }`. \u26D4 ON A `data_exchange` FLOW THE ANSWERS ARE IN `submitted`, NOT IN `response` \u2014 READ IT BEFORE TELLING ANYONE NOTHING WAS SUBMITTED. `response` is what the CUSTOMER'S OWN endpoint returned, and Meta's completion payload carries only the `flow_token`, so on such a Flow `response` is empty EVEN ON A NUMBER THAT STORES EVERYTHING. It is parsed for you (Meta delivers a JSON string) and is `null` on a RELAY_ONLY number, when the stored bytes are not an object, or when Meta sent no payload at all \u2014 one bad row costs a field, never the page. `submitted` is what the PERSON typed, screen by screen: one `{ screen, at, data, omitted }` entry per `data_exchange`, in order, and a repeated screen is someone who walked back and submitted it again rather than a duplicate. Nothing is ever truncated in silence \u2014 `omitted` says why `data` is `null`: `DATA_TOO_LARGE` (that one exchange), `LIMIT_REACHED` (the per-form ceiling was hit HERE and every exchange after it went unstored, so it is always the last entry) or `UNREADABLE`. `media` is the files attached inside the form, and those are NOT in `response` either \u2014 what `response` would hold is a reference to Meta's CDN, which Meta erases after 20 days, so these re-hosted `{ field, fileName, mimeType, sizeBytes, status, url }` rows are the only way to the bytes. `url` already works while `status` is `PENDING` (it waits for the transfer and redirects), so do not withhold it until `STORED`; it is `null` only for a deployment that cannot sign a link, a file Meta sent no `media_id` for, or a RELAY_ONLY number \u2014 NEVER because the transfer is unfinished. \u26A0\uFE0F `media` and `submitted` are ALWAYS arrays here, `[]` when empty. The `flow.response_received` webhook carries the same two lists \u2014 under `flowMedia` and `submitted` \u2014 as `null` and NEVER `[]`, so a branch written for one shape does not fire on the other. And `[]` is not 'the person typed nothing': a NAVIGATE-only Flow calls no endpoint (its answers really are all in `response`), a RELAY_ONLY number captures none, and neither does a submission from before this was collected. `externalMessageId` is Meta's `wamid`, which is what joins onto `externalMessageId` on /v1/messages \u2014 it is NOT a local message id. `contactPhone` is `null` when the phone is no longer ours to publish (its retention window closed, or the session behind the token was pruned); the answer itself is still listed and still counted, so a null phone is not a missing response. \u26A0\uFE0F TWO WAYS THIS PAGE CAN BE INCOMPLETE, and both matter before you tell a user how many people replied. (a) `notice: \"FLOW_RESPONSES_WINDOW_TRUNCATED\"` on the page means the Flow has minted more sends than one request correlates (ceiling 10,000 sessions) \u2014 say the answer is PARTIAL, never present the count as the total. (b) responses are stored with a TTL and expired rows are excluded here, so an old submission is gone rather than hidden. `id` is the LOCAL Flow id; a Flow in another WABA \u2014 including another WABA of the same tenant \u2014 answers 404 FLOW_NOT_FOUND and no response is read. Requires `flows:read`. Number-scoped API key required." + FLOW_ERRORS_NOTE + UTC_NOTE,
   inputSchema: {
     id: flowIdField,
     ...paginationShape,
@@ -7536,7 +7604,7 @@ var flowsPreview = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/preview \u2014 works on a DRAFT, so use it BEFORE flows_publish (publishing is irreversible). Returns `{ previewUrl, expiresAt, requiresLogin: false, warning }`. \u26A0\uFE0F The link needs NO login: it is a bearer link to the form \u2014 share it only with whom the user chooses, and never paste it into a public place. \u26A0\uFE0F It is NOT a sandbox: on a `data_exchange` Flow the preview calls the real endpoint and the customer's webhook. `invalidate: true` revokes the previous link and mints a new one. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: 'Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/preview \u2014 works on a DRAFT, so use it BEFORE flows_publish (publishing is irreversible). Returns `{ previewUrl, expiresAt, invalidated, warning }` (`warning` is one bilingual "English | Portuguese" string). \u26A0\uFE0F The link ALWAYS needs NO login: it is a bearer link to the form \u2014 share it only with whom the user chooses, and never paste it into a public place. \u26A0\uFE0F It is NOT a sandbox: on a `data_exchange` Flow the preview calls the real endpoint and the customer\'s webhook. `invalidate: true` revokes the previous link and mints a new one. Requires `flows:manage` (ADMIN and up). Number-scoped API key required.' + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField,
     invalidate: zBool.optional().describe("true revokes the current preview link and mints a new one (default false)")
@@ -7620,7 +7688,7 @@ var flowsMetaSync = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Mirror the key's WABA Flow catalogue from Meta NOW via POST /v1/flows/meta/sync, instead of waiting for the hourly sweep (a Flow made in Meta's Flow Manager is invisible to flows_list until then). Rewrites local Flow rows in bulk from Meta. Returns `{ created, updated, seen, truncated }` \u2014 `truncated: true` is the page ceiling, the rest arrives on the next run. One sync per number at a time: 429 with `Retry-After` while one is in flight; do not loop. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ERRORS_NOTE,
+  description: "Mirror the key's WABA Flow catalogue from Meta NOW via POST /v1/flows/meta/sync, instead of waiting for the hourly sweep (a Flow made in Meta's Flow Manager is invisible to flows_list until then). Rewrites local Flow rows in bulk from Meta. Returns `{ created, updated }` \u2014 the counts of Flow rows created and updated. One sync per number at a time: 429 with `Retry-After` while one is in flight; do not loop. Requires `flows:manage` (ADMIN and up). Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {},
   handler: (client) => client.post("/v1/flows/meta/sync", { body: {} })
 });
@@ -7780,7 +7848,7 @@ var numberApiKeysList = defineTool({
 var numberApiKeyCreate = defineConfirmedTool({
   name: "number_api_key_create",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
-  description: "Create a NAMED API key (ps_number_) for ONE number via POST /v1/numbers/{numberId}/api-keys \u2014 the zero-downtime way to rotate: create, switch the integration, then revoke the old key. Returns 201 `{ apiKey: { id, name, key, prefix, last4, isPrimary: false, createdAt } }`. \u26A0\uFE0F The raw `key` is shown ONCE: store it now, never echo it into a chat or a log. At most 20 keys per number including the default (409 limit_reached). Errors: 400 name_required / name_too_long, 404 unknown number." + NUMBER_KEYS_NOTE,
+  description: "Create a NAMED API key (ps_number_) for ONE number via POST /v1/numbers/{numberId}/api-keys \u2014 the zero-downtime way to rotate: create, switch the integration, then revoke the old key. Returns 201 `{ apiKey: { id, name, key, prefix, last4, createdAt } }`. \u26A0\uFE0F The raw `key` is shown ONCE: store it now, never echo it into a chat or a log. At most 20 keys per number including the default (409 limit_reached). Errors: 400 name_required / name_too_long, 404 unknown number." + NUMBER_KEYS_NOTE,
   inputSchema: {
     numberId: numberKeyNumberId,
     name: external_exports.string().trim().min(1).max(60).describe("Key label, 1-60 characters (e.g. 'n8n production')")
@@ -7964,6 +8032,7 @@ var billingTools = [billingCheckout, billingTopupsGet];
 
 // ../mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_OPT_IN_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is OPT-IN ONLY: "*" does NOT include it \u2014 list "lead.received" by name (alongside "*" if you want both).';
+var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app).";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
 var webhooksList = defineTool({
   name: "webhooks_list",
@@ -8003,11 +8072,11 @@ var webhooksCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event EXCEPT lead.received); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_OPT_IN_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
+  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event EXCEPT lead.received); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_OPT_IN_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
   inputSchema: {
     url: external_exports.string().url().describe("HTTPS endpoint that will receive the event payloads"),
     name: external_exports.string().min(1).max(100).optional().describe("Display name (defaults to the URL hostname)"),
-    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"]); "*" = every event except lead.received, which must be listed by name. Empty = dispatches nothing')
+    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name. Empty = dispatches nothing')
   },
   handler: (client, args) => client.post("/v1/webhooks", {
     body: {
@@ -8039,13 +8108,13 @@ var webhooksUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event except lead.received; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_OPT_IN_NOTE + " The webhook's WhatsApp number cannot be changed \u2014 delete and recreate instead. Returns the updated webhook (secret never returned)." + UTC_NOTE,
+  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event except lead.received; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_OPT_IN_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " The webhook's WhatsApp number cannot be changed \u2014 delete and recreate instead. Returns the updated webhook (secret never returned)." + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)"),
     name: external_exports.string().min(1).max(100).optional().describe("New display name"),
     url: external_exports.string().url().optional().describe("New endpoint URL"),
     active: zBool.optional().describe("false = pause deliveries, true = resume"),
-    events: external_exports.array(external_exports.string().min(1)).optional().describe('Full replacement list of event subscriptions (e.g. ["message.received"]); "*" = every event except lead.received, which must be listed by name')
+    events: external_exports.array(external_exports.string().min(1)).optional().describe('Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name')
   },
   handler: (client, args) => {
     const body = {};
@@ -8078,7 +8147,7 @@ var webhooksRotateSecret = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Mint a NEW signing secret for a webhook via POST /v1/webhooks/{id}/rotate-secret. Returns { id, hasSecret: true, secret } \u2014 the secret (HMAC key of the x-pilot-status-signature header) is in clear and is shown ONLY in this response: show it to the user once and tell them to store it right away, because no read ever returns it. ROTATION IS IMMEDIATE AND HAS NO OVERLAP WINDOW: the old secret stops verifying the moment this returns (deliveries already in flight may still be signed with it), so the receiver must switch to the new value at once \u2014 accept both for a short window on the receiving side, or rotate when the number is quiet. This is also the ONLY way to obtain a secret for a webhook created before 2026-09-15 (hasSecret=false, deliveries go unsigned until a secret is minted) and the only way to recover a lost or leaked secret. Each call replaces the secret again \u2014 not idempotent. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND. Confirm with the user before calling unless they explicitly asked to rotate." + OAUTH_SECRET_AUDIT_NOTE,
+  description: "Mint a NEW signing secret for a webhook via POST /v1/webhooks/{id}/rotate-secret. Returns { secret } \u2014 the secret (HMAC key of the x-pilot-status-signature header) is in clear and is shown ONLY in this response: show it to the user once and tell them to store it right away, because no read ever returns it. ROTATION IS IMMEDIATE AND HAS NO OVERLAP WINDOW: the old secret stops verifying the moment this returns (deliveries already in flight may still be signed with it), so the receiver must switch to the new value at once \u2014 accept both for a short window on the receiving side, or rotate when the number is quiet. This is also the ONLY way to obtain a secret for a webhook created before 2026-09-15 (hasSecret=false, deliveries go unsigned until a secret is minted) and the only way to recover a lost or leaked secret. Each call replaces the secret again \u2014 not idempotent. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND. Confirm with the user before calling unless they explicitly asked to rotate." + OAUTH_SECRET_AUDIT_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)")
   },
@@ -8092,7 +8161,7 @@ var webhooksReactivate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Resume deliveries to a webhook PAUSED by the circuit breaker via POST /v1/webhooks/{id}/reactivate (no body). The breaker opens when a destination keeps failing (success rate at or below 20% over the recent deliveries) and then holds new events instead of sending them \u2014 webhooks_list and the single-webhook read show it as circuitOpen=true, with heldCount (events retained, kept up to 48h) and droppedCount (events lost because retention was full). Reactivating closes the circuit and releases the held events in order, paced, so fix the receiving endpoint FIRST or it will trip again. This is not webhooks_update active=true: `active` is the user's own on/off switch, the circuit is the automatic pause. Returns { ok, released, stillHeld, circuitOpen, circuitOpenedAt, circuitSuccessPct, heldCount, droppedCount }: `released` events were brought forward now; `stillHeld` ones (beyond the first 1000) leave on their own hourly retry. Idempotent: on a webhook that is already delivering it returns 200 with released: 0. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND." + UTC_NOTE,
+  description: "Resume deliveries to a webhook PAUSED by the circuit breaker via POST /v1/webhooks/{id}/reactivate (no body). The breaker opens when a destination keeps failing (success rate at or below 20% over the recent deliveries) and then holds new events instead of sending them \u2014 webhooks_list and the single-webhook read show it as circuitOpen=true, with heldCount (events retained, kept up to 48h) and droppedCount (events lost because retention was full). Reactivating closes the circuit and releases the held events in order, paced, so fix the receiving endpoint FIRST or it will trip again. This is not webhooks_update active=true: `active` is the user's own on/off switch, the circuit is the automatic pause. Returns { released, stillHeld, circuitOpen, circuitOpenedAt, circuitSuccessPct, heldCount, droppedCount }: `released` events were brought forward now; `stillHeld` ones (beyond the first 1000) leave on their own hourly retry. Idempotent: on a webhook that is already delivering it returns 200 with released: 0. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND." + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)")
   },
@@ -8335,7 +8404,7 @@ var chatwootGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Get the Chatwoot integration status for the WhatsApp number via GET /v1/chatwoot. Returns connected, status (disconnected|pending|connected|error|disabled), enabled, inboxId, instanceUrl, accountId, hasToken, channelMode, lastError/lastErrorCode and lastSyncAt (the Chatwoot access token is never returned). Number-scoped API key required." + UTC_NOTE,
+  description: "Get the Chatwoot integration status for the WhatsApp number via GET /v1/chatwoot. Returns status (disconnected|pending|connected|error|disabled), enabled, inboxId, instanceUrl, accountId, hasToken, channelMode, lastError/lastErrorCode and lastSyncAt (the Chatwoot access token is never returned). Number-scoped API key required." + UTC_NOTE,
   inputSchema: {},
   handler: (client) => client.get("/v1/chatwoot")
 });
@@ -8639,7 +8708,7 @@ var workspaceMembersRemove = defineConfirmedTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: 'Remove an ACTIVE member OR revoke a PENDING invite via DELETE /v1/workspace/members/{id} \u2014 one call for both, because they are the same row; there is no separate revoke endpoint. OWNER-only: REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is the workspace OWNER. The preview reads GET /v1/workspace/members and shows the member\'s e-mail, name, role, status and number access, and what they lose; an unknown id is refused there (404 `NOT_FOUND`) and the OWNER\'s own row too (409 `OWNER_IMMUTABLE` \u2014 transfer ownership first with workspace_transfer_ownership). IMPORTANT: if the member created API keys that still work, the execution STOPS with 409 `MEMBER_HAS_API_KEYS` and lists them in `apiKeys` \u2014 nothing is removed and that token is spent; show the list to the user, then start again (new preview) with `apiKeyAction: "revoke"` (kill those keys) or `"keep"` (transfer them to you). The choice is never made for you on purpose: revoking by omission takes down production integrations in the middle of an offboarding. Removal also revokes the person\'s OAuth refresh tokens; the response reports `{ removed, email, apiKeysRevoked, apiKeysReassigned, oauthTokensRevoked }`. Irreversible \u2014 re-adding them needs a fresh invite.' + MEMBER_WRITE_NOTE,
+  description: 'Remove an ACTIVE member OR revoke a PENDING invite via DELETE /v1/workspace/members/{id} \u2014 one call for both, because they are the same row; there is no separate revoke endpoint. OWNER-only: REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is the workspace OWNER. The preview reads GET /v1/workspace/members and shows the member\'s e-mail, name, role, status and number access, and what they lose; an unknown id is refused there (404 `NOT_FOUND`) and the OWNER\'s own row too (409 `OWNER_IMMUTABLE` \u2014 transfer ownership first with workspace_transfer_ownership). IMPORTANT: if the member created API keys that still work, the execution STOPS with 409 `MEMBER_HAS_API_KEYS` and lists them in `apiKeys` \u2014 nothing is removed and that token is spent; show the list to the user, then start again (new preview) with `apiKeyAction: "revoke"` (kill those keys) or `"keep"` (transfer them to you). The choice is never made for you on purpose: revoking by omission takes down production integrations in the middle of an offboarding. Removal also revokes the person\'s OAuth refresh tokens; the response reports `{ email, apiKeysRevoked, apiKeysReassigned, oauthTokensRevoked }`. Irreversible \u2014 re-adding them needs a fresh invite.' + MEMBER_WRITE_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Membership id (from workspace_members_list)"),
     apiKeyAction: external_exports.enum(["revoke", "keep"]).optional().describe("Only needed after a 409 MEMBER_HAS_API_KEYS: revoke = invalidate the keys the member created; keep = re-assign them to you and leave them working")
@@ -8685,7 +8754,7 @@ var workspaceArchive = defineConfirmedTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "ARCHIVE the workspace the credential belongs to, via POST /v1/workspace/archive. This locks EVERYONE out, the caller included: the token that made the call stops resolving a membership on the next request, and every ps_ key of the workspace stops authenticating. There is NO unarchive route \u2014 undoing it takes support. `confirmName` must be the workspace name typed EXACTLY as it is (case-sensitive; surrounding spaces are trimmed); ask the user to type it. The preview reads GET /v1/workspace and GET /v1/workspace/members and shows the workspace, who loses access and whether `confirmName` matches \u2014 a mismatch is refused there (400 `CONFIRMATION_MISMATCH`) without issuing a token. Execution errors: 409 `ALREADY_ARCHIVED`, 409 `WORKSPACE_HAS_NUMBERS` (some WhatsApp number is not deleted yet \u2014 archiving does not stop their billing, so delete them first; `numbers` is the count), 400 `CONFIRMATION_MISMATCH`. Returns `{ archived: true, archivedAt }`." + OWNER_ACTION_NOTE + UTC_NOTE,
+  description: "ARCHIVE the workspace the credential belongs to, via POST /v1/workspace/archive. This locks EVERYONE out, the caller included: the token that made the call stops resolving a membership on the next request, and every ps_ key of the workspace stops authenticating. There is NO unarchive route \u2014 undoing it takes support. `confirmName` must be the workspace name typed EXACTLY as it is (case-sensitive; surrounding spaces are trimmed); ask the user to type it. The preview reads GET /v1/workspace and GET /v1/workspace/members and shows the workspace, who loses access and whether `confirmName` matches \u2014 a mismatch is refused there (400 `CONFIRMATION_MISMATCH`) without issuing a token. Execution errors: 409 `ALREADY_ARCHIVED`, 409 `WORKSPACE_HAS_NUMBERS` (some WhatsApp number is not deleted yet \u2014 archiving does not stop their billing, so delete them first; `numbers` is the count), 400 `CONFIRMATION_MISMATCH`. Returns `{ archivedAt }`." + OWNER_ACTION_NOTE + UTC_NOTE,
   inputSchema: {
     confirmName: external_exports.string().min(1).describe("The workspace name, typed exactly as it is (workspace_get returns it)")
   },
@@ -8725,7 +8794,7 @@ var workspaceTransferOwnership = defineConfirmedTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: 'Make another ACTIVE member the workspace OWNER, via POST /v1/workspace/transfer-ownership. The owner is who PAYS and the only one who can archive, purge numbers or transfer again. Side effects: you (the current owner) become ADMIN, and BOTH sides get their OAuth refresh tokens revoked \u2014 this MCP connection must re-consent once its access token expires. Only the NEW owner can transfer it back. `email` is the new owner\'s e-mail as workspace_members_list shows it (case-insensitive). The preview reads GET /v1/workspace/members and shows the target member and the current owner; a target that is not a member (400 `NOT_A_MEMBER`), has not accepted the invite yet (400 `TARGET_NOT_ACTIVE`) or already owns it (409 `ALREADY_OWNER`) is refused there without issuing a token. Execution may also return 409 `OWNERSHIP_CHANGED` (re-read the members and start over) or 409 `NOT_OWNER`. Returns `{ transferred: true, newOwnerId, yourNewRole: "ADMIN" }`.' + OWNER_ACTION_NOTE,
+  description: "Make another ACTIVE member the workspace OWNER, via POST /v1/workspace/transfer-ownership. The owner is who PAYS and the only one who can archive, purge numbers or transfer again. Side effects: you (the current owner) become ADMIN, and BOTH sides get their OAuth refresh tokens revoked \u2014 this MCP connection must re-consent once its access token expires. Only the NEW owner can transfer it back. `email` is the new owner's e-mail as workspace_members_list shows it (case-insensitive). The preview reads GET /v1/workspace/members and shows the target member and the current owner; a target that is not a member (400 `NOT_A_MEMBER`), has not accepted the invite yet (400 `TARGET_NOT_ACTIVE`) or already owns it (409 `ALREADY_OWNER`) is refused there without issuing a token. Execution may also return 409 `OWNERSHIP_CHANGED` (re-read the members and start over) or 409 `NOT_OWNER`. Returns `{ newOwnerId }` (you are now ADMIN)." + OWNER_ACTION_NOTE,
   inputSchema: {
     email: external_exports.string().min(3).describe("E-mail of the ACTIVE member who becomes the owner")
   },
@@ -9027,7 +9096,7 @@ var webhookDelete = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "PERMANENTLY delete a phone-line webhook via DELETE /v1/phone-lines/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving phone_line.* events. To stop deliveries without losing it, prefer phone_lines_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { ok: true }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
+  description: "PERMANENTLY delete a phone-line webhook via DELETE /v1/phone-lines/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving phone_line.* events. To stop deliveries without losing it, prefer phone_lines_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
     webhookId: webhookIdSchema
   },
@@ -9298,7 +9367,7 @@ var webhookDelete2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving events \u2014 it is also gone from phone_lines_webhooks_list. To stop deliveries without losing it, prefer workspace_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { ok: true }." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
+  description: "PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving events \u2014 it is also gone from phone_lines_webhooks_list. To stop deliveries without losing it, prefer workspace_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
   inputSchema: {
     webhookId: webhookIdSchema2
   },
@@ -9413,7 +9482,7 @@ var workspacesCreate = defineTool({
     }
   })
 });
-var SHARED_CARD_RESULT = `Returns { workspaceId, ${SHARED_CARD_SHAPE}, changed: boolean }. Idempotent: when nothing changes, \`changed\` is false and no billing event is recorded. Needs the user's live role OWNER in {workspaceId}; otherwise 403 WORKSPACE_MEMBERSHIP_REQUIRED (not a member, unknown or archived workspace) or a role denial.`;
+var SHARED_CARD_RESULT = `Returns { ${SHARED_CARD_SHAPE}, changed: boolean }. Idempotent: when nothing changes, \`changed\` is false and no billing event is recorded. Needs the user's live role OWNER in {workspaceId}; otherwise 403 WORKSPACE_MEMBERSHIP_REQUIRED (not a member, unknown or archived workspace) or a role denial.`;
 var workspaceSharedCardLink = defineTool({
   name: "workspaces_shared_card_link",
   annotations: {
@@ -9464,7 +9533,7 @@ var workspaceKeysCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Mint a NAMED workspace key (ps_workspace_\u2026, never the primary) via POST /v1/workspaces/{workspaceId}/api-keys. Returns { apiKey: { id, name, key, prefix, last4, isPrimary: false, createdAt } }. Needs the user's live role ADMIN or OWNER there (apikeys:rotate). Removing the user from the workspace revokes the keys they minted. 400 NAME_REQUIRED / NAME_TOO_LONG; 409 WORKSPACE_KEY_LIMIT_REACHED (`limit`); 403 WORKSPACE_MEMBERSHIP_REQUIRED." + SECRET_NOTE + ACCOUNT_NOTE,
+  description: "Mint a NAMED workspace key (ps_workspace_\u2026, never the primary) via POST /v1/workspaces/{workspaceId}/api-keys. Returns { apiKey: { id, name, key, prefix, last4, createdAt } }. Needs the user's live role ADMIN or OWNER there (apikeys:rotate). Removing the user from the workspace revokes the keys they minted. 400 NAME_REQUIRED / NAME_TOO_LONG; 409 WORKSPACE_KEY_LIMIT_REACHED (`limit`); 403 WORKSPACE_MEMBERSHIP_REQUIRED." + SECRET_NOTE + ACCOUNT_NOTE,
   inputSchema: {
     workspaceId: workspaceIdSchema,
     name: external_exports.string().min(1).max(60).describe("Key name, 1\u201360 characters")
@@ -9536,8 +9605,14 @@ var docsTools = [docsSearch];
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact's phone in E.164 (the leading + is optional), e.g. +5511999998888");
 var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, or a full jid ending in @s.whatsapp.net, @g.us (group) or @lid");
+function contactsPath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.id))}/contacts`;
+}
+function contactPath2(args) {
+  return `${contactsPath(args)}/${encodeURIComponent(String(args.phone))}`;
+}
 function blockPath(args) {
-  return `/v1/numbers/${encodeURIComponent(String(args.id))}/contacts/${encodeURIComponent(String(args.phone))}/block`;
+  return `${contactPath2(args)}/block`;
 }
 function archivePath(args) {
   return `/v1/numbers/${encodeURIComponent(String(args.id))}/chats/${encodeURIComponent(String(args.jid))}/archive`;
@@ -9545,6 +9620,39 @@ function archivePath(args) {
 var COMMON_ERRORS = " Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED; 429 RATE_LIMITED (per-number limit, wait a minute); 502 PROVIDER_REJECTED. Requires `contacts:manage` (AGENT and up).";
 var BLOCK_LIMITS = " Works on QR Code and official (Meta) numbers; some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED). On an official number WhatsApp only allows blocking someone who messaged it in the last 24 hours (422 CONTACT_NOT_ELIGIBLE); 400 CANNOT_BLOCK_SELF; 409 BLOCKLIST_FULL (64,000).";
 var ARCHIVE_LIMITS = " QR Code numbers ONLY: an official (Meta) number answers 422 NOT_AVAILABLE_FOR_OFFICIAL_NUMBERS (Meta has no archive API), and some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED) \u2014 no retry fixes either.";
+var READ_ANNOTATIONS = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: true
+};
+var CONTACT_FIELDS = "`{ phone, name, whatsappName }` \u2014 phone is the number in E.164 or, when WhatsApp hasn't exposed the number yet, the identifier `<id>@lid` (treat it as opaque), or null when neither is known; name is the best resolved name; whatsappName is the contact's WhatsApp push name (null if none)";
+var READ_LIMITS = " QR Code numbers ONLY: an official (Meta) number answers 422 FEATURE_NOT_SUPPORTED \u2014 no retry fixes it. Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED. Requires `chat:read`.";
+var contactsList = defineTool({
+  name: "contacts_list",
+  annotations: READ_ANNOTATIONS,
+  description: "List the address book of one WhatsApp number via GET /v1/numbers/{id}/contacts. `search` filters by name or phone; paginated with page/pageSize like conversations_list. Returns `{ contacts, total, page, pageSize }`, each contact " + CONTACT_FIELDS + "." + READ_LIMITS,
+  inputSchema: {
+    id: numberIdField,
+    search: external_exports.string().min(1).optional().describe("Free-text filter on the contact's name or phone"),
+    ...paginationShape
+  },
+  handler: (client, args) => client.get(contactsPath(args), { query: pickQuery(args, ["search", "page", "pageSize"]) })
+});
+var contactsGet = defineTool({
+  name: "contacts_get",
+  annotations: READ_ANNOTATIONS,
+  description: "Get ONE contact via GET /v1/numbers/{id}/contacts/{phone}: `{ contact, inAddressBook }`, where contact is " + CONTACT_FIELDS + ". inAddressBook is false when the phone is not in the number's address book but is on WhatsApp. 404 when the contact is not found." + READ_LIMITS,
+  inputSchema: { id: numberIdField, phone: phoneField },
+  handler: (client, args) => client.get(contactPath2(args))
+});
+var contactsPicture = defineTool({
+  name: "contacts_picture",
+  annotations: READ_ANNOTATIONS,
+  description: "Get a contact's WhatsApp profile picture via GET /v1/numbers/{id}/contacts/{phone}/picture: `{ phone, url }` (url is temporary). 404 when the contact has no (visible) picture." + READ_LIMITS,
+  inputSchema: { id: numberIdField, phone: phoneField },
+  handler: (client, args) => client.get(`${contactPath2(args)}/picture`)
+});
 var contactsBlock = defineTool({
   name: "contacts_block",
   annotations: {
@@ -9553,7 +9661,7 @@ var contactsBlock = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ success, numberId, provider, phone, jid, blocked: true, occurredAt }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ phone, blocked: true }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, phone: phoneField },
   handler: (client, args) => client.post(blockPath(args))
 });
@@ -9565,7 +9673,7 @@ var contactsUnblock = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ success, numberId, provider, phone, jid, blocked: false, occurredAt }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ phone, blocked: false }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, phone: phoneField },
   handler: (client, args) => client.delete(blockPath(args))
 });
@@ -9593,7 +9701,15 @@ var chatsUnarchive = defineTool({
   inputSchema: { id: numberIdField, jid: jidField },
   handler: (client, args) => client.delete(archivePath(args))
 });
-var chatTools = [contactsBlock, contactsUnblock, chatsArchive, chatsUnarchive];
+var chatTools = [
+  contactsList,
+  contactsGet,
+  contactsPicture,
+  contactsBlock,
+  contactsUnblock,
+  chatsArchive,
+  chatsUnarchive
+];
 
 // ../mcp-tools/dist/tools/embed.js
 var embedSessionsCreate = defineTool({
@@ -9604,7 +9720,7 @@ var embedSessionsCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Mint a short-lived embed session token via POST /v1/embed/sessions, for the embeddable `chat` widget (inbox for given numbers) or the `connect` widget (pair/connect numbers) inside the caller's own web app. Returns 201 `{ token, surface, whatsappNumberIds, allowedOrigins, expiresAt }` \u2014 the token is a bearer credential for the widget: hand it to the browser of the right user only, never log it. `allowedOrigins` are exact origins (`https://app.example.com`, no path) allowed to frame the widget. TTL default 15 min (chat) / 30 min (connect), max 3600 s. `chat` requires `messages:send` and, with a tenant-wide credential, `whatsappNumberIds` (a number key always embeds its own number); `connect` requires `numbers:connect` and a tenant-scoped credential (403 NUMBER_SCOPE_NOT_ALLOWED otherwise). Errors: 400 NUMBERS_REQUIRED, 404 NUMBER_NOT_FOUND (`missing` lists the ids).",
+  description: "Mint a short-lived embed session token via POST /v1/embed/sessions, for the embeddable `chat` widget (inbox for given numbers) or the `connect` widget (pair/connect numbers) inside the caller's own web app. Returns 201 `{ token, whatsappNumberIds, allowedOrigins, expiresAt }` \u2014 the token is a bearer credential for the widget: hand it to the browser of the right user only, never log it. `allowedOrigins` are exact origins (`https://app.example.com`, no path) allowed to frame the widget. TTL default 15 min (chat) / 30 min (connect), max 3600 s. `chat` requires `messages:send` and, with a tenant-wide credential, `whatsappNumberIds` (a number key always embeds its own number); `connect` requires `numbers:connect` and a tenant-scoped credential (403 NUMBER_SCOPE_NOT_ALLOWED otherwise). Errors: 400 NUMBERS_REQUIRED, 404 NUMBER_NOT_FOUND (`missing` lists the ids).",
   inputSchema: {
     surface: external_exports.enum(["chat", "connect"]).describe("Which widget the session opens"),
     whatsappNumberIds: external_exports.array(external_exports.string().min(1)).min(1).max(50).optional().describe("Numbers the chat widget shows (required for `chat` with a tenant-wide credential)"),
@@ -9720,7 +9836,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.1.2";
+var CLI_VERSION = "0.2.0";
 
 // src/http.ts
 function clientMode(env = process.env) {
@@ -10216,7 +10332,7 @@ async function readJsonFlag(raw, deps) {
   let text = raw;
   try {
     if (raw === "-") text = await deps.readStdin();
-    else if (raw.startsWith("@")) text = readFileSync2(raw.slice(1), "utf8");
+    else if (raw.startsWith("@")) text = readFileSync3(raw.slice(1), "utf8");
     return { ok: true, value: JSON.parse(text) };
   } catch (err) {
     return { ok: false, error: `--json is not valid JSON: ${err.message}` };

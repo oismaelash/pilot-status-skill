@@ -6,7 +6,7 @@ Commands of the `chatwoot` group. Run each with `pilot-status run <name> --json 
 
 read-only
 
-Get the Chatwoot integration status for the WhatsApp number via GET /v1/chatwoot. Returns connected, status (disconnected\|pending\|connected\|error\|disabled), enabled, inboxId, instanceUrl, accountId, hasToken, channelMode, lastError/lastErrorCode and lastSyncAt (the Chatwoot access token is never returned). Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Get the Chatwoot integration status for the WhatsApp number via GET /v1/chatwoot. Returns status (disconnected\|pending\|connected\|error\|disabled), enabled, inboxId, instanceUrl, accountId, hasToken, channelMode, lastError/lastErrorCode and lastSyncAt (the Chatwoot access token is never returned). Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 No arguments.
 

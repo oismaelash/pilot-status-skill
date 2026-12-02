@@ -21,6 +21,8 @@ Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destinat
 | `mediaFilename` | string | no | File name the recipient sees for a DOCUMENT (e.g. "invoice-1234.pdf"), 1–240 chars after trimming; `/` and `\` become `_`. Valid on a direct media send with mediaType `document`, or on a templateId send whose approved template has a DOCUMENT header (with or without per-send media; if mediaType is given it must be `document`). Any other header type is rejected with 422 MEDIA_FILENAME_REQUIRES_DOCUMENT_HEADER. |
 | `buttons` | object[] | no |  |
 | `list` | object | no | Interactive single-select list (requires text as the body; max 10 rows total across sections; mutually exclusive with templateId, buttons, and direct media). Works on Meta and unofficial numbers. |
+| `location` | object | no | Send a location pin. Mutually exclusive with templateId, text, media, buttons, list, carousel, flow, header, footer, caption, replyToMessageId and contacts. |
+| `contacts` | object \| object[] | no | Send 1–257 contact cards: each is either structured { name: { formattedName, first?, last? }, phones: [{ phone, type? }] (1–20), emails?, org? } or { vcard } with raw vCard text (converted by the API). Same exclusions as location (and excludes location). |
 | `header` | object | no | Free-form header (requires buttons) |
 | `footer` | string | no |  |
 | `deliverAt` | string | no | Schedule send time (ISO-8601) |
@@ -120,7 +122,7 @@ Unread inbound count PER NUMBER in ONE call via GET /v1/messages/unread/counts �
 
 write
 
-Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read — marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { ok, acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).
+Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read — marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -130,12 +132,34 @@ Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound mes
 
 write
 
-Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) — skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { ok, sent, provider, effectiveState, note? }.
+Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) — skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { sent, provider, effectiveState, note? }.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `to` | string | yes | Destination phone in E.164 or bare digits |
 | `state` | "typing" \| "recording" \| "paused" | no | Indicator to show; defaults to 'typing' |
+
+## `messages_react`
+
+write
+
+React to a message with one emoji via POST /v1/messages/{id}/reaction. `id` is the TARGET message: the internal message id, its correlationId, or the WhatsApp id (wamid / provider key id). Reacting again replaces the previous reaction; use messages_unreact to remove it. Counts as a message (billed, plan limit). Number-scoped API key required (messages:send). Returns 202 { id, correlationId, status: "QUEUED", createdAt, origin, sourceNumber }. Errors: 404 MESSAGE_NOT_FOUND; official numbers: 422 REACTION_TARGET_INVALID (target not received from the user, older than 30 days, deleted or itself a reaction) and 422 SERVICE_WINDOW_CLOSED.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Target message: internal id, correlationId, or WhatsApp id (wamid) |
+| `emoji` | string | yes | Exactly one emoji, e.g. "👍" |
+| `idempotencyKey` | string | no | Optional, sent as the Idempotency-Key header; same rules as messages_send. |
+
+## `messages_unreact`
+
+write
+
+Remove this number's reaction from a message via DELETE /v1/messages/{id}/reaction (no body). `id` as in messages_react. Returns 202, same shape as messages_send. Unofficial (QR code) numbers only: official (Meta Cloud API) numbers answer 422 NOT_SUPPORTED_ON_OFFICIAL_NUMBER. Number-scoped API key required (messages:send).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Target message: internal id, correlationId, or WhatsApp id (wamid) |
 
 ## `messages_resend`
 

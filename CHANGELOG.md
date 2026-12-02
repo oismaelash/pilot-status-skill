@@ -1,9 +1,19 @@
 # Changelog
 
-## 0.2.0 (planned)
+## Planned
 
 - Short aliases `<group> <action>` for the most used commands (e.g. `messages send`),
   next to `run <tool>`, which stays.
+
+## 0.2.0
+
+- **Breaking, follows the `/v1` API:** commands print the API response as it comes, and
+  several `2xx` responses got smaller (internal fields, constants, URL echoes and derived
+  fields removed, e.g. `ok`/`success`/`deleted`, `totalPages` on flows/leads/referrals,
+  the `instance` object of number creation, `metaFlowId`/`jsonVersion` on flows,
+  `leadgenId`/`pageId`/`source` on leads). Scripts that read those fields must switch
+  to the replacements listed in the API changelog. The command descriptions follow the
+  new responses (MCP tools 0.6.0).
 
 ## 0.1.2
 
