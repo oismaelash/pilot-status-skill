@@ -7412,7 +7412,7 @@ var FLOW_CATEGORIES = [
   "OTHER"
 ];
 var categoriesField = external_exports.array(external_exports.enum(FLOW_CATEGORIES)).min(1).describe("One or more Meta Flow categories: " + FLOW_CATEGORIES.join(", ") + ". The list is Meta's and it is closed \u2014 an unlisted value is refused with 400 FLOW_CATEGORY_INVALID. Use OTHER when nothing fits rather than inventing a label.");
-var flowIdField = external_exports.string().min(1).describe("LOCAL Flow id \u2014 the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made.");
+var flowIdField = external_exports.string().min(1).describe("LOCAL Flow id \u2014 the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made.");
 var endpointKeyNumberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) whose Flow endpoint key this acts on. \u26A0\uFE0F It must be the SAME number the credential is scoped to: under a tenant-wide key or OAuth token pass that id here AND as the `whatsappNumberId` selector, identical. A mismatch is 404 FLOW_NUMBER_NOT_FOUND \u2014 which means 'that number is not this key's', NOT 'no key is configured'.");
 var FLOW_ERRORS_NOTE = " Errors carry `{error, errorEN, code}` \u2014 read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent \u2014 these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.";
 var flowsList = defineTool({
@@ -7442,7 +7442,7 @@ var flowsCreate = defineTool({
   inputSchema: {
     name: external_exports.string().min(1).describe("Flow name as it appears in Meta's Flow Manager. Non-empty; a blank or whitespace-only name is refused with 400 FLOW_NAME_REQUIRED."),
     categories: categoriesField,
-    cloneFromFlowId: external_exports.string().min(1).optional().describe("Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never its `metaFlowId` \u2014 a `metaFlowId` here answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'.")
+    cloneFromFlowId: external_exports.string().min(1).optional().describe("Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never Meta's Flow id from WhatsApp Manager \u2014 that one answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'.")
   },
   handler: (client, args) => client.post("/v1/flows", { body: args })
 });
@@ -7510,7 +7510,7 @@ var flowsDeprecate = defineTool({
   description: "Retire a PUBLISHED Flow from circulation via POST /v1/flows/{id}/deprecate, marking it DEPRECATED on Meta. A 200 answering `{ supersededBy }` means it IS deprecated. \u26A0\uFE0F NOT THE SAME AS flows_delete, and the two names are the easiest confusion on this surface. Deprecating MARKS and KEEPS: the Flow stays in flows_list and the forms customers already submitted stay readable through flows_responses_list, inside their retention window. Deleting ERASES, and only ever works on a DRAFT. So: a published Flow the user wants 'removed' is a deprecation \u2014 flows_delete would answer 409 FLOW_NOT_DRAFT, and reporting that as 'it cannot be removed' is wrong. This API has no un-deprecate route: treat it as one-way and confirm the intent before calling. `supersededByFlowId` is OPTIONAL and it is the LOCAL id of the replacement Flow \u2014 pass it whenever the retirement is a clone-and-replace, because that pointer is the ONLY record tying the versions of one form together over time; publishing being irreversible, versions are all a Flow has. Omit it when nothing replaces the Flow. The successor must belong to the same tenant, otherwise 404 FLOW_NOT_FOUND. The echoed `supersededBy` (null when none was sent) is how you verify it was recorded \u2014 check it rather than assuming the 200 covered it. Number-scoped API key required." + FLOW_ERRORS_NOTE,
   inputSchema: {
     id: flowIdField,
-    supersededByFlowId: external_exports.string().min(1).optional().describe("LOCAL id of the Flow that replaces this one (from flows_list), never a `metaFlowId` \u2014 a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'.")
+    supersededByFlowId: external_exports.string().min(1).optional().describe("LOCAL id of the Flow that replaces this one (from flows_list), never Meta's Flow id from WhatsApp Manager \u2014 a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'.")
   },
   handler: (client, args) => client.post(`/v1/flows/${encodeURIComponent(String(args.id))}/deprecate`, {
     body: args.supersededByFlowId === void 0 ? {} : { supersededByFlowId: args.supersededByFlowId }
@@ -9836,7 +9836,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.2.0";
+var CLI_VERSION = "0.2.1";
 
 // src/http.ts
 function clientMode(env = process.env) {

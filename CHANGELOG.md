@@ -5,6 +5,11 @@
 - Short aliases `<group> <action>` for the most used commands (e.g. `messages send`),
   next to `run <tool>`, which stays.
 
+## 0.2.1
+
+- Flow command descriptions no longer name `metaFlowId`, a field no `/v1` response
+  carries since 0.2.0: they say "Meta's Flow id (the one WhatsApp Manager shows)".
+
 ## 0.2.0
 
 - **Breaking, follows the `/v1` API:** commands print the API response as it comes, and

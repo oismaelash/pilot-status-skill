@@ -23,7 +23,7 @@ Create a Flow in DRAFT, or clone an existing one, via POST /v1/flows. Answers 20
 |---|---|---|---|
 | `name` | string | yes | Flow name as it appears in Meta's Flow Manager. Non-empty; a blank or whitespace-only name is refused with 400 FLOW_NAME_REQUIRED. |
 | `categories` | "SIGN_UP" \| "SIGN_IN" \| "APPOINTMENT_BOOKING" \| "LEAD_GENERATION" \| "CONTACT_US" \| "CUSTOMER_SUPPORT" \| "SURVEY" \| "OTHER"[] | yes | One or more Meta Flow categories: SIGN_UP, SIGN_IN, APPOINTMENT_BOOKING, LEAD_GENERATION, CONTACT_US, CUSTOMER_SUPPORT, SURVEY, OTHER. The list is Meta's and it is closed — an unlisted value is refused with 400 FLOW_CATEGORY_INVALID. Use OTHER when nothing fits rather than inventing a label. |
-| `cloneFromFlowId` | string | no | Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never its `metaFlowId` — a `metaFlowId` here answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'. |
+| `cloneFromFlowId` | string | no | Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never Meta's Flow id from WhatsApp Manager — that one answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'. |
 
 ## `flows_update`
 
@@ -33,7 +33,7 @@ Rename and/or recategorise a Flow that is still in DRAFT, via PATCH /v1/flows/{i
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `name` | string | no | New name. When sent it must be a non-empty string — `""` and whitespace are refused (400 FLOW_NAME_INVALID) rather than leaving the Flow nameless. |
 | `categories` | "SIGN_UP" \| "SIGN_IN" \| "APPOINTMENT_BOOKING" \| "LEAD_GENERATION" \| "CONTACT_US" \| "CUSTOMER_SUPPORT" \| "SURVEY" \| "OTHER"[] | no | Replacement category list (it REPLACES the current one, it does not add to it). One or more of: SIGN_UP, SIGN_IN, APPOINTMENT_BOOKING, LEAD_GENERATION, CONTACT_US, CUSTOMER_SUPPORT, SURVEY, OTHER |
 
@@ -45,7 +45,7 @@ Upload the Flow JSON — the screens, fields and navigation of the form — to a
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `flowJson` | string | yes | The COMPLETE Flow JSON, as a string (e.g. the contents of a .json file). Not an object, and not a fragment — it replaces the Flow's entire JSON. Empty or whitespace is refused with 400 FLOW_JSON_REQUIRED before anything reaches Meta. |
 
 ## `flows_json_get`
@@ -56,7 +56,7 @@ Read back the Flow JSON document this Flow currently has ON META via GET /v1/flo
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 
 ## `flows_preview`
 
@@ -66,7 +66,7 @@ Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `invalidate` | boolean \| "true" \| "false" \| "1" \| "0" | no | true revokes the current preview link and mints a new one (default false) |
 
 ## `flows_publish`
@@ -77,7 +77,7 @@ write · **needs --yes after the user confirms**
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `confirm` | boolean \| "true" \| "false" \| "1" \| "0" | yes | REQUIRED, no default, and it must be `true`. Sending it asserts that the user asked for this specific Flow to be published and understands it can never be undone. `false` (and any other value) is a refusal: the route answers 400 FLOW_PUBLISH_REQUIRES_CONFIRMATION and publishes nothing. |
 
 ## `flows_deprecate`
@@ -88,8 +88,8 @@ Retire a PUBLISHED Flow from circulation via POST /v1/flows/{id}/deprecate, mark
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
-| `supersededByFlowId` | string | no | LOCAL id of the Flow that replaces this one (from flows_list), never a `metaFlowId` — a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `supersededByFlowId` | string | no | LOCAL id of the Flow that replaces this one (from flows_list), never Meta's Flow id from WhatsApp Manager — a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'. |
 
 ## `flows_delete`
 
@@ -99,7 +99,7 @@ write · **needs --yes after the user confirms**
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 
 ## `flows_responses_list`
 
@@ -109,7 +109,7 @@ List the forms customers submitted to ONE Flow, newest first, via GET /v1/flows/
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (default 30, max 100) |
 
@@ -121,7 +121,7 @@ List what the Pilot Status proxy saw on this Flow's `data_exchange` calls, most 
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 
 ## `flows_endpoint_key_get`
 
@@ -152,7 +152,7 @@ Read the `data_exchange` destination of ONE Flow via GET /v1/flows/{id}/endpoint
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 
 ## `flows_endpoint_set`
 
@@ -162,7 +162,7 @@ Store the customer's webhook that receives this Flow's decrypted `data_exchange`
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `url` | string \| null | yes | HTTPS URL of the customer's webhook, or null to clear the destination |
 | `rotateSecret` | boolean \| "true" \| "false" \| "1" \| "0" | no | true mints a new signing secret (returned once) |
 
@@ -174,7 +174,7 @@ Register the Pilot Status proxy as this Flow's `endpoint_uri` AT META via POST /
 
 | argument | type | required | description |
 |---|---|---|---|
-| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT `metaFlowId`. Meta's id is read-only on this API and is accepted by no endpoint; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `confirmOverwrite` | boolean \| "true" \| "false" \| "1" \| "0" | no | true overwrites an endpoint_uri that points elsewhere (default false → 409) |
 
 ## `flows_meta_sync`
