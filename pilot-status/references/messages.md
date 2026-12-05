@@ -6,7 +6,7 @@ Commands of the `messages` group. Run each with `pilot-status run <name> --json 
 
 write · **needs --yes after the user confirms**
 
-Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers — use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio — a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 MCP_AUDIO_URL_REQUIRED before sending. Number-scoped API key required.
+Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers — use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio — a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 MCP_AUDIO_URL_REQUIRED before sending. To send a file the user attached, upload it first with media_upload and pass `media: { id: "up_…" }` (works for every mediaType, audio included; mediaType defaults to the upload's type; 404 MEDIA_NOT_FOUND once the upload expired after 24 h). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destinat
 | `groupId` | string | no | WhatsApp group JID (…@g.us). Works for unofficial and Meta Cloud API numbers (for Meta, the pseudo-JID <META_GROUP_ID>@g.us). |
 | `newsletterId` | string | no | WhatsApp newsletter channel id (…@newsletter) |
 | `variables` | object | no | Template variable substitutions: one entry per key in the template's `variables` (templates_list). A dynamic button whose placeholder is numeric (templates authored in Meta's console) is filled as `button_<N>`, N = the button's 1-based position, with only the variable part of the URL. |
-| `media` | string | no | Media as a public http(s) URL, or a base64 data URI (e.g. data:image/png;base64,...) ONLY for a file the user actually attached. For mediaType `audio`/`voice` it MUST be a public http(s) URL to a real audio file: data URIs are not accepted for audio or voice, and never generate or fabricate base64 audio. Pair with mediaType. Works alongside a templateId, or standalone (direct media send) without templateId/text. |
+| `media` | string \| object | no | Media as a public http(s) URL, a base64 data URI (e.g. data:image/png;base64,...) ONLY for a file the user actually attached, or `{ id: "up_…" }` from media_upload (preferred for attached files; mediaType then defaults to the upload's type, and it works for audio/voice too). For mediaType `audio`/`voice` a string MUST be a public http(s) URL to a real audio file: data URIs are not accepted for audio or voice, and never generate or fabricate base64 audio. Works alongside a templateId, or standalone (direct media send) without templateId/text. |
 | `mediaType` | "image" \| "video" \| "document" \| "audio" \| "voice" \| "sticker" | no | Media kind. `audio` = audio file on official (Meta) numbers, voice note on unofficial numbers; `voice` = voice note on all numbers. `audio` and `voice` are direct media sends only (no templateId), and `audio` takes no caption. `sticker` is a direct media send only (no templateId, no caption) and the file must be image/webp — static up to 100 KB, animated up to 500 KB. |
 | `mediaFilename` | string | no | File name the recipient sees for a DOCUMENT (e.g. "invoice-1234.pdf"), 1–240 chars after trimming; `/` and `\` become `_`. Valid on a direct media send with mediaType `document`, or on a templateId send whose approved template has a DOCUMENT header (with or without per-send media; if mediaType is given it must be `document`). Any other header type is rejected with 422 MEDIA_FILENAME_REQUIRES_DOCUMENT_HEADER. |
 | `buttons` | object[] | no |  |
@@ -30,6 +30,7 @@ Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destinat
 | `labels` | string[] | no | Deprecated: ignored. Labels were removed. |
 | `marketingOptions` | object | no |  |
 | `markRead` | boolean \| "true" \| "false" \| "1" \| "0" | no | Meta Cloud API numbers only: whether this send shows the 'typing' indicator AND marks the contact's last inbound message read (blue ticks). The two are inseparable — the Cloud API only allows typing as part of a read receipt. Defaults to the number's `markReadOnSend` setting (true). Pass false so a human still sees the chat unread after an AI reply (and do not call messages_typing, which also marks read). No effect on unofficial numbers: sending never marks read there; read-on-arrival is the number's `readMessages` setting. |
+| `replyToMessageId` | string | no | Reply quoting a message: our message id, its correlationId, or the WhatsApp message id (e.g. the id from a message.received / message.group webhook). Works in groups too: send with groupId and the quote shows the original author of the quoted message. |
 | `idempotencyKey` | string | no | Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Within 24 h, retrying with the SAME key and the same body returns the first accepted response without sending again; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED; while the first call still runs it is 409 IDEMPOTENCY_KEY_IN_USE. Derive it from what makes the send unique (e.g. order id + recipient) so a re-run never duplicates. |
 
 ## `message_get`
@@ -87,7 +88,7 @@ Cancel one or more scheduled (not-yet-sent) messages via DELETE /v1/messages/can
 
 read-only
 
-List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -118,6 +119,38 @@ Unread inbound count PER NUMBER in ONE call via GET /v1/messages/unread/counts �
 |---|---|---|---|
 | `whatsappNumberIds` | string[] | no | Number ids from numbers_list (max 100); omit for all visible numbers |
 
+## `inbox_poll`
+
+read-only
+
+Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0–20) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention — call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `cursor` | string | no | Opaque cursor: the `cursor` of the previous inbox_poll response |
+| `since` | string | no | Start from this time instead of now (ISO-8601, within the 7-day retention); ignored with `cursor` |
+| `limit` | integer | no | Max events (1–100, default 50) |
+| `types` | "message.received" \| "message.sent" \| "message.status" \| "call.updated" \| "number.connection"[] | no | Only these event types; omit for all |
+| `waitSeconds` | integer | no | Long-poll: wait up to this many seconds (0–20, default 0) when nothing is pending |
+
+## `messages_search`
+
+read-only
+
+Search message text ACROSS conversations via GET /v1/messages/search (substring match, case-insensitive). A number-scoped key searches its number; a tenant key searches every number it can see unless `numberId` narrows it. The period defaults to the last 90 days (max 365) — pass `from`/`to` to change it. Newest first; paginate with `cursor` (the previous response's `cursor`, null = last page). 504 SEARCH_TIMEOUT: the search took over 5 s — narrow the period or pick a number. Returns empty with a `notice` when the number's privacy mode is RELAY_ONLY. Returns { messages: [{ id, conversationId, contact, direction, type, text, sentAt }], cursor }. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `query` | string | yes | Text to find (2–100 chars) |
+| `numberId` | string | no | Only this WhatsApp number id (numbers_list) |
+| `contact` | string | no | Only this contact phone (E.164 digits) |
+| `conversationId` | string | no | Only this conversation id |
+| `from` | string | no | Inclusive lower bound (ISO-8601); default 90 days ago |
+| `to` | string | no | Inclusive upper bound (ISO-8601); default now |
+| `direction` | "inbound" \| "outbound" | no | Only received or only sent messages |
+| `cursor` | string | no | Opaque cursor: the `cursor` of the previous messages_search response |
+| `limit` | integer | no | Max messages (1–50, default 20) |
+
 ## `messages_mark_read`
 
 write
@@ -132,11 +165,12 @@ Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound mes
 
 write
 
-Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) — skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { sent, provider, effectiveState, note? }.
+Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) — skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Pass exactly one of `to` (a contact) or `groupId` (a group, `<id>@g.us`); `groupId` works on QR numbers only (official numbers answer 400 GROUP_TYPING_NOT_SUPPORTED). Returns { sent, provider, effectiveState, note? }.
 
 | argument | type | required | description |
 |---|---|---|---|
-| `to` | string | yes | Destination phone in E.164 or bare digits |
+| `to` | string | no | Destination phone in E.164 or bare digits. Exactly one of to or groupId. |
+| `groupId` | string | no | WhatsApp group id (<id>@g.us). QR numbers only. Exactly one of to or groupId. |
 | `state` | "typing" \| "recording" \| "paused" | no | Indicator to show; defaults to 'typing' |
 
 ## `messages_react`

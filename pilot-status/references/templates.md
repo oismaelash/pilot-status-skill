@@ -14,13 +14,13 @@ No arguments.
 
 write
 
-Create a message template via POST /v1/templates. The template is scoped to the key's WhatsApp number (and submitted to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the body (media headers are URL-only via header.url). Number-scoped API key required.
+Create a message template via POST /v1/templates. The template is scoped to the key's WhatsApp number (and submitted to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the body (media headers are URL-only via header.url). 400 TEMPLATE_PERMISSION_DENIED: the business account has no permission to create or update message templates (check business verification, payment method and account restrictions; do not retry unchanged). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `name` | string | yes | Template name (letters/numbers; separators become _) |
 | `category` | "OTP" \| "UTILITY" \| "MARKETING" | no | Template category (default UTILITY) |
-| `body` | string | yes | Template body — plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT — media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER). An `examples` object is required, with one example per variable. |
+| `body` | string | yes | Template body — plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT — media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template — PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable. |
 | `examples` | object | yes | Required. Example values keyed by variable name — one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example. |
 | `variables` | string[] | no | Variable names (auto-derived from body if omitted) |
 | `language` | string | no | Meta language code, e.g. pt_BR (default pt_BR) |
@@ -50,12 +50,12 @@ Meta's analytics for one template via GET /v1/templates/{id}/insights: sent/deli
 
 write · **needs --yes after the user confirms**
 
-Update a template's body via PUT /v1/templates/{id} (re-submits to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the new body (media headers are URL-only via header.url). Number-scoped API key required.
+Update a template's body via PUT /v1/templates/{id} (re-submits to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the new body (media headers are URL-only via header.url). 400 TEMPLATE_PERMISSION_DENIED: the business account has no permission to create or update message templates (check business verification, payment method and account restrictions; do not retry unchanged). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Template id |
-| `body` | string | yes | Template body — plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT — media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER). An `examples` object is required, with one example per variable. |
+| `body` | string | yes | Template body — plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT — media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template — PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable. |
 | `examples` | object | yes | Required. Example values keyed by variable name — one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example. |
 
 ## `templates_submit`

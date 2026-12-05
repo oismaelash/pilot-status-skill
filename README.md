@@ -36,6 +36,30 @@ node pilot-status/scripts/pilot-status.mjs describe <command>
 node pilot-status/scripts/pilot-status.mjs run <command> --json '{"...": "..."}'
 ```
 
+### Webhook delivery history and redelivery
+
+```bash
+# Delivery attempts of a webhook, filtered by status, event and period ([from, to))
+node pilot-status/scripts/pilot-status.mjs webhooks logs wh_1 --failed \
+  --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z --event message.received --limit 50
+# Same, with what your receiver answered on each attempt (cut to 2 KB)
+node pilot-status/scripts/pilot-status.mjs webhooks logs wh_1 --status failed --show-response
+
+# Send again everything that failed between 10:00 and 12:00 (UTC): previews first, exit 3
+node pilot-status/scripts/pilot-status.mjs webhooks redeliver wh_1 \
+  --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z
+# ...then, after confirming, the same command with --yes
+node pilot-status/scripts/pilot-status.mjs webhooks redeliver wh_1 \
+  --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z --yes
+# Or one delivery log
+node pilot-status/scripts/pilot-status.mjs webhooks redeliver wh_1 --log-id wl_123 --yes
+```
+
+The window is at most 30 days and up to 1000 events per call (`truncated: true`: call again
+from a later `--from`). Events delivered successfully later are skipped. The answer is
+`{ queued, skipped: { alreadyDelivered, noPayload }, truncated }`; a paused destination
+answers `409 WEBHOOK_PAUSED` (reactivate it first).
+
 Several workspaces: `login --profile <name>` once per workspace, then `--profile <name>` or
 `use <name>`. No browser on the machine: `login --no-browser` and paste back the final URL.
 

@@ -6,11 +6,11 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// src/main.ts
+// packages/skill-cli/src/main.ts
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-// src/credentials.ts
+// packages/skill-cli/src/credentials.ts
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -180,10 +180,10 @@ async function withLock(dir, fn, opts = {}) {
   }
 }
 
-// src/cli.ts
+// packages/skill-cli/src/cli.ts
 import { readFileSync as readFileSync3 } from "node:fs";
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Options.js
+// node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -217,7 +217,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Refs.js
+// node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -238,7 +238,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -254,7 +254,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -264,7 +264,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../node_modules/zod/v3/external.js
+// node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -376,7 +376,7 @@ __export(external_exports, {
   void: () => voidType
 });
 
-// ../../node_modules/zod/v3/helpers/util.js
+// node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -510,7 +510,7 @@ var getParsedType = (data) => {
   }
 };
 
-// ../../node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -628,7 +628,7 @@ ZodError.create = (issues) => {
   return error;
 };
 
-// ../../node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
   let message;
   switch (issue.code) {
@@ -731,7 +731,7 @@ var errorMap = (issue, _ctx) => {
 };
 var en_default = errorMap;
 
-// ../../node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -740,7 +740,7 @@ function getErrorMap() {
   return overrideErrorMap;
 }
 
-// ../../node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path2, errorMaps, issueData } = params;
   const fullPath = [...path2, ...issueData.path || []];
@@ -850,14 +850,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path2, key) {
     this._cachedPath = [];
@@ -4305,7 +4305,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -4321,7 +4321,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -4345,7 +4345,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -4391,24 +4391,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -4467,7 +4467,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -4475,12 +4475,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -4488,7 +4488,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -4530,7 +4530,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType = typeof def.value;
   if (parsedType !== "bigint" && parsedType !== "number" && parsedType !== "boolean" && parsedType !== "string") {
@@ -4550,7 +4550,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -4875,7 +4875,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -4927,7 +4927,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -4952,7 +4952,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -4966,7 +4966,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -4976,7 +4976,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -4986,7 +4986,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -5054,7 +5054,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -5086,7 +5086,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -5135,7 +5135,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -5205,7 +5205,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -5224,7 +5224,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -5244,12 +5244,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -5269,7 +5269,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -5297,24 +5297,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -5390,7 +5390,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -5446,7 +5446,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -5508,8 +5508,8 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// src/argv.ts
-var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version"]);
+// packages/skill-cli/src/argv.ts
+var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response"]);
 function parseArgv(argv) {
   const positionals = [];
   const flags = {};
@@ -5548,7 +5548,7 @@ function flagString(flags, name) {
   return typeof v === "string" ? v : void 0;
 }
 
-// ../mcp-tools/dist/lib/api-client.js
+// packages/mcp-tools/dist/lib/api-client.js
 import { createHash } from "node:crypto";
 import { readFileSync as readFileSync2 } from "node:fs";
 function readPackageVersion() {
@@ -5858,7 +5858,7 @@ var ApiClient = class _ApiClient {
   }
 };
 
-// ../mcp-tools/dist/tools/types.js
+// packages/mcp-tools/dist/tools/types.js
 function defineTool(def) {
   return def;
 }
@@ -5874,7 +5874,7 @@ function pickQuery(args, keys) {
 }
 var zBool = external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false", "1", "0"])]).transform((v) => v === true || v === "true" || v === "1");
 
-// ../mcp-tools/dist/tools/shared.js
+// packages/mcp-tools/dist/tools/shared.js
 var isoDateTime = external_exports.string().describe("ISO-8601 date-time, e.g. 2026-06-27T00:00:00Z");
 var UTC_NOTE = " All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.";
 var paginationShape = {
@@ -5888,7 +5888,7 @@ var dateRangeShape = {
 var OAUTH_SECRET_OWNER_NOTE = " OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER \u2014 tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). A classic ps_ API key is not affected by this rule.";
 var OAUTH_SECRET_AUDIT_NOTE = " AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE.";
 
-// ../mcp-tools/dist/tools/messages.js
+// packages/mcp-tools/dist/tools/messages.js
 var AUDIO_DATA_URI_REFUSED_CODE = "MCP_AUDIO_URL_REQUIRED";
 var AUDIO_MEDIA_TYPES = /* @__PURE__ */ new Set(["audio", "voice"]);
 function assertAudioMediaIsUrl(args) {
@@ -5930,7 +5930,7 @@ var messagesSend = defineTool({
     openWorldHint: true
   },
   countsAsSend: true,
-  description: 'Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers \u2014 use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio \u2014 a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 ' + AUDIO_DATA_URI_REFUSED_CODE + " before sending. Number-scoped API key required.",
+  description: 'Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers \u2014 use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio \u2014 a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 ' + AUDIO_DATA_URI_REFUSED_CODE + ' before sending. To send a file the user attached, upload it first with media_upload and pass `media: { id: "up_\u2026" }` (works for every mediaType, audio included; mediaType defaults to the upload\'s type; 404 MEDIA_NOT_FOUND once the upload expired after 24 h). Number-scoped API key required.',
   inputSchema: {
     templateId: external_exports.string().optional().describe("Template id or name (mutually exclusive with text)"),
     text: external_exports.string().optional().describe("Free-form message text (mutually exclusive with templateId)"),
@@ -5938,7 +5938,12 @@ var messagesSend = defineTool({
     groupId: external_exports.string().optional().describe("WhatsApp group JID (\u2026@g.us). Works for unofficial and Meta Cloud API numbers (for Meta, the pseudo-JID <META_GROUP_ID>@g.us)."),
     newsletterId: external_exports.string().optional().describe("WhatsApp newsletter channel id (\u2026@newsletter)"),
     variables: external_exports.record(external_exports.string()).optional().describe("Template variable substitutions: one entry per key in the template's `variables` (templates_list). A dynamic button whose placeholder is numeric (templates authored in Meta's console) is filled as `button_<N>`, N = the button's 1-based position, with only the variable part of the URL."),
-    media: external_exports.string().optional().describe("Media as a public http(s) URL, or a base64 data URI (e.g. data:image/png;base64,...) ONLY for a file the user actually attached. For mediaType `audio`/`voice` it MUST be a public http(s) URL to a real audio file: data URIs are not accepted for audio or voice, and never generate or fabricate base64 audio. Pair with mediaType. Works alongside a templateId, or standalone (direct media send) without templateId/text."),
+    media: external_exports.union([
+      external_exports.string(),
+      external_exports.object({
+        id: external_exports.string().min(1).describe("Upload id returned by media_upload (up_\u2026)")
+      })
+    ]).optional().describe('Media as a public http(s) URL, a base64 data URI (e.g. data:image/png;base64,...) ONLY for a file the user actually attached, or `{ id: "up_\u2026" }` from media_upload (preferred for attached files; mediaType then defaults to the upload\'s type, and it works for audio/voice too). For mediaType `audio`/`voice` a string MUST be a public http(s) URL to a real audio file: data URIs are not accepted for audio or voice, and never generate or fabricate base64 audio. Works alongside a templateId, or standalone (direct media send) without templateId/text.'),
     mediaType: external_exports.enum(["image", "video", "document", "audio", "voice", "sticker"]).optional().describe("Media kind. `audio` = audio file on official (Meta) numbers, voice note on unofficial numbers; `voice` = voice note on all numbers. `audio` and `voice` are direct media sends only (no templateId), and `audio` takes no caption. `sticker` is a direct media send only (no templateId, no caption) and the file must be image/webp \u2014 static up to 100 KB, animated up to 500 KB."),
     mediaFilename: external_exports.string().optional().describe('File name the recipient sees for a DOCUMENT (e.g. "invoice-1234.pdf"), 1\u2013240 chars after trimming; `/` and `\\` become `_`. Valid on a direct media send with mediaType `document`, or on a templateId send whose approved template has a DOCUMENT header (with or without per-send media; if mediaType is given it must be `document`). Any other header type is rejected with 422 MEDIA_FILENAME_REQUIRES_DOCUMENT_HEADER.'),
     buttons: external_exports.array(buttonSchema).min(1).max(3).optional(),
@@ -5985,6 +5990,7 @@ var messagesSend = defineTool({
     labels: external_exports.array(external_exports.string()).max(50).optional().describe("Deprecated: ignored. Labels were removed."),
     marketingOptions: external_exports.object({ aiRewriteEnabled: zBool.optional() }).optional(),
     markRead: zBool.optional().describe("Meta Cloud API numbers only: whether this send shows the 'typing' indicator AND marks the contact's last inbound message read (blue ticks). The two are inseparable \u2014 the Cloud API only allows typing as part of a read receipt. Defaults to the number's `markReadOnSend` setting (true). Pass false so a human still sees the chat unread after an AI reply (and do not call messages_typing, which also marks read). No effect on unofficial numbers: sending never marks read there; read-on-arrival is the number's `readMessages` setting."),
+    replyToMessageId: external_exports.string().min(1).optional().describe("Reply quoting a message: our message id, its correlationId, or the WhatsApp message id (e.g. the id from a message.received / message.group webhook). Works in groups too: send with groupId and the quote shows the original author of the quoted message."),
     idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Within 24 h, retrying with the SAME key and the same body returns the first accepted response without sending again; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED; while the first call still runs it is 409 IDEMPOTENCY_KEY_IN_USE. Derive it from what makes the send unique (e.g. order id + recipient) so a re-run never duplicates.")
   },
   handler: async (client, args) => {
@@ -6067,7 +6073,7 @@ var messagesGroup = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`)." + UTC_NOTE,
+  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers)." + UTC_NOTE,
   inputSchema: {
     ...dateRangeShape,
     ...paginationShape
@@ -6134,13 +6140,17 @@ var messagesTyping = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) \u2014 skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Returns { sent, provider, effectiveState, note? }.",
+  description: "Show a live 'typing' (digitando) / 'recording' (gravando) indicator to a contact via POST /v1/messages/typing, WITHOUT sending a message. Number-scoped API key required. `state` defaults to 'typing'. The indicator auto-clears when a message is sent, or after a provider timeout (~25s on Meta). META numbers: 'recording' is shown as 'typing' (the Cloud API has no recording variant), 'paused' is a no-op, and typing needs a recent inbound message to attach to. On META, typing is part of a read receipt: it also marks the contact's last inbound message read (blue ticks) \u2014 skip it to keep the chat unread. Evolution numbers relay composing/recording/paused natively. Pass exactly one of `to` (a contact) or `groupId` (a group, `<id>@g.us`); `groupId` works on QR numbers only (official numbers answer 400 GROUP_TYPING_NOT_SUPPORTED). Returns { sent, provider, effectiveState, note? }.",
   inputSchema: {
-    to: external_exports.string().min(1).describe("Destination phone in E.164 or bare digits"),
+    to: external_exports.string().min(1).optional().describe("Destination phone in E.164 or bare digits. Exactly one of to or groupId."),
+    groupId: external_exports.string().regex(/@g\.us$/, "groupId must end with @g.us").optional().describe("WhatsApp group id (<id>@g.us). QR numbers only. Exactly one of to or groupId."),
     state: external_exports.enum(["typing", "recording", "paused"]).optional().describe("Indicator to show; defaults to 'typing'")
   },
   handler: (client, args) => client.post("/v1/messages/typing", {
-    body: { to: args.to, ...args.state ? { state: args.state } : {} }
+    body: {
+      ...args.groupId ? { groupId: args.groupId } : { to: args.to },
+      ...args.state ? { state: args.state } : {}
+    }
   })
 });
 var messagesReact = defineTool({
@@ -6222,6 +6232,62 @@ var serviceWindowGet = defineTool({
   },
   handler: (client, args) => client.get("/v1/service-window", { query: { destinationNumber: String(args.destinationNumber) } })
 });
+var INBOX_EVENT_TYPES = [
+  "message.received",
+  "message.sent",
+  "message.status",
+  "call.updated",
+  "number.connection"
+];
+var inboxPoll = defineTool({
+  name: "inbox_poll",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0\u201320) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention \u2014 call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. Number-scoped API key required." + UTC_NOTE,
+  inputSchema: {
+    cursor: external_exports.string().min(1).max(512).optional().describe("Opaque cursor: the `cursor` of the previous inbox_poll response"),
+    since: isoDateTime.optional().describe("Start from this time instead of now (ISO-8601, within the 7-day retention); ignored with `cursor`"),
+    limit: external_exports.number().int().min(1).max(100).optional().describe("Max events (1\u2013100, default 50)"),
+    types: external_exports.array(external_exports.enum(INBOX_EVENT_TYPES)).optional().describe("Only these event types; omit for all"),
+    waitSeconds: external_exports.number().int().min(0).max(20).optional().describe("Long-poll: wait up to this many seconds (0\u201320, default 0) when nothing is pending")
+  },
+  handler: (client, args) => {
+    const query = pickQuery(args, ["cursor", "since", "limit", "waitSeconds"]);
+    const types = Array.isArray(args.types) ? args.types : [];
+    if (types.length > 0)
+      query.types = types.join(",");
+    return client.get("/v1/inbox", { query });
+  }
+});
+var messagesSearch = defineTool({
+  name: "messages_search",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Search message text ACROSS conversations via GET /v1/messages/search (substring match, case-insensitive). A number-scoped key searches its number; a tenant key searches every number it can see unless `numberId` narrows it. The period defaults to the last 90 days (max 365) \u2014 pass `from`/`to` to change it. Newest first; paginate with `cursor` (the previous response's `cursor`, null = last page). 504 SEARCH_TIMEOUT: the search took over 5 s \u2014 narrow the period or pick a number. Returns empty with a `notice` when the number's privacy mode is RELAY_ONLY. Returns { messages: [{ id, conversationId, contact, direction, type, text, sentAt }], cursor }." + UTC_NOTE,
+  inputSchema: {
+    query: external_exports.string().min(2).max(100).describe("Text to find (2\u2013100 chars)"),
+    numberId: external_exports.string().min(1).optional().describe("Only this WhatsApp number id (numbers_list)"),
+    contact: external_exports.string().min(1).optional().describe("Only this contact phone (E.164 digits)"),
+    conversationId: external_exports.string().min(1).optional().describe("Only this conversation id"),
+    from: isoDateTime.optional().describe("Inclusive lower bound (ISO-8601); default 90 days ago"),
+    to: isoDateTime.optional().describe("Inclusive upper bound (ISO-8601); default now"),
+    direction: external_exports.enum(["inbound", "outbound"]).optional().describe("Only received or only sent messages"),
+    cursor: external_exports.string().min(1).max(512).optional().describe("Opaque cursor: the `cursor` of the previous messages_search response"),
+    limit: external_exports.number().int().min(1).max(50).optional().describe("Max messages (1\u201350, default 20)")
+  },
+  handler: (client, args) => {
+    const query = pickQuery(args, ["numberId", "contact", "conversationId", "from", "to", "direction", "cursor", "limit"]);
+    return client.get("/v1/messages/search", { query: { q: args.query, ...query } });
+  }
+});
 var messageTools = [
   messagesSend,
   messageGet,
@@ -6231,6 +6297,8 @@ var messageTools = [
   messagesGroup,
   messagesUnread,
   messagesUnreadCounts,
+  inboxPoll,
+  messagesSearch,
   messagesMarkRead,
   messagesTyping,
   messagesReact,
@@ -6239,7 +6307,7 @@ var messageTools = [
   serviceWindowGet
 ];
 
-// ../mcp-tools/dist/tools/stories.js
+// packages/mcp-tools/dist/tools/stories.js
 var STORY_FONTS = [
   "system",
   "system_text",
@@ -6310,7 +6378,7 @@ var storyDelete = defineTool({
 });
 var storyTools = [storiesSend, storyGet, storyDelete];
 
-// ../mcp-tools/dist/tools/conversations.js
+// packages/mcp-tools/dist/tools/conversations.js
 var conversationsList = defineTool({
   name: "conversations_list",
   annotations: {
@@ -6330,7 +6398,7 @@ var conversationsList = defineTool({
 });
 var conversationTools = [conversationsList];
 
-// ../mcp-tools/dist/tools/referrals.js
+// packages/mcp-tools/dist/tools/referrals.js
 var AD_NAMES_NOTE = " Ad NAMES: rows also carry `adName`, `adsetName`, `campaignName`, `adsetId`, `campaignId` and `namesResolvedAt`, resolved from Meta's Marketing API and cached \u2014 nested inside `referral` on referrals_list, top-level on each `ads[]` entry of referrals_summary, so a name read at the wrong level looks absent when it is not. When a name is FILLED, use it \u2014 name the campaign in your answer instead of the raw id. When it is null, never invent or guess a campaign name: refer to the ad by `sourceId`, or by the `headline`/`sourceUrl` Meta sends with the click. `namesResolvedAt` is what tells you WHY a name is missing, and its three states need different answers: (a) null = we NEVER RESOLVED this ad \u2014 normally the advertiser has not shared their ad account with Pilot Status yet (or the click just arrived); the fix is for them to add the Pilot Status business PORTFOLIO as a partner with `ads_read` ('view performance') on that ad account in Meta Business Manager, after which the names fill in on their own; (b) set WITH names = resolved, and those names are a SNAPSHOT taken at that instant; (c) set WITHOUT names = we DID ask and Meta returned nothing \u2014 the ad was DELETED, or the grant is still missing or was revoked; do not report this as 'not resolved yet' and do not promise it will resolve, say the ad is unreachable and suggest checking whether it still exists. `sourceId` remains the OPAQUE but STABLE identity of the ad: names are EDITABLE in Meta and can differ between two calls, so never group, key or match ads by name, and never treat a renamed campaign as a new one.";
 var referralsList = defineTool({
   name: "referrals_list",
@@ -6376,7 +6444,7 @@ var referralsSummary = defineTool({
 });
 var referralTools = [referralsList, referralsSummary];
 
-// ../mcp-tools/dist/tools/leads.js
+// packages/mcp-tools/dist/tools/leads.js
 var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
 var leadsList = defineTool({
   name: "leads_list",
@@ -6423,7 +6491,7 @@ var leadsGet = defineTool({
 });
 var leadTools = [leadsList, leadsGet];
 
-// ../mcp-tools/dist/tools/ads.js
+// packages/mcp-tools/dist/tools/ads.js
 var CONFIG_AUTH_NOTE = " Needs the `integrations:manage` permission (workspace ADMIN or OWNER) \u2014 ANALYST and AGENT are refused.";
 var WRITE_NOTE = " This is a WRITE: it changes the workspace's configuration.";
 var LEAD_SCOPE_NOTE = " Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace.";
@@ -6632,7 +6700,7 @@ var adsTools = [
   leadFormsUpdate
 ];
 
-// ../mcp-tools/dist/tools/groups.js
+// packages/mcp-tools/dist/tools/groups.js
 var groupIdParam = external_exports.string().min(1).describe("WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks.");
 var participantsParam = external_exports.array(external_exports.string().min(1)).min(1).describe("WhatsApp participants as phone numbers in E.164 digits");
 function groupPath(groupId, suffix = "") {
@@ -6822,7 +6890,7 @@ var groupTools = [
   newslettersList
 ];
 
-// ../mcp-tools/dist/lib/confirm-token.js
+// packages/mcp-tools/dist/lib/confirm-token.js
 import { createHash as createHash2, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 var CONFIRM_TOKEN_ARG = "confirm_token";
 var CONFIRM_TOKEN_TTL_SECONDS = 300;
@@ -6969,7 +7037,7 @@ function defineConfirmedTool(spec) {
   };
 }
 
-// ../mcp-tools/dist/tools/numbers.js
+// packages/mcp-tools/dist/tools/numbers.js
 var numbersList = defineTool({
   name: "numbers_list",
   annotations: {
@@ -6990,7 +7058,7 @@ var numbersGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no.",
+  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no. `historyImport.status` tells whether the number's old conversations were imported: importing (still arriving) / done (with `conversations`, `messages`, `firstAt`, `lastAt`) / discarded (arrived with import off) / refused (Meta will not resend) / none.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id"),
     refresh: zBool.optional().describe("Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only)")
@@ -6998,6 +7066,18 @@ var numbersGet = defineTool({
   handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}`, {
     query: args.refresh ? { refresh: "1" } : void 0
   })
+});
+var numbersMe = defineTool({
+  name: "numbers_me",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: 'Who am I: returns this API key\'s own WhatsApp number via GET /v1/numbers/me \u2014 `{ id, phone (E.164), profileName, connection ("official" | "qr"), status, participantId }`. Works with a number key, or a workspace key with the number selector; use it when numbers_list answers 403 NUMBER_SCOPE_NOT_ALLOWED. `participantId` is the opaque id this number carries in group events (compare it with `participantId` / `mentions[].participantId` to know a group message or mention is about this number). It is always null on official numbers; on a QR number it is read from the connected session, so null only when the number is disconnected and was never seen in a group. A workspace key with no number gets 400 NUMBER_SCOPE_REQUIRED: use numbers_get.',
+  inputSchema: {},
+  handler: (client) => client.get("/v1/numbers/me")
 });
 var numbersCreate = defineTool({
   name: "numbers_create",
@@ -7157,7 +7237,7 @@ var numbersConnect = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode } \u2014 scan the QR in WhatsApp, or type the pairing code under 'Link with phone number'. Returns 409 if the number is already connected (state OPEN). Not applicable to Meta Cloud API numbers.",
+  description: "Get the QR code and the 8-digit pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode }. Prefer the pairingCode in a chat: the user opens WhatsApp > Linked devices > Link a device > Link with phone number instead, and types it. Scanning the QR also works when the user can see it on another screen. Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id")
   },
@@ -7171,7 +7251,7 @@ var numbersRemotePairing = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their browser to finish connecting (POST /v1/numbers/remote-pairing). Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta \u2014 Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta \u2014 Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 Unofficial (Pilot Status QR): `provider:"PILOT_STATUS"` \u2014 `name` AND `number` are REQUIRED; the link shows a QR / pairing code.\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-digit pairingCode is usually simpler.\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
   inputSchema: {
     provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
     metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
@@ -7249,6 +7329,7 @@ var numbersPay = defineTool({
 var numberTools = [
   numbersList,
   numbersGet,
+  numbersMe,
   numbersCreate,
   numbersDelete,
   numbersRestore,
@@ -7263,9 +7344,9 @@ var numberTools = [
   numbersSettingsUpdate
 ];
 
-// ../mcp-tools/dist/tools/templates.js
+// packages/mcp-tools/dist/tools/templates.js
 var examplesField = external_exports.record(external_exports.string()).describe('Required. Example values keyed by variable name \u2014 one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example.');
-var BODY_MATRIX = "Template body \u2014 plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT \u2014 media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER). An `examples` object is required, with one example per variable.";
+var BODY_MATRIX = "Template body \u2014 plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT \u2014 media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template \u2014 PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable.";
 var templatesList = defineTool({
   name: "templates_list",
   annotations: {
@@ -7286,7 +7367,7 @@ var templatesCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a message template via POST /v1/templates. The template is scoped to the key's WhatsApp number (and submitted to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the body (media headers are URL-only via header.url). Number-scoped API key required.",
+  description: "Create a message template via POST /v1/templates. The template is scoped to the key's WhatsApp number (and submitted to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the body (media headers are URL-only via header.url). 400 TEMPLATE_PERMISSION_DENIED: the business account has no permission to create or update message templates (check business verification, payment method and account restrictions; do not retry unchanged). Number-scoped API key required.",
   inputSchema: {
     name: external_exports.string().min(1).max(100).describe("Template name (letters/numbers; separators become _)"),
     category: external_exports.enum(["OTP", "UTILITY", "MARKETING"]).optional().describe("Template category (default UTILITY)"),
@@ -7336,7 +7417,7 @@ var templatesUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Update a template's body via PUT /v1/templates/{id} (re-submits to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the new body (media headers are URL-only via header.url). Number-scoped API key required.",
+  description: "Update a template's body via PUT /v1/templates/{id} (re-submits to Meta for Meta numbers). You MUST pass an `examples` value for every {{variable}} in the new body (media headers are URL-only via header.url). 400 TEMPLATE_PERMISSION_DENIED: the business account has no permission to create or update message templates (check business verification, payment method and account restrictions; do not retry unchanged). Number-scoped API key required.",
   inputSchema: {
     id: external_exports.string().min(1).describe("Template id"),
     body: external_exports.string().min(1).describe(BODY_MATRIX),
@@ -7400,7 +7481,7 @@ var templateTools = [
   templatesDelete
 ];
 
-// ../mcp-tools/dist/tools/flows.js
+// packages/mcp-tools/dist/tools/flows.js
 var FLOW_CATEGORIES = [
   "SIGN_UP",
   "SIGN_IN",
@@ -7712,7 +7793,7 @@ var flowTools = [
   flowsMetaSync
 ];
 
-// ../mcp-tools/dist/tools/branding.js
+// packages/mcp-tools/dist/tools/branding.js
 var hexColor2 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
 var httpsUrl = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
 var brandingGet = defineTool({
@@ -7750,7 +7831,7 @@ var brandingUpsert = defineTool({
 });
 var brandingTools = [brandingGet, brandingUpsert];
 
-// ../mcp-tools/dist/tools/analytics.js
+// packages/mcp-tools/dist/tools/analytics.js
 var analyticsDashboard = defineTool({
   name: "analytics_dashboard",
   annotations: {
@@ -7770,7 +7851,7 @@ var analyticsDashboard = defineTool({
 });
 var analyticsTools = [analyticsDashboard];
 
-// ../mcp-tools/dist/tools/api-keys.js
+// packages/mcp-tools/dist/tools/api-keys.js
 var ZERO_DOWNTIME_NOTE = " The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke).";
 var NUMBER_ZERO_DOWNTIME_NOTE = " The previous default key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke the old one (number_api_key_revoke) or regenerate the default.";
 var apiKeysList = defineTool({
@@ -7893,7 +7974,7 @@ var apiKeyTools = [
   numberApiKeyRevoke
 ];
 
-// ../mcp-tools/dist/tools/subscription.js
+// packages/mcp-tools/dist/tools/subscription.js
 var extraNumbersGet = defineTool({
   name: "subscription_extra_numbers_get",
   annotations: {
@@ -7958,7 +8039,25 @@ var subscriptionTools = [
   extraNumbersCancelScheduled
 ];
 
-// ../mcp-tools/dist/tools/media.js
+// packages/mcp-tools/dist/tools/media.js
+var MCP_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+var MCP_UPLOAD_TOO_LARGE_CODE = "MEDIA_TOO_LARGE";
+function decodedBase64Length(data) {
+  const comma = /^data:/i.test(data) ? data.indexOf(",") : -1;
+  const payload = (comma >= 0 ? data.slice(comma + 1) : data).replace(/\s+/g, "");
+  const padding = payload.endsWith("==") ? 2 : payload.endsWith("=") ? 1 : 0;
+  return Math.max(0, Math.floor(payload.length * 3 / 4) - padding);
+}
+function assertUploadWithinCap(data) {
+  const size = decodedBase64Length(data);
+  if (size <= MCP_UPLOAD_MAX_BYTES)
+    return;
+  throw new ApiError({
+    message: `File is ${size} bytes; media_upload accepts at most ${MCP_UPLOAD_MAX_BYTES} bytes (5 MB). Host the file and pass its public http(s) URL as \`media\` to messages_send instead. | O arquivo tem ${size} bytes; o media_upload aceita no m\xE1ximo ${MCP_UPLOAD_MAX_BYTES} bytes (5 MB). Hospede o arquivo e passe a URL http(s) p\xFAblica em \`media\` no messages_send.`,
+    status: 413,
+    code: MCP_UPLOAD_TOO_LARGE_CODE
+  });
+}
 var mediaGet = defineTool({
   name: "media_get",
   annotations: {
@@ -7983,9 +8082,31 @@ var mediaGet = defineTool({
     return res;
   }
 });
-var mediaTools = [mediaGet];
+var mediaUpload = defineTool({
+  name: "media_upload",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: 'Upload a file the user actually attached via POST /v1/media, then send it with messages_send passing `media: { id: "up_\u2026" }` (mediaType defaults to the upload\'s type; works for audio too). Returns { mediaId, type, mimeType, size, expiresAt }; the upload expires in 24 h and only the same number can send it. Accepts at most 5 MB here: above that, host the file and pass its public http(s) URL as `media` to messages_send. Allowed types depend on the number (official number: image jpeg/png 5 MB, video mp4/3gpp 16 MB, audio 16 MB, document 100 MB; QR number: image 10 MB, video 64 MB, audio 16 MB, document 100 MB); text/html and image/svg+xml are never accepted. Errors: 413 MEDIA_TOO_LARGE, 415 MEDIA_TYPE_NOT_ALLOWED, 422 MEDIA_TYPE_MISMATCH (bytes do not match mimeType). Never generate or fabricate file bytes. Number-scoped: pass whatsappNumberId (or use a number-scoped key).',
+  inputSchema: {
+    data: external_exports.string().min(1).describe("File bytes as base64, optionally a data URI (data:application/pdf;base64,...). At most 5 MB decoded"),
+    filename: external_exports.string().min(1).describe('File name, e.g. "boleto.pdf"'),
+    mimeType: external_exports.string().min(1).describe('MIME type of the file, e.g. "application/pdf"')
+  },
+  handler: async (client, args) => {
+    const data = String(args.data);
+    assertUploadWithinCap(data);
+    return client.post("/v1/media", {
+      body: { data, filename: String(args.filename), mimeType: String(args.mimeType) }
+    });
+  }
+});
+var mediaTools = [mediaGet, mediaUpload];
 
-// ../mcp-tools/dist/tools/billing.js
+// packages/mcp-tools/dist/tools/billing.js
 function presentFields(args, keys) {
   const body = {};
   for (const key of keys) {
@@ -8030,9 +8151,9 @@ var billingTopupsGet = defineTool({
 });
 var billingTools = [billingCheckout, billingTopupsGet];
 
-// ../mcp-tools/dist/tools/webhooks.js
-var LEAD_RECEIVED_OPT_IN_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is OPT-IN ONLY: "*" does NOT include it \u2014 list "lead.received" by name (alongside "*" if you want both).';
-var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app).";
+// packages/mcp-tools/dist/tools/webhooks.js
+var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
+var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries.";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
 var webhooksList = defineTool({
   name: "webhooks_list",
@@ -8054,14 +8175,24 @@ var webhookEvents = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Return recent delivery events (received attempts) for one webhook via GET /v1/webhooks/{id}/logs. Each event has event, status (SUCCESS|FAILED), statusCode, payload, response, durationMs, and createdAt. Use webhooks_list first to find the id. Number-scoped API key required." + UTC_NOTE,
+  description: 'Return recent delivery events (received attempts) for one webhook via GET /v1/webhooks/{id}/logs. Each event has event, status (SUCCESS|FAILED), statusCode, payload, responseBody (what the receiver answered on that attempt, cut to 2 KB; responseTruncated: true when cut; null when there was no reply), durationMs, and createdAt. Optional filters: from/to (ISO 8601, window [from, to)) and status (success|failed); to see only failures pass failedOnly: true (same as status: "failed"). Logs are kept 30 days. Failed deliveries can be sent again with webhooks_redeliver. Use webhooks_list first to find the id. Number-scoped API key required.' + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)"),
     limit: external_exports.number().int().min(1).max(50).optional().describe("Max events to return (1\u201350)"),
-    event: external_exports.string().min(1).optional().describe("Filter to a single event type")
+    event: external_exports.string().min(1).optional().describe("Filter to a single event type"),
+    from: external_exports.string().min(1).optional().describe("Only logs created at or after this ISO 8601 instant"),
+    to: external_exports.string().min(1).optional().describe("Only logs created before this ISO 8601 instant (exclusive)"),
+    status: external_exports.enum(["success", "failed"]).optional().describe("Only successful or only failed deliveries"),
+    failedOnly: external_exports.boolean().optional().describe("Shortcut: true = only failed deliveries (status=failed); overrides status")
   },
   handler: (client, args) => client.get(`/v1/webhooks/${encodeURIComponent(String(args.id))}/logs`, {
-    query: pickQuery(args, ["limit", "event"])
+    query: pickQuery(args.failedOnly === true ? { ...args, status: "failed" } : args, [
+      "limit",
+      "event",
+      "from",
+      "to",
+      "status"
+    ])
   })
 });
 var webhooksCreate = defineTool({
@@ -8072,11 +8203,11 @@ var webhooksCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event EXCEPT lead.received); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_OPT_IN_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
+  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
   inputSchema: {
     url: external_exports.string().url().describe("HTTPS endpoint that will receive the event payloads"),
     name: external_exports.string().min(1).max(100).optional().describe("Display name (defaults to the URL hostname)"),
-    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name. Empty = dispatches nothing')
+    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included. Empty = dispatches nothing')
   },
   handler: (client, args) => client.post("/v1/webhooks", {
     body: {
@@ -8108,13 +8239,13 @@ var webhooksUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event except lead.received; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_OPT_IN_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " The webhook's WhatsApp number cannot be changed \u2014 delete and recreate instead. Returns the updated webhook (secret never returned)." + UTC_NOTE,
+  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " The webhook's WhatsApp number cannot be changed \u2014 delete and recreate instead. Returns the updated webhook (secret never returned)." + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)"),
     name: external_exports.string().min(1).max(100).optional().describe("New display name"),
     url: external_exports.string().url().optional().describe("New endpoint URL"),
     active: zBool.optional().describe("false = pause deliveries, true = resume"),
-    events: external_exports.array(external_exports.string().min(1)).optional().describe('Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name')
+    events: external_exports.array(external_exports.string().min(1)).optional().describe('Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included')
   },
   handler: (client, args) => {
     const body = {};
@@ -8167,6 +8298,31 @@ var webhooksReactivate = defineTool({
   },
   handler: (client, args) => client.post(`/v1/webhooks/${encodeURIComponent(String(args.id))}/reactivate`)
 });
+var webhooksRedeliver = defineTool({
+  name: "webhooks_redeliver",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Send stored webhook deliveries again via POST /v1/webhooks/{id}/redeliver. Pass EXACTLY ONE form: logId (one log from webhook_events) OR from + to (ISO 8601, window [from, to), at most 30 days \u2014 logs are kept 30 days) with an optional event filter, which redelivers every FAILED log in the window, oldest first, capped at 1000 per call (truncated: true means more matched: call again with a later from). Events whose same event type and message later succeeded are skipped (skipped.alreadyDelivered); an event that failed several times is redelivered once; logs without a stored payload (webhook with storePayload:false, or RELAY_ONLY numbers after a success) are skipped (skipped.noPayload). Redeliveries go through the normal delivery queue (same retries and circuit breaker), so the receiver may get duplicates: dedupe on the event id. Returns 202 { queued, skipped: { alreadyDelivered, noPayload }, truncated }. Errors: 400 INVALID_BODY / RANGE_TOO_LARGE / NO_PAYLOAD / UNKNOWN_FIELDS, 404 WEBHOOK_NOT_FOUND / WEBHOOK_LOG_NOT_FOUND, 409 WEBHOOK_PAUSED (the circuit breaker paused the destination: fix it and call webhooks_reactivate first), 429 (10 calls/min per tenant). Not idempotent: each call queues the deliveries again. Needs webhooks:manage (ADMIN or OWNER)." + UTC_NOTE,
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)"),
+    logId: external_exports.string().min(1).optional().describe("One delivery log id (from webhook_events) to redeliver; not with from/to"),
+    from: external_exports.string().min(1).optional().describe("Window start, ISO 8601 (inclusive); requires to"),
+    to: external_exports.string().min(1).optional().describe("Window end, ISO 8601 (exclusive); at most 30 days after from"),
+    event: external_exports.string().min(1).optional().describe("With from/to: only failed logs of this event type")
+  },
+  handler: (client, args) => {
+    const body = {};
+    for (const key of ["logId", "from", "to", "event"]) {
+      if (args[key] !== void 0)
+        body[key] = args[key];
+    }
+    return client.post(`/v1/webhooks/${encodeURIComponent(String(args.id))}/redeliver`, { body });
+  }
+});
 var webhookTools = [
   webhooksList,
   webhookGet,
@@ -8175,10 +8331,11 @@ var webhookTools = [
   webhooksDelete,
   webhookEvents,
   webhooksRotateSecret,
-  webhooksReactivate
+  webhooksReactivate,
+  webhooksRedeliver
 ];
 
-// ../mcp-tools/dist/tools/calls.js
+// packages/mcp-tools/dist/tools/calls.js
 var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id)");
 var callInitiate = defineTool({
   name: "call_initiate",
@@ -8394,7 +8551,7 @@ var callTools = [
   callPermissionRequest
 ];
 
-// ../mcp-tools/dist/tools/chatwoot.js
+// packages/mcp-tools/dist/tools/chatwoot.js
 var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set \u2014 Chatwoot Cloud is not supported)");
 var chatwootGet = defineTool({
   name: "chatwoot_get",
@@ -8556,7 +8713,7 @@ var chatwootTools = [
   chatwootHistoryReplayCancel
 ];
 
-// ../mcp-tools/dist/tools/pricing.js
+// packages/mcp-tools/dist/tools/pricing.js
 var metaPricingGet = defineTool({
   name: "meta_pricing_get",
   annotations: {
@@ -8578,7 +8735,7 @@ var metaPricingGet = defineTool({
 });
 var pricingTools = [metaPricingGet];
 
-// ../mcp-tools/dist/tools/workspace.js
+// packages/mcp-tools/dist/tools/workspace.js
 var assignableRole = external_exports.enum(["ADMIN", "AGENT", "ANALYST"]).describe("Workspace role. OWNER is deliberately absent: becoming owner is an ownership transfer, which only a human dashboard session can do");
 var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). Only meaningful for AGENT/ANALYST \u2014 an ADMIN is workspace-wide by nature");
 var MEMBER_WRITE_NOTE = " Two more 403s apply to every member write: `WORKSPACE_MEMBERSHIP_REQUIRED` (the user behind this token is no longer an active member of the workspace \u2014 the membership is re-read on every request, so a removed or demoted user loses access at once) and `PERMISSION_DENIED` (their workspace role does not allow this action). Neither is retryable: report it instead of trying again.";
@@ -8614,7 +8771,7 @@ var workspaceMembersInvite = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Invite someone to the workspace via POST /v1/workspace/members. REQUIRES an OAuth/MCP token: a classic ps_ API key is refused with 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`, because there is no user behind an API key and a key must never be a path to adding an ADMIN. This NEVER assigns OWNER \u2014 `role` is ADMIN|AGENT|ANALYST only, and an ADMIN caller can assign just AGENT|ANALYST (403 `ROLE_NOT_ASSIGNABLE`, whose body lists the `assignableRoles` you may use); making someone the owner is an ownership transfer and has no API. Returns `{ member, resent, emailSent }`; the invite expires in 7 days. There is no member limit on any plan, so an invite is never refused for lack of room. IMPORTANT about the link: `inviteUrl` comes back ONLY when you pass `sendEmail: false`. With the default (`sendEmail: true`) we e-mail the invitee and the response carries NO link, on purpose \u2014 a live invite must not land in every integration's request log. Use `sendEmail: false` when you will deliver the link through your own channel; that link is shown exactly once and is NOT re-derivable (only its hash is stored), so if you lose it the only way to get a working one is workspace_members_resend. Inviting an address that already has a pending invite rotates its token instead of creating a second row (`resent: true`). Errors: 409 `ALREADY_MEMBER`, 400 `INVALID_EMAIL`, 429 when the invite rate limit trips (per workspace, per invitee and per IP), and 403 `FEATURE_DISABLED` while invites are not enabled for the account yet \u2014 that one is a rollout switch, not a permission problem, so do not retry: tell the user to contact support." + MEMBER_WRITE_NOTE + UTC_NOTE,
+  description: "Invite someone to the workspace via POST /v1/workspace/members. REQUIRES an OAuth/MCP token: a classic ps_ API key is refused with 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`, because there is no user behind an API key and a key must never be a path to adding an ADMIN. This NEVER assigns OWNER \u2014 `role` is ADMIN|AGENT|ANALYST only, and an ADMIN caller can assign just AGENT|ANALYST (403 `ROLE_NOT_ASSIGNABLE`, whose body lists the `assignableRoles` you may use); making someone the owner is an ownership transfer and has no API. Returns `{ member, resent, emailSent }`; the invite expires in 7 days. There is no member limit on any plan, so an invite is never refused for lack of room. IMPORTANT about the link: `inviteUrl` comes back ONLY when you pass `sendEmail: false`. With the default (`sendEmail: true`) we e-mail the invitee and the response carries NO link, on purpose \u2014 a live invite must not land in every integration's request log. Use `sendEmail: false` when you will deliver the link through your own channel; that link is shown exactly once and is NOT re-derivable (only its hash is stored), so if you lose it the only way to get a working one is workspace_members_resend. Inviting an address that already has a pending invite rotates its token instead of creating a second row (`resent: true`). Errors: 409 `ALREADY_MEMBER`, 409 `ALREADY_INVITED` when that person's account already has a pending invite under another e-mail (resend that one), 400 `INVALID_EMAIL`, 429 when the invite rate limit trips (per workspace, per invitee and per IP), and 403 `FEATURE_DISABLED` while invites are not enabled for the account yet \u2014 that one is a rollout switch, not a permission problem, so do not retry: tell the user to contact support." + MEMBER_WRITE_NOTE + UTC_NOTE,
   inputSchema: {
     // Deliberately LOOSE validation: the server proves the address by the
     // link ARRIVING, not by a regex, and a tight regex rejects valid
@@ -8892,7 +9049,7 @@ var workspaceTools = [
   workspaceTransferOwnership
 ];
 
-// ../mcp-tools/dist/tools/phone-lines.js
+// packages/mcp-tools/dist/tools/phone-lines.js
 import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
 var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
@@ -9007,130 +9164,6 @@ var activationAudio = defineTool({
       note: `The recording speaks the activation code: treat it as a secret. Bytes not included; download with the API key, e.g. curl -H "x-api-key: $PILOT_STATUS_API_KEY" -o recording "${meta.url}"`
     };
   }
-});
-var WEBHOOKS_PATH = "/v1/phone-lines/webhooks";
-var WEBHOOK_NOTE = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER)." + UTC_NOTE;
-var NOT_FOUND_NOTE = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
-var webhookIdSchema = external_exports.string().min(1).describe("Phone-line webhook id (from phone_lines_webhooks_list)");
-var webhookNameSchema = external_exports.string().max(100).describe("Display name, up to 100 characters; blank = the URL's hostname");
-var webhookUrlSchema = external_exports.string().min(1).describe("https URL on a public address (an internal or private destination is 400 WEBHOOK_URL_REFUSED)");
-var webhookEventsSchema = external_exports.array(external_exports.string().min(1)).min(1).describe('Non-empty list of phone_line.* event names from the `events` catalogue of phone_lines_webhooks_list (e.g. ["phone_line.code_received"]), or ["*"] for every phone-line event');
-function webhookPath(webhookId) {
-  return `${WEBHOOKS_PATH}/${encodeURIComponent(String(webhookId))}`;
-}
-function presentFields2(args, keys) {
-  const body = {};
-  for (const key of keys) {
-    if (args[key] !== void 0)
-      body[key] = args[key];
-  }
-  return body;
-}
-var webhooksList2 = defineTool({
-  name: "phone_lines_webhooks_list",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "List the workspace's PHONE-LINE webhooks via GET /v1/phone-lines/webhooks (oldest first) \u2014 the registry that receives phone_line.* events (purchase, activation code, renewal, suspension...), separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt }], events: [...] } \u2014 `events` is the catalogue of subscribable event names. The signing secret is never returned." + WEBHOOK_NOTE,
-  inputSchema: {},
-  handler: (client) => client.get(WEBHOOKS_PATH)
-});
-var webhookGet2 = defineTool({
-  name: "phone_lines_webhooks_get",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "Fetch ONE phone-line webhook via GET /v1/phone-lines/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt } } \u2014 never the signing secret." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
-  inputSchema: {
-    webhookId: webhookIdSchema
-  },
-  handler: (client, args) => client.get(webhookPath(args.webhookId))
-});
-var webhookCreate = defineTool({
-  name: "phone_lines_webhooks_create",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: false,
-    idempotentHint: false,
-    openWorldHint: false
-  },
-  description: "Create a phone-line webhook via POST /v1/phone-lines/webhooks. Returns { webhook: { id, name, url, events, active, secret, createdAt } }. \u26A0\uFE0F `secret` (starts with plwh_) signs every delivery (X-Pilot-Status-Signature) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it can never be read again and there is no rotation (to change it, create a new webhook and delete the old one). Do not repeat it later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination." + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
-  inputSchema: {
-    url: webhookUrlSchema,
-    events: webhookEventsSchema,
-    name: webhookNameSchema.optional()
-  },
-  handler: (client, args) => client.post(WEBHOOKS_PATH, { body: presentFields2(args, ["name", "url", "events"]) })
-});
-var webhookUpdate = defineTool({
-  name: "phone_lines_webhooks_update",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "Update a phone-line webhook via PATCH /v1/phone-lines/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list), active (false pauses deliveries without deleting, true resumes). Omitted fields stay as they are. The signing secret never changes and is never returned. Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
-  inputSchema: {
-    webhookId: webhookIdSchema,
-    name: webhookNameSchema.optional(),
-    url: webhookUrlSchema.optional(),
-    events: webhookEventsSchema.optional(),
-    active: zBool.optional().describe("false = pause deliveries, true = resume")
-  },
-  handler: (client, args) => client.patch(webhookPath(args.webhookId), {
-    body: presentFields2(args, ["name", "url", "events", "active"])
-  })
-});
-var webhookDelete = defineTool({
-  name: "phone_lines_webhooks_delete",
-  annotations: {
-    readOnlyHint: false,
-    destructiveHint: true,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "PERMANENTLY delete a phone-line webhook via DELETE /v1/phone-lines/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving phone_line.* events. To stop deliveries without losing it, prefer phone_lines_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
-  inputSchema: {
-    webhookId: webhookIdSchema
-  },
-  handler: (client, args) => client.delete(webhookPath(args.webhookId))
-});
-var deliveriesList = defineTool({
-  name: "phone_lines_webhooks_deliveries_list",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "List the latest deliveries of one phone-line webhook via GET /v1/phone-lines/webhooks/{webhookId}/deliveries, newest first. Returns { deliveries: [{ id, event, status (PENDING | DELIVERED | FAILED), attempts, responseStatus, lastError, createdAt, deliveredAt }] } \u2014 never the payload (read one delivery with phone_lines_webhooks_deliveries_get)." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
-  inputSchema: {
-    webhookId: webhookIdSchema,
-    limit: external_exports.number().int().min(1).max(200).optional().describe("How many deliveries, 1\u2013200 (default 50); anything else is 400 INVALID_LIMIT")
-  },
-  handler: (client, args) => client.get(`${webhookPath(args.webhookId)}/deliveries`, args.limit === void 0 ? {} : { query: { limit: args.limit } })
-});
-var deliveryGet = defineTool({
-  name: "phone_lines_webhooks_deliveries_get",
-  annotations: {
-    readOnlyHint: true,
-    destructiveHint: false,
-    idempotentHint: true,
-    openWorldHint: false
-  },
-  description: "Read ONE phone-line webhook delivery in full via GET /v1/phone-lines/webhooks/{webhookId}/deliveries/{deliveryId}: the list's fields plus the last attempt's durationMs and responseBody, and `payload` \u2014 the exact JSON string that was POSTed and signed, so it checks against the X-Pilot-Status-Signature the receiver got. \u26A0\uFE0F A phone_line.code_received payload carries the line's ACTIVATION CODE: show it only to the user who asked for this delivery. 404 WEBHOOK_DELIVERY_NOT_FOUND for an unknown id, another workspace's delivery, or a delivery of another webhook." + WEBHOOK_NOTE,
-  inputSchema: {
-    webhookId: webhookIdSchema,
-    deliveryId: external_exports.string().min(1).describe("Delivery id (from phone_lines_webhooks_deliveries_list)")
-  },
-  handler: (client, args) => client.get(`${webhookPath(args.webhookId)}/deliveries/${encodeURIComponent(String(args.deliveryId))}`)
 });
 var LINES_PATH = "/v1/phone-lines";
 var lineIdField = external_exports.string().min(1).describe("Phone line id (from phone_lines_list)");
@@ -9268,28 +9301,21 @@ var phoneLineTools = [
   verificationConfirmContact,
   verificationResendContact,
   verificationResendDocument,
-  activationAudio,
-  webhooksList2,
-  webhookGet2,
-  webhookCreate,
-  webhookUpdate,
-  webhookDelete,
-  deliveriesList,
-  deliveryGet
+  activationAudio
 ];
 
-// ../mcp-tools/dist/tools/workspace-webhooks.js
-var WEBHOOKS_PATH2 = "/v1/workspace/webhooks";
-var WEBHOOK_NOTE2 = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). Same registry as phone_lines_webhooks_* (the rows are visible on both)." + UTC_NOTE;
-var NOT_FOUND_NOTE2 = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
-var webhookIdSchema2 = external_exports.string().min(1).describe("Workspace webhook id (from workspace_webhooks_list)");
-var webhookNameSchema2 = external_exports.string().max(100).describe("Display name, up to 100 characters; blank = the URL's hostname");
-var webhookUrlSchema2 = external_exports.string().min(1).describe("https URL on a public address (an internal or private destination is 400 WEBHOOK_URL_REFUSED)");
-var webhookEventsSchema2 = external_exports.array(external_exports.string().min(1)).min(1).describe('Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every phone_line.* event ONLY; wallet.topup_paid is opt-in and must be named (e.g. ["*", "wallet.topup_paid"])');
-function webhookPath2(webhookId) {
-  return `${WEBHOOKS_PATH2}/${encodeURIComponent(String(webhookId))}`;
+// packages/mcp-tools/dist/tools/workspace-webhooks.js
+var WEBHOOKS_PATH = "/v1/workspace/webhooks";
+var WEBHOOK_NOTE = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER)." + UTC_NOTE;
+var NOT_FOUND_NOTE = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
+var webhookIdSchema = external_exports.string().min(1).describe("Workspace webhook id (from workspace_webhooks_list)");
+var webhookNameSchema = external_exports.string().max(100).describe("Display name, up to 100 characters; blank = the URL's hostname");
+var webhookUrlSchema = external_exports.string().min(1).describe("https URL on a public address (an internal or private destination is 400 WEBHOOK_URL_REFUSED)");
+var webhookEventsSchema = external_exports.array(external_exports.string().min(1)).min(1).describe('Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every workspace event (every phone_line.* event plus wallet.topup_paid, and events added later); an explicit list gets only the events it names');
+function webhookPath(webhookId) {
+  return `${WEBHOOKS_PATH}/${encodeURIComponent(String(webhookId))}`;
 }
-function presentFields3(args, keys) {
+function presentFields2(args, keys) {
   const body = {};
   for (const key of keys) {
     if (args[key] !== void 0)
@@ -9297,7 +9323,7 @@ function presentFields3(args, keys) {
   }
   return body;
 }
-var webhooksList3 = defineTool({
+var webhooksList2 = defineTool({
   name: "workspace_webhooks_list",
   annotations: {
     readOnlyHint: true,
@@ -9305,11 +9331,11 @@ var webhooksList3 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) \u2014 the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt }], events: [...] } \u2014 `events` is the catalogue of subscribable event names. The signing secret is never returned." + WEBHOOK_NOTE2,
+  description: "List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) \u2014 the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt }], events: [...] } \u2014 `events` is the catalogue of subscribable event names. The signing secret is never returned." + WEBHOOK_NOTE,
   inputSchema: {},
-  handler: (client) => client.get(WEBHOOKS_PATH2)
+  handler: (client) => client.get(WEBHOOKS_PATH)
 });
-var webhookGet3 = defineTool({
+var webhookGet2 = defineTool({
   name: "workspace_webhooks_get",
   annotations: {
     readOnlyHint: true,
@@ -9317,13 +9343,13 @@ var webhookGet3 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt } } \u2014 never the signing secret." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
+  description: "Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt } } \u2014 never the signing secret." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2
+    webhookId: webhookIdSchema
   },
-  handler: (client, args) => client.get(webhookPath2(args.webhookId))
+  handler: (client, args) => client.get(webhookPath(args.webhookId))
 });
-var webhookCreate2 = defineTool({
+var webhookCreate = defineTool({
   name: "workspace_webhooks_create",
   annotations: {
     readOnlyHint: false,
@@ -9331,15 +9357,15 @@ var webhookCreate2 = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: 'Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, secret, createdAt } }. \u26A0\uFE0F `secret` (starts with plwh_) signs every delivery (X-Pilot-Status-Signature) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it can never be read again and there is no rotation (to change it, create a new webhook and delete the old one). Do not repeat it later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every phone_line.* event only \u2014 to receive wallet.topup_paid, name it. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination.' + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE2,
+  description: 'Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, secret, createdAt } }. \u26A0\uFE0F `secret` (starts with plwh_) signs every delivery (X-Pilot-Status-Signature) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it can never be read again and there is no rotation (to change it, create a new webhook and delete the old one). Do not repeat it later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every workspace event, wallet.topup_paid included; an explicit list gets only what it names. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination.' + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    url: webhookUrlSchema2,
-    events: webhookEventsSchema2,
-    name: webhookNameSchema2.optional()
+    url: webhookUrlSchema,
+    events: webhookEventsSchema,
+    name: webhookNameSchema.optional()
   },
-  handler: (client, args) => client.post(WEBHOOKS_PATH2, { body: presentFields3(args, ["name", "url", "events"]) })
+  handler: (client, args) => client.post(WEBHOOKS_PATH, { body: presentFields2(args, ["name", "url", "events"]) })
 });
-var webhookUpdate2 = defineTool({
+var webhookUpdate = defineTool({
   name: "workspace_webhooks_update",
   annotations: {
     readOnlyHint: false,
@@ -9347,19 +9373,19 @@ var webhookUpdate2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list; validated against the workspace event set), active (false pauses deliveries without deleting, true resumes). Omitted fields stay as they are. The signing secret never changes and is never returned. Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook }." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
+  description: "Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list; validated against the workspace event set), active (false pauses deliveries without deleting, true resumes). Omitted fields stay as they are. The signing secret never changes and is never returned. Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2,
-    name: webhookNameSchema2.optional(),
-    url: webhookUrlSchema2.optional(),
-    events: webhookEventsSchema2.optional(),
+    webhookId: webhookIdSchema,
+    name: webhookNameSchema.optional(),
+    url: webhookUrlSchema.optional(),
+    events: webhookEventsSchema.optional(),
     active: zBool.optional().describe("false = pause deliveries, true = resume")
   },
-  handler: (client, args) => client.patch(webhookPath2(args.webhookId), {
-    body: presentFields3(args, ["name", "url", "events", "active"])
+  handler: (client, args) => client.patch(webhookPath(args.webhookId), {
+    body: presentFields2(args, ["name", "url", "events", "active"])
   })
 });
-var webhookDelete2 = defineTool({
+var webhookDelete = defineTool({
   name: "workspace_webhooks_delete",
   annotations: {
     readOnlyHint: false,
@@ -9367,13 +9393,13 @@ var webhookDelete2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving events \u2014 it is also gone from phone_lines_webhooks_list. To stop deliveries without losing it, prefer workspace_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
+  description: "PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhookId}. Irreversible: the webhook, its signing secret and its whole delivery history are removed, and its endpoint stops receiving events. To stop deliveries without losing it, prefer workspace_webhooks_update with active=false. Confirm with the user before calling unless they explicitly asked to delete. Returns { id }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2
+    webhookId: webhookIdSchema
   },
-  handler: (client, args) => client.delete(webhookPath2(args.webhookId))
+  handler: (client, args) => client.delete(webhookPath(args.webhookId))
 });
-var deliveriesList2 = defineTool({
+var deliveriesList = defineTool({
   name: "workspace_webhooks_deliveries_list",
   annotations: {
     readOnlyHint: true,
@@ -9381,14 +9407,14 @@ var deliveriesList2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the latest deliveries of one workspace webhook via GET /v1/workspace/webhooks/{webhookId}/deliveries, newest first. Returns { deliveries: [{ id, event, status (PENDING | DELIVERED | FAILED), attempts, responseStatus, lastError, createdAt, deliveredAt }] } \u2014 never the payload (read one delivery with workspace_webhooks_deliveries_get)." + NOT_FOUND_NOTE2 + WEBHOOK_NOTE2,
+  description: "List the latest deliveries of one workspace webhook via GET /v1/workspace/webhooks/{webhookId}/deliveries, newest first. Returns { deliveries: [{ id, event, status (PENDING | DELIVERED | FAILED), attempts, responseStatus, lastError, createdAt, deliveredAt }] } \u2014 never the payload (read one delivery with workspace_webhooks_deliveries_get)." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2,
+    webhookId: webhookIdSchema,
     limit: external_exports.number().int().min(1).max(200).optional().describe("How many deliveries, 1\u2013200 (default 50); anything else is 400 INVALID_LIMIT")
   },
-  handler: (client, args) => client.get(`${webhookPath2(args.webhookId)}/deliveries`, args.limit === void 0 ? {} : { query: { limit: args.limit } })
+  handler: (client, args) => client.get(`${webhookPath(args.webhookId)}/deliveries`, args.limit === void 0 ? {} : { query: { limit: args.limit } })
 });
-var deliveryGet2 = defineTool({
+var deliveryGet = defineTool({
   name: "workspace_webhooks_deliveries_get",
   annotations: {
     readOnlyHint: true,
@@ -9396,12 +9422,12 @@ var deliveryGet2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Read ONE workspace webhook delivery in full via GET /v1/workspace/webhooks/{webhookId}/deliveries/{deliveryId}: the list's fields plus the last attempt's durationMs and responseBody, and `payload` \u2014 the exact JSON string that was POSTed and signed, so it checks against the X-Pilot-Status-Signature the receiver got. \u26A0\uFE0F A phone_line.code_received payload carries the line's ACTIVATION CODE: show it only to the user who asked for this delivery. 404 WEBHOOK_DELIVERY_NOT_FOUND for an unknown id, another workspace's delivery, or a delivery of another webhook." + WEBHOOK_NOTE2,
+  description: "Read ONE workspace webhook delivery in full via GET /v1/workspace/webhooks/{webhookId}/deliveries/{deliveryId}: the list's fields plus the last attempt's durationMs and responseBody, and `payload` \u2014 the exact JSON string that was POSTed and signed, so it checks against the X-Pilot-Status-Signature the receiver got. \u26A0\uFE0F A phone_line.code_received payload carries the line's ACTIVATION CODE: show it only to the user who asked for this delivery. 404 WEBHOOK_DELIVERY_NOT_FOUND for an unknown id, another workspace's delivery, or a delivery of another webhook." + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2,
+    webhookId: webhookIdSchema,
     deliveryId: external_exports.string().min(1).describe("Delivery id (from workspace_webhooks_deliveries_list)")
   },
-  handler: (client, args) => client.get(`${webhookPath2(args.webhookId)}/deliveries/${encodeURIComponent(String(args.deliveryId))}`)
+  handler: (client, args) => client.get(`${webhookPath(args.webhookId)}/deliveries/${encodeURIComponent(String(args.deliveryId))}`)
 });
 var webhookRotateSecret = defineConfirmedTool({
   name: "workspace_webhooks_rotate_secret",
@@ -9411,33 +9437,33 @@ var webhookRotateSecret = defineConfirmedTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: 'Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "plwh_\u2026" } \u2014 it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE2 + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE2,
+  description: 'Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "plwh_\u2026" } \u2014 it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
   inputSchema: {
-    webhookId: webhookIdSchema2
+    webhookId: webhookIdSchema
   },
   preview: async (client, args) => ({
     action: "ROTATE_WEBHOOK_SECRET",
-    webhook: (await client.get(webhookPath2(args.webhookId)))?.webhook ?? null,
+    webhook: (await client.get(webhookPath(args.webhookId)))?.webhook ?? null,
     effects: [
       "A new plwh_ secret is returned once",
       "The current secret stops working immediately; the receiver fails signature checks until updated"
     ],
     reversible: false
   }),
-  execute: (client, args) => client.post(`${webhookPath2(args.webhookId)}/rotate-secret`)
+  execute: (client, args) => client.post(`${webhookPath(args.webhookId)}/rotate-secret`)
 });
 var workspaceWebhookTools = [
-  webhooksList3,
-  webhookGet3,
-  webhookCreate2,
-  webhookUpdate2,
-  webhookDelete2,
-  deliveriesList2,
-  deliveryGet2,
+  webhooksList2,
+  webhookGet2,
+  webhookCreate,
+  webhookUpdate,
+  webhookDelete,
+  deliveriesList,
+  deliveryGet,
   webhookRotateSecret
 ];
 
-// ../mcp-tools/dist/tools/workspaces.js
+// packages/mcp-tools/dist/tools/workspaces.js
 var ACCOUNT_NOTE = " ACCOUNT KEY ONLY: works only when this connection authenticates with a ps_account_ key (x-api-key). An OAuth/connector token, a workspace key or a number key gets 403 ACCOUNT_KEY_REQUIRED \u2014 tell the user to create an account key in Profile \u2192 API instead of retrying." + UTC_NOTE;
 var SECRET_NOTE = " \u26A0\uFE0F The raw `key` is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it is a live credential for the whole workspace. Never repeat it later in the conversation nor write it into a log.";
 var workspaceIdSchema = external_exports.string().min(1).describe("Workspace id (from workspaces_list)");
@@ -9565,7 +9591,7 @@ var workspacesTools = [
   workspaceSharedCardUnlink
 ];
 
-// ../mcp-tools/dist/tools/docs.js
+// packages/mcp-tools/dist/tools/docs.js
 var DOCS_SEARCH_MIN_LIMIT = 1;
 var DOCS_SEARCH_MAX_LIMIT = 20;
 var DOCS_SEARCH_DEFAULT_LIMIT = 5;
@@ -9601,7 +9627,7 @@ var docsSearch = defineTool({
 });
 var docsTools = [docsSearch];
 
-// ../mcp-tools/dist/tools/chats.js
+// packages/mcp-tools/dist/tools/chats.js
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact's phone in E.164 (the leading + is optional), e.g. +5511999998888");
 var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, or a full jid ending in @s.whatsapp.net, @g.us (group) or @lid");
@@ -9711,7 +9737,7 @@ var chatTools = [
   chatsUnarchive
 ];
 
-// ../mcp-tools/dist/tools/embed.js
+// packages/mcp-tools/dist/tools/embed.js
 var embedSessionsCreate = defineTool({
   name: "embed_sessions_create",
   annotations: {
@@ -9739,7 +9765,7 @@ var embedSessionsCreate = defineTool({
 });
 var embedTools = [embedSessionsCreate];
 
-// ../mcp-tools/dist/tools/index.js
+// packages/mcp-tools/dist/tools/index.js
 var toolGroups = {
   messages: messageTools,
   stories: storyTools,
@@ -9771,7 +9797,7 @@ var toolGroups = {
 };
 var tools = Object.values(toolGroups).flat();
 
-// ../mcp-tools/dist/agent-tools.js
+// packages/mcp-tools/dist/agent-tools.js
 var toolsByName = new Map(tools.map((t) => [t.name, t]));
 function toOpenAiFunctionTool(tool) {
   const parameters = zodToJsonSchema(external_exports.object(tool.inputSchema), {
@@ -9789,7 +9815,7 @@ function toOpenAiFunctionTool(tool) {
 }
 var chatTools2 = tools.map(toOpenAiFunctionTool);
 
-// ../mcp-tools/dist/agent-runtime.js
+// packages/mcp-tools/dist/agent-runtime.js
 function noCredentialToolNames(list) {
   const names = /* @__PURE__ */ new Set();
   for (const t of list)
@@ -9800,21 +9826,22 @@ function noCredentialToolNames(list) {
 var NO_CREDENTIAL_TOOL_NAMES = noCredentialToolNames(tools);
 var toolByName = new Map(tools.map((t) => [t.name, t]));
 
-// ../mcp-tools/dist/code-mode/declarations.js
+// packages/mcp-tools/dist/code-mode/declarations.js
 var numberSelectorSchema = external_exports.string().min(1).optional();
 
-// ../mcp-tools/dist/discovery/server-card.js
+// packages/mcp-tools/dist/discovery/server-card.js
 var MCP_PUBLIC_ORIGIN = "https://mcp.pilotstatus.com.br";
 var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 
-// src/catalog.ts
+// packages/skill-cli/src/catalog.ts
 var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
   "stories_send",
   "groups_create",
   "group_participants_add",
   "call_initiate",
-  "call_play"
+  "call_play",
+  "webhooks_redeliver"
 ]);
 var CHARGE_GROUPS = /* @__PURE__ */ new Set(["billing", "subscription", "phone-lines"]);
 function confirmReasonOf(group, tool) {
@@ -9835,10 +9862,10 @@ function findTool(catalog, name) {
   return catalog.find((e) => e.name === name);
 }
 
-// src/version.ts
-var CLI_VERSION = "0.2.1";
+// packages/skill-cli/src/version.ts
+var CLI_VERSION = "0.2.2";
 
-// src/http.ts
+// packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
   const forced = env.PILOT_STATUS_CLIENT_MODE;
   if (forced === "skill" || forced === "terminal") return forced;
@@ -9887,10 +9914,10 @@ function createCliFetch(opts = {}) {
   });
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/oauth.ts
 import { createServer } from "node:http";
 
-// src/pkce.ts
+// packages/skill-cli/src/pkce.ts
 import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
 function createPkcePair() {
   const verifier = randomBytes2(32).toString("base64url");
@@ -9903,7 +9930,7 @@ function createState() {
   return randomBytes2(16).toString("base64url");
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/oauth.ts
 var CLI_SCOPES = [
   "messages:send",
   "messages:read",
@@ -10107,7 +10134,7 @@ async function login(input, deps) {
   }
 }
 
-// src/mask.ts
+// packages/skill-cli/src/mask.ts
 var PHONE_RUN = /\+?\d{8,}/g;
 function maskPhonesInText(text) {
   return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
@@ -10123,7 +10150,7 @@ function maskPhones(value) {
   return value;
 }
 
-// src/runner.ts
+// packages/skill-cli/src/runner.ts
 var EXIT_OK = 0;
 var EXIT_ERROR = 1;
 var EXIT_USAGE = 2;
@@ -10231,7 +10258,7 @@ async function runRaw(method, path2, body, cfg, yes) {
   }
 }
 
-// src/session.ts
+// packages/skill-cli/src/session.ts
 var DEFAULT_BASE_URL = "https://pilotstatus.com.br";
 var REFRESH_MARGIN_MS = 6e4;
 var AuthRequiredError = class extends Error {
@@ -10300,7 +10327,7 @@ var Session = class {
   }
 };
 
-// src/cli.ts
+// packages/skill-cli/src/cli.ts
 var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from the terminal or an AI agent.
 
 Auth
@@ -10318,6 +10345,23 @@ API
   pilot-status run <tool> [--json '<object>'|@file|-]    call it; prints JSON
         [--number <whatsapp-number-id>] [--workspace <id>] [--profile <name>] [--yes]
   pilot-status api <METHOD> </v1/path> [--json ...]      raw request (any write needs --yes)
+
+Shortcuts (same tools as \`run\`)
+  pilot-status inbox [--follow] [--cursor <c>] [--since <iso>] [--types a,b] [--limit <n>] [--wait <s>]
+        what happened on the number since --cursor (inbox_poll); --follow long-polls forever,
+        one event per line (NDJSON). Never reply on your own: only when the user asks.
+  pilot-status messages search <text> [--number-id <id>] [--contact <phone>] [--conversation <id>]
+        [--from <iso>] [--to <iso>] [--direction inbound|outbound] [--cursor <c>] [--limit <n>]
+  pilot-status webhooks logs <webhookId> [--status failed|success] [--failed] [--event <e>]
+        [--from <iso>] [--to <iso>] [--limit <n>] [--show-response]
+        delivery attempts of a webhook, newest first (webhook_events); window [from, to).
+        --failed = --status failed. --show-response keeps what the receiver answered (<= 2 KB).
+  pilot-status webhooks redeliver <webhookId> (--log-id <id> | --from <iso> --to <iso> [--event <e>]) [--yes]
+        send stored events again (webhooks_redeliver): one log, or every FAILED log in
+        [from, to) (<= 30 days, up to 1000 per call; truncated: true = call again from a later
+        --from). Events delivered later are skipped. Needs --yes after the user confirms.
+        e.g. everything that failed between 10:00 and 12:00 (UTC):
+        pilot-status webhooks redeliver wh_1 --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z
 
 Destructive or paid actions, and SENDS to third parties (messages, templates, stories,
 groups, calls), print a PREVIEW and exit 3 without changing anything.
@@ -10447,6 +10491,93 @@ function describeTool(entry) {
     arguments: zodToJsonSchema(external_exports.object(shape), { $refStrategy: "none" })
   };
 }
+function flagNumber(flags, name) {
+  const v = flagString(flags, name);
+  return v === void 0 ? void 0 : Number(v);
+}
+function definedOnly(args) {
+  return Object.fromEntries(Object.entries(args).filter(([, v]) => v !== void 0));
+}
+async function cmdInbox(deps, catalog, cfg, flags) {
+  const entry = findTool(catalog, "inbox_poll");
+  const types = flagString(flags, "types");
+  const base = definedOnly({
+    since: flagString(flags, "since"),
+    limit: flagNumber(flags, "limit"),
+    types: types ? types.split(",").map((t) => t.trim()).filter(Boolean) : void 0
+  });
+  let cursor = flagString(flags, "cursor");
+  if (flags.follow !== true) {
+    return runTool(entry, definedOnly({ ...base, cursor, waitSeconds: flagNumber(flags, "wait") }), cfg, false);
+  }
+  const waitSeconds = flagNumber(flags, "wait") ?? 20;
+  for (; ; ) {
+    const page = await runTool(entry, definedOnly({ ...base, ...cursor ? { cursor, since: void 0 } : {}, waitSeconds }), cfg, false);
+    if (page.exitCode !== EXIT_OK) return page;
+    const body = page.output;
+    for (const event of body.events ?? []) deps.out(JSON.stringify(event));
+    cursor = body.cursor ?? cursor;
+  }
+}
+async function cmdMessages(catalog, cfg, rest, flags) {
+  const [sub, ...words] = rest;
+  const query = words.join(" ").trim();
+  if (sub !== "search" || !query) {
+    return { exitCode: EXIT_USAGE, output: { error: "Usage: pilot-status messages search <text> [--number-id ...] [--contact ...]" } };
+  }
+  const args = definedOnly({
+    query,
+    numberId: flagString(flags, "number-id"),
+    contact: flagString(flags, "contact"),
+    conversationId: flagString(flags, "conversation"),
+    from: flagString(flags, "from"),
+    to: flagString(flags, "to"),
+    direction: flagString(flags, "direction"),
+    cursor: flagString(flags, "cursor"),
+    limit: flagNumber(flags, "limit")
+  });
+  return runTool(findTool(catalog, "messages_search"), args, await cfg(), false);
+}
+var WEBHOOKS_USAGE = "Usage: pilot-status webhooks logs <webhookId> [--status failed|success] [--failed] [--event e] [--from iso] [--to iso] [--limit n] [--show-response] | pilot-status webhooks redeliver <webhookId> (--log-id <id> | --from <iso> --to <iso> [--event e]) [--yes]";
+function withoutResponses(output) {
+  const body = output;
+  if (!body || !Array.isArray(body.logs)) return output;
+  return {
+    ...body,
+    logs: body.logs.map((log) => {
+      if (!log || typeof log !== "object") return log;
+      const { responseBody: _b, responseTruncated: _t, response: _r, ...rest } = log;
+      return rest;
+    })
+  };
+}
+async function cmdWebhooks(deps, catalog, cfg, rest, flags) {
+  const [sub, id] = rest;
+  if (!id || sub !== "logs" && sub !== "redeliver") return { exitCode: EXIT_USAGE, output: { error: WEBHOOKS_USAGE } };
+  const event = flagString(flags, "event");
+  const from = flagString(flags, "from");
+  const to = flagString(flags, "to");
+  if (sub === "logs") {
+    const args2 = definedOnly({
+      id,
+      status: flags.failed === true ? "failed" : flagString(flags, "status"),
+      event,
+      from,
+      to,
+      limit: flagNumber(flags, "limit")
+    });
+    const result = await runTool(findTool(catalog, "webhook_events"), args2, await cfg(), false);
+    if (result.exitCode !== EXIT_OK || flags["show-response"] === true) return result;
+    return { exitCode: EXIT_OK, output: withoutResponses(result.output) };
+  }
+  const logId = flagString(flags, "log-id");
+  const byWindow = from !== void 0 || to !== void 0;
+  if (logId !== void 0 ? byWindow || event !== void 0 : !(from && to)) {
+    return { exitCode: EXIT_USAGE, output: { error: "Pass EITHER --log-id <id> OR --from <iso> --to <iso> [--event e]. " + WEBHOOKS_USAGE } };
+  }
+  const args = logId !== void 0 ? { id, logId } : definedOnly({ id, from, to, event });
+  return runTool(findTool(catalog, "webhooks_redeliver"), args, await cfg(), flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
+}
 async function runCli(argv, deps) {
   const { positionals, flags } = parseArgv(argv);
   const pretty = flags.pretty === true;
@@ -10527,6 +10658,15 @@ async function runCli(argv, deps) {
         result = await runRaw(method, path2, json.value, cfg, flags.yes === true);
         break;
       }
+      case "inbox":
+        result = await cmdInbox(deps, catalog, await clientConfig(deps, session, flags), flags);
+        break;
+      case "messages":
+        result = await cmdMessages(catalog, () => clientConfig(deps, session, flags), rest, flags);
+        break;
+      case "webhooks":
+        result = await cmdWebhooks(deps, catalog, () => clientConfig(deps, session, flags), rest, flags);
+        break;
       default:
         result = { exitCode: EXIT_USAGE, output: { error: `Unknown command "${command}". Run \`pilot-status help\`.` } };
     }
@@ -10537,7 +10677,7 @@ async function runCli(argv, deps) {
   return result.exitCode;
 }
 
-// src/main.ts
+// packages/skill-cli/src/main.ts
 function openBrowser(url) {
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open";
   const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];

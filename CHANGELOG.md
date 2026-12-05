@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.2
+
+- New shortcut `webhooks logs <webhookId>`: delivery history with `--status failed|success`
+  (or `--failed`), `--event`, `--from`/`--to` (ISO 8601, `[from, to)`) and `--limit`. What the
+  receiver answered is hidden unless `--show-response`.
+- New shortcut `webhooks redeliver <webhookId>`: one log (`--log-id`) or every failed log in
+  a window (`--from --to [--event]`, e.g. everything that failed between 10:00 and 12:00).
+- `webhooks_redeliver` (and the shortcut) now needs `--yes`: it POSTs events again to your
+  receiver and is not idempotent. Without it, it prints a preview and exits 3.
+- New commands from the API: `inbox_poll` (shortcut `inbox [--follow]`: what happened on the
+  number since a cursor), `messages_search` (shortcut `messages search <text>`),
+  `webhooks_redeliver`, and `media_upload` (upload a file once, send it by `mediaId`).
+- `webhook_events` filters by `status` (`success`|`failed`, or `failedOnly`), `from` and `to`;
+  each log carries `responseBody` (the receiver's answer, cut to 2 KB) and `responseTruncated`.
+- Number commands describe the history import status. Messages read through the API may
+  carry `isGif` and `editedAt` (printed as the API returns them).
+- The `phone_lines_webhooks_*` commands are gone with their routes: use
+  `workspace_webhooks_*`.
+
 ## Planned
 
 - Short aliases `<group> <action>` for the most used commands (e.g. `messages send`),

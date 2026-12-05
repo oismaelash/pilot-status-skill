@@ -14,12 +14,20 @@ No arguments.
 
 read-only
 
-Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and — for official Meta Cloud API numbers — a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block — NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no.
+Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and — for official Meta Cloud API numbers — a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block — NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no. `historyImport.status` tells whether the number's old conversations were imported: importing (still arriving) / done (with `conversations`, `messages`, `firstAt`, `lastAt`) / discarded (arrived with import off) / refused (Meta will not resend) / none.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number / instance id |
 | `refresh` | boolean \| "true" \| "false" \| "1" \| "0" | no | Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only) |
+
+## `numbers_me`
+
+read-only
+
+Who am I: returns this API key's own WhatsApp number via GET /v1/numbers/me — `{ id, phone (E.164), profileName, connection ("official" \| "qr"), status, participantId }`. Works with a number key, or a workspace key with the number selector; use it when numbers_list answers 403 NUMBER_SCOPE_NOT_ALLOWED. `participantId` is the opaque id this number carries in group events (compare it with `participantId` / `mentions[].participantId` to know a group message or mention is about this number). It is always null on official numbers; on a QR number it is read from the connected session, so null only when the number is disconnected and was never seen in a group. A workspace key with no number gets 400 NUMBER_SCOPE_REQUIRED: use numbers_get.
+
+No arguments.
 
 ## `numbers_create`
 
@@ -118,7 +126,7 @@ Get the live connection state of a WhatsApp number via GET /v1/numbers/{id}/stat
 
 write
 
-Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode } — scan the QR in WhatsApp, or type the pairing code under 'Link with phone number'. Returns 409 if the number is already connected (state OPEN). Not applicable to Meta Cloud API numbers.
+Get the QR code and the 8-digit pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode }. Prefer the pairingCode in a chat: the user opens WhatsApp > Linked devices > Link a device > Link with phone number instead, and types it. Scanning the QR also works when the user can see it on another screen. Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -128,7 +136,7 @@ Get the QR code + pairing code to connect an unofficial (QR-paired) WhatsApp num
 
 write
 
-Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their browser to finish connecting (POST /v1/numbers/remote-pairing). Before calling, ASK the user which connection type they want: • Official Meta — Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional). • Official Meta — Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token). • Unofficial (Pilot Status QR): `provider:"PILOT_STATUS"` — `name` AND `number` are REQUIRED; the link shows a QR / pairing code. Returns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).
+Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want: • Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional). • Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token). • QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-digit pairingCode is usually simpler. Returns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).
 
 | argument | type | required | description |
 |---|---|---|---|

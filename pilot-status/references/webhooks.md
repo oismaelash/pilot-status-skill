@@ -24,19 +24,19 @@ Fetch ONE webhook by id via GET /v1/webhooks/{id}. Returns id, name, url, events
 
 write
 
-Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL — an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or "*" for every event EXCEPT lead.received); events the number's provider cannot emit are silently dropped. `lead.received` (Meta Lead Ads leads, with the person's name, e-mail and phone) is OPT-IN ONLY: "*" does NOT include it — list "lead.received" by name (alongside "*" if you want both). Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear — returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL — an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or "*" for every event); events the number's provider cannot emit are silently dropped. `lead.received` (Meta Lead Ads leads, with the person's name, e-mail and phone) is included in "*"; listing it by name also works. Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear — returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `url` | string | yes | HTTPS endpoint that will receive the event payloads |
 | `name` | string | no | Display name (defaults to the URL hostname) |
-| `events` | string[] | no | Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name. Empty = dispatches nothing |
+| `events` | string[] | no | Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included. Empty = dispatches nothing |
 
 ## `webhooks_update`
 
 write · **needs --yes after the user confirms**
 
-Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list — empty array = dispatches nothing, "*" = every event except lead.received; events the number's provider cannot emit are silently dropped). `lead.received` (Meta Lead Ads leads, with the person's name, e-mail and phone) is OPT-IN ONLY: "*" does NOT include it — list "lead.received" by name (alongside "*" if you want both). Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). The webhook's WhatsApp number cannot be changed — delete and recreate instead. Returns the updated webhook (secret never returned). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list — empty array = dispatches nothing, "*" = every event; events the number's provider cannot emit are silently dropped). `lead.received` (Meta Lead Ads leads, with the person's name, e-mail and phone) is included in "*"; listing it by name also works. Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. The webhook's WhatsApp number cannot be changed — delete and recreate instead. Returns the updated webhook (secret never returned). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -44,7 +44,7 @@ Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (
 | `name` | string | no | New display name |
 | `url` | string | no | New endpoint URL |
 | `active` | boolean \| "true" \| "false" \| "1" \| "0" | no | false = pause deliveries, true = resume |
-| `events` | string[] | no | Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event except lead.received, which must be listed by name |
+| `events` | string[] | no | Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included |
 
 ## `webhooks_delete`
 
@@ -60,13 +60,17 @@ PERMANENTLY delete a webhook via DELETE /v1/webhooks/{id}. Irreversible: the sub
 
 read-only
 
-Return recent delivery events (received attempts) for one webhook via GET /v1/webhooks/{id}/logs. Each event has event, status (SUCCESS\|FAILED), statusCode, payload, response, durationMs, and createdAt. Use webhooks_list first to find the id. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Return recent delivery events (received attempts) for one webhook via GET /v1/webhooks/{id}/logs. Each event has event, status (SUCCESS\|FAILED), statusCode, payload, responseBody (what the receiver answered on that attempt, cut to 2 KB; responseTruncated: true when cut; null when there was no reply), durationMs, and createdAt. Optional filters: from/to (ISO 8601, window [from, to)) and status (success\|failed); to see only failures pass failedOnly: true (same as status: "failed"). Logs are kept 30 days. Failed deliveries can be sent again with webhooks_redeliver. Use webhooks_list first to find the id. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
 | `limit` | integer | no | Max events to return (1–50) |
 | `event` | string | no | Filter to a single event type |
+| `from` | string | no | Only logs created at or after this ISO 8601 instant |
+| `to` | string | no | Only logs created before this ISO 8601 instant (exclusive) |
+| `status` | "success" \| "failed" | no | Only successful or only failed deliveries |
+| `failedOnly` | boolean | no | Shortcut: true = only failed deliveries (status=failed); overrides status |
 
 ## `webhooks_rotate_secret`
 
@@ -87,3 +91,17 @@ Resume deliveries to a webhook PAUSED by the circuit breaker via POST /v1/webhoo
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+
+## `webhooks_redeliver`
+
+write · **needs --yes after the user confirms**
+
+Send stored webhook deliveries again via POST /v1/webhooks/{id}/redeliver. Pass EXACTLY ONE form: logId (one log from webhook_events) OR from + to (ISO 8601, window [from, to), at most 30 days — logs are kept 30 days) with an optional event filter, which redelivers every FAILED log in the window, oldest first, capped at 1000 per call (truncated: true means more matched: call again with a later from). Events whose same event type and message later succeeded are skipped (skipped.alreadyDelivered); an event that failed several times is redelivered once; logs without a stored payload (webhook with storePayload:false, or RELAY_ONLY numbers after a success) are skipped (skipped.noPayload). Redeliveries go through the normal delivery queue (same retries and circuit breaker), so the receiver may get duplicates: dedupe on the event id. Returns 202 { queued, skipped: { alreadyDelivered, noPayload }, truncated }. Errors: 400 INVALID_BODY / RANGE_TOO_LARGE / NO_PAYLOAD / UNKNOWN_FIELDS, 404 WEBHOOK_NOT_FOUND / WEBHOOK_LOG_NOT_FOUND, 409 WEBHOOK_PAUSED (the circuit breaker paused the destination: fix it and call webhooks_reactivate first), 429 (10 calls/min per tenant). Not idempotent: each call queues the deliveries again. Needs webhooks:manage (ADMIN or OWNER). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Webhook id (from webhooks_list) |
+| `logId` | string | no | One delivery log id (from webhook_events) to redeliver; not with from/to |
+| `from` | string | no | Window start, ISO 8601 (inclusive); requires to |
+| `to` | string | no | Window end, ISO 8601 (exclusive); at most 30 days after from |
+| `event` | string | no | With from/to: only failed logs of this event type |
