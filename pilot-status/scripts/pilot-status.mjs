@@ -7038,6 +7038,7 @@ function defineConfirmedTool(spec) {
 }
 
 // ../mcp-tools/dist/tools/numbers.js
+var PAIRING_CODE_GUIDANCE = "Before requesting a pairing code, ask the person to open WhatsApp \u2192 Linked devices \u2192 Link a device \u2192 Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately together with the seconds left (expiresInSeconds). Never request a new code while the person is typing one \u2014 each new code invalidates the previous.";
 var numbersList = defineTool({
   name: "numbers_list",
   annotations: {
@@ -7087,7 +7088,7 @@ var numbersCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete.",
+  description: "Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete. The 201 also carries `pairingCodeExpiresAt`, `qrcodeExpiresAt`, `expiresInSeconds` and `refreshAfter` (nullable) saying how long the pairing code / QR has left. " + PAIRING_CODE_GUIDANCE,
   inputSchema: {
     name: external_exports.string().min(1).max(60).describe("Display name for the number"),
     number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits"),
@@ -7280,11 +7281,25 @@ var numbersConnect = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Get the QR code and the 8-digit pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode }. Prefer the pairingCode in a chat: the user opens WhatsApp > Linked devices > Link a device > Link with phone number instead, and types it. Scanning the QR also works when the user can see it on another screen. Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.",
+  description: "Get the QR code and the 8-digit pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode, pairingCodeExpiresAt, qrcodeExpiresAt, expiresInSeconds, refreshAfter }: `pairingCodeExpiresAt` is when the code dies, `qrcodeExpiresAt` when the current QR image rotates, `expiresInSeconds` the seconds left (server clock) and `refreshAfter` when to ask for a new code. While a code is still valid, calling again returns the SAME code and expiry. Prefer the pairingCode in a chat; scanning the QR also works when the user can see it on another screen. " + PAIRING_CODE_GUIDANCE + " Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id")
   },
   handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/connect`)
+});
+var numbersPairingCode = defineTool({
+  name: "numbers_pairing_code",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Issue a fresh 8-digit pairing code for a QR number via POST /v1/numbers/{id}/pairing-code (no body). Returns { pairingCode, pairingCodeExpiresAt, expiresInSeconds, refreshAfter, previousCodeInvalidated }: `pairingCodeExpiresAt` is when the code dies, `expiresInSeconds` the seconds left (server clock), `refreshAfter` when to ask for a new one. Each new code invalidates the previous one and sends a push to the phone. " + PAIRING_CODE_GUIDANCE + " Errors: 404 unknown number; 409 (state OPEN) already connected; 422 NUMBER_WITHOUT_PHONE; 502 PAIRING_CODE_UNAVAILABLE; 503 PAIRING_CODE_IN_PROGRESS (another request is issuing a code \u2014 retry in a few seconds). Not for official (Meta) numbers: use numbers_remote_pairing.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number / instance id")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/pairing-code`)
 });
 var numbersRemotePairing = defineTool({
   name: "numbers_remote_pairing",
@@ -7294,7 +7309,7 @@ var numbersRemotePairing = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-digit pairingCode is usually simpler.\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-digit pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + "\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).",
   inputSchema: {
     provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
     metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
@@ -7383,6 +7398,7 @@ var numberTools = [
   numbersStatus,
   numbersWaitConnected,
   numbersConnect,
+  numbersPairingCode,
   numbersRemotePairing,
   numbersCheck,
   numbersSettingsUpdate
@@ -8197,7 +8213,7 @@ var billingTools = [billingCheckout, billingTopupsGet];
 
 // ../mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
-var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries.";
+var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Every message event also carries data.participantId (the contact's opaque id, bare digits) when known; a `from` of the form `<id>@lid` is deprecated \u2014 key contacts by participantId instead.";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
 var webhooksList = defineTool({
   name: "webhooks_list",
@@ -8800,6 +8816,18 @@ var workspaceGet = defineTool({
   inputSchema: {},
   handler: (client) => client.get("/v1/workspace")
 });
+var workspaceWhoami = defineTool({
+  name: "workspace_whoami",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: 'Who am I: describes the CURRENT credential via GET /v1/whoami \u2014 `{ workspace: { id, name }, credential ("oauth" | "api_key" | "account_key"), grant ("tenant" | "numbers"), role, numbers: [{ id, name, number }] }`. `grant: "tenant"` means the credential reaches every number of the workspace; "numbers" means only the listed ones. `role` is the live workspace role of the user behind an OAuth token or account key, and null for a plain API key. `numbers` are the numbers this credential can act on, with the full E.164. Works with every credential kind; call it first when unsure which workspace or numbers you are operating on. Never returns secrets or key ids.',
+  inputSchema: {},
+  handler: (client) => client.get("/v1/whoami")
+});
 var workspaceMembersList = defineTool({
   name: "workspace_members_list",
   annotations: {
@@ -9085,6 +9113,7 @@ var workspaceSettingsUpdate = defineTool({
 });
 var workspaceTools = [
   workspaceGet,
+  workspaceWhoami,
   workspaceUpdate,
   workspaceSettingsGet,
   workspaceSettingsUpdate,
@@ -9678,8 +9707,8 @@ var docsTools = [docsSearch];
 
 // ../mcp-tools/dist/tools/chats.js
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
-var phoneField = external_exports.string().min(1).describe("The contact's phone in E.164 (the leading + is optional), e.g. +5511999998888");
-var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, or a full jid ending in @s.whatsapp.net, @g.us (group) or @lid");
+var phoneField = external_exports.string().min(1).describe("The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated.");
+var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
 function contactsPath(args) {
   return `/v1/numbers/${encodeURIComponent(String(args.id))}/contacts`;
 }
@@ -9701,7 +9730,7 @@ var READ_ANNOTATIONS = {
   idempotentHint: true,
   openWorldHint: true
 };
-var CONTACT_FIELDS = "`{ phone, name, whatsappName }` \u2014 phone is the number in E.164 or, when WhatsApp hasn't exposed the number yet, the identifier `<id>@lid` (treat it as opaque), or null when neither is known; name is the best resolved name; whatsappName is the contact's WhatsApp push name (null if none)";
+var CONTACT_FIELDS = "`{ phone, participantId, name, whatsappName }` \u2014 phone is the number in E.164 (null when WhatsApp hasn't exposed it; a legacy `<id>@lid` value may still appear there and is deprecated); participantId is the contact's opaque, stable id (bare digits, null when unknown) \u2014 pass it as {phone} when the phone is unknown; name is the best resolved name; whatsappName is the contact's WhatsApp push name (null if none)";
 var READ_LIMITS = " QR Code numbers ONLY: an official (Meta) number answers 422 FEATURE_NOT_SUPPORTED \u2014 no retry fixes it. Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED. Requires `chat:read`.";
 var contactsList = defineTool({
   name: "contacts_list",
@@ -9724,7 +9753,7 @@ var contactsGet = defineTool({
 var contactsPicture = defineTool({
   name: "contacts_picture",
   annotations: READ_ANNOTATIONS,
-  description: "Get a contact's WhatsApp profile picture via GET /v1/numbers/{id}/contacts/{phone}/picture: `{ phone, url }` (url is temporary). 404 when the contact has no (visible) picture." + READ_LIMITS,
+  description: "Get a contact's WhatsApp profile picture via GET /v1/numbers/{id}/contacts/{phone}/picture: `{ phone, participantId, url }` (url is temporary). 404 when the contact has no (visible) picture." + READ_LIMITS,
   inputSchema: { id: numberIdField, phone: phoneField },
   handler: (client, args) => client.get(`${contactPath2(args)}/picture`)
 });
@@ -9736,7 +9765,7 @@ var contactsBlock = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ phone, blocked: true }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ phone, participantId, blocked: true }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, phone: phoneField },
   handler: (client, args) => client.post(blockPath(args))
 });
@@ -9748,7 +9777,7 @@ var contactsUnblock = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ phone, blocked: false }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
+  description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ phone, participantId, blocked: false }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, phone: phoneField },
   handler: (client, args) => client.delete(blockPath(args))
 });
@@ -9760,7 +9789,7 @@ var chatsArchive = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Archive a chat (contact or group) on one WhatsApp number via POST /v1/numbers/{id}/chats/{jid}/archive \u2014 it moves to the Archived list on the paired phone. Undo with chats_unarchive. Returns `{ success, numberId, provider, jid, phone, isGroup, archived: true, occurredAt }` and fires the `chat.archived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
+  description: "Archive a chat (contact or group) on one WhatsApp number via POST /v1/numbers/{id}/chats/{jid}/archive \u2014 it moves to the Archived list on the paired phone. Undo with chats_unarchive. Returns `{ success, numberId, provider, jid, phone, participantId, isGroup, archived: true, occurredAt }` (jid is deprecated; use phone or participantId) and fires the `chat.archived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, jid: jidField },
   handler: (client, args) => client.post(archivePath(args))
 });
@@ -9772,7 +9801,7 @@ var chatsUnarchive = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/archive. Returns `{ success, numberId, provider, jid, phone, isGroup, archived: false, occurredAt }` and fires the `chat.unarchived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
+  description: "Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/archive. Returns `{ success, numberId, provider, jid, phone, participantId, isGroup, archived: false, occurredAt }` (jid is deprecated) and fires the `chat.unarchived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
   inputSchema: { id: numberIdField, jid: jidField },
   handler: (client, args) => client.delete(archivePath(args))
 });
@@ -9912,7 +9941,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.3.0";
+var CLI_VERSION = "0.4.0";
 
 // src/http.ts
 function clientMode(env = process.env) {

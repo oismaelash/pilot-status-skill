@@ -10,6 +10,14 @@ Get the workspace (account/tenant) the current credential belongs to, via GET /v
 
 No arguments.
 
+## `workspace_whoami`
+
+read-only
+
+Who am I: describes the CURRENT credential via GET /v1/whoami — `{ workspace: { id, name }, credential ("oauth" \| "api_key" \| "account_key"), grant ("tenant" \| "numbers"), role, numbers: [{ id, name, number }] }`. `grant: "tenant"` means the credential reaches every number of the workspace; "numbers" means only the listed ones. `role` is the live workspace role of the user behind an OAuth token or account key, and null for a plain API key. `numbers` are the numbers this credential can act on, with the full E.164. Works with every credential kind; call it first when unsure which workspace or numbers you are operating on. Never returns secrets or key ids.
+
+No arguments.
+
 ## `workspace_update`
 
 write · **needs --yes after the user confirms**

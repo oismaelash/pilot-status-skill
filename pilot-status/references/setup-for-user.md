@@ -53,9 +53,12 @@ Say: *"Done. From now on I can read and send messages on your number."*
 
 ## 5. Connect a WhatsApp number
 
-- **QR number:** run `numbers_connect` and give the human the 8-digit `pairingCode`: *"On
-  your WhatsApp, open Linked devices > Link a device > Link with phone number instead, and
-  type this 8-digit code: XXXX-XXXX."*
+- **QR number:** first ask the human: *"On your WhatsApp, open Linked devices > Link a
+  device > Link with phone number instead, and tell me when you're ready."* Only after they
+  say they're ready, run `numbers_pairing_code` and relay the 8-digit `pairingCode` at
+  once with the seconds left (`expiresInSeconds`): *"Type this code: XXXX-XXXX (valid for
+  N more seconds)."* Never ask for a new code while they are typing one: each new code
+  invalidates the previous. (`numbers_connect` also returns the code and its expiry.)
 - **Official or coexistence number:** run `numbers_remote_pairing` and send the one link it
   returns. Tell the human first: *"This is the only step outside this chat: open this link
   and sign in with your Facebook. I never get your password. When Meta asks, scan the QR

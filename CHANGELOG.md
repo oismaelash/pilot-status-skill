@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- New command `workspace_whoami`: what the current credential is (workspace, credential kind,
+  grant, role and the numbers it can act on), from `GET /v1/whoami`.
+- New command `numbers_pairing_code`: a fresh 8-digit pairing code for a QR number with its
+  expiry (`expiresInSeconds`); `numbers_connect` also returns the expiry and keeps the same code
+  while it is valid. The setup playbook asks the human to be ready before requesting the code.
+- Contacts are keyed by `participantId` (bare digits): contact and chat commands accept it
+  besides the E.164 phone; the `<id>@lid` form is deprecated.
+
 ## 0.3.0
 
 - New command `numbers_wait_connected` and shortcut `numbers wait <id> [--timeout <1-55>]`: waits
