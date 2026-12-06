@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.1
+
+- `inbox_poll` / `pilot-status inbox`: with a workspace key, name the number with `--number`
+  (`whatsappNumberId`, sent as `x-whatsapp-number-id`), or the call answers 403
+  `TENANT_SCOPE_NOT_ALLOWED`; with a number key omit it. The tool description no longer says a
+  number-scoped key is required.
+
 ## 0.4.0
 
 - New command `workspace_whoami`: what the current credential is (workspace, credential kind,

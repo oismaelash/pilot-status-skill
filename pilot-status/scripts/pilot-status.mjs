@@ -6247,7 +6247,7 @@ var inboxPoll = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0\u201320) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention \u2014 call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. Number-scoped API key required." + UTC_NOTE,
+  description: "Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0\u201320) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention \u2014 call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. One number per cursor: with a workspace/OAuth key pass `whatsappNumberId` (the number id from numbers_list) or the call answers 403 TENANT_SCOPE_NOT_ALLOWED; with a number key omit it." + UTC_NOTE,
   inputSchema: {
     cursor: external_exports.string().min(1).max(512).optional().describe("Opaque cursor: the `cursor` of the previous inbox_poll response"),
     since: isoDateTime.optional().describe("Start from this time instead of now (ISO-8601, within the 7-day retention); ignored with `cursor`"),
@@ -9941,7 +9941,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.4.0";
+var CLI_VERSION = "0.4.1";
 
 // src/http.ts
 function clientMode(env = process.env) {
@@ -10426,8 +10426,10 @@ API
 
 Shortcuts (same tools as \`run\`)
   pilot-status inbox [--follow] [--cursor <c>] [--since <iso>] [--types a,b] [--limit <n>] [--wait <s>]
+        [--number <whatsapp-number-id>]
         what happened on the number since --cursor (inbox_poll); --follow long-polls forever,
-        one event per line (NDJSON). Never reply on your own: only when the user asks.
+        one event per line (NDJSON). With a workspace key pass --number (403 without it).
+        Never reply on your own: only when the user asks.
   pilot-status messages search <text> [--number-id <id>] [--contact <phone>] [--conversation <id>]
         [--from <iso>] [--to <iso>] [--direction inbound|outbound] [--cursor <c>] [--limit <n>]
   pilot-status numbers wait <id> [--timeout <1-55>]
