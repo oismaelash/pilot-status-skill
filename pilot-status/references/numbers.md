@@ -122,6 +122,17 @@ Get the live connection state of a WhatsApp number via GET /v1/numbers/{id}/stat
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number / instance id |
 
+## `numbers_wait_connected`
+
+read-only
+
+Wait until a WhatsApp number is connected, via GET /v1/numbers/{id}/status?waitFor=connected. Call it RIGHT AFTER you give the human the pairing code (numbers_connect) or the Meta signup link (numbers_remote_pairing), and as soon as it returns connected=true TELL THE HUMAN, on your own, that their WhatsApp is connected. Returns { connected, status, waitedSeconds }. One call waits at most 55 s. On connected=false with status PENDING/CONNECTING/CLOSE, call it again (up to 3 times, about 3 minutes in all) and tell the human you are still waiting; status EXPIRED means the Meta link expired: create a new one. Errors: 404 unknown number, 429 too many concurrent waits in the workspace (retry in a few seconds).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number / instance id |
+| `timeoutSeconds` | integer | no | Seconds to wait, 1-55 (default 55). |
+
 ## `numbers_connect`
 
 write

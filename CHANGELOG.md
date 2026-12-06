@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0
+
+- New command `numbers_wait_connected` and shortcut `numbers wait <id> [--timeout <1-55>]`: waits
+  until the number is connected; prints `{ connected, status, waitedSeconds }`.
+- `workspace_webhooks_update` takes `targetWhatsappNumberId`: moves a webhook to another live number
+  (same id, secret and logs), the fix for a webhook whose number was deleted (`orphaned: true`).
+- `messages_send` takes `replyToMessageId` (quote a message, groups too); `messages_typing` takes
+  `groupId` (QR numbers only); message listings describe `participantId`.
+
 ## 0.2.2
 
 - New shortcut `webhooks logs <webhookId>`: delivery history with `--status failed|success`
