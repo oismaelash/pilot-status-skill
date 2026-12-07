@@ -5509,7 +5509,7 @@ var zodToJsonSchema = (schema, options) => {
 };
 
 // src/argv.ts
-var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response"]);
+var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew"]);
 function parseArgv(argv) {
   const positionals = [];
   const flags = {};
@@ -6073,13 +6073,14 @@ var messagesGroup = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers)." + UTC_NOTE,
+  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers). Each message also has `deletedAt` (ISO, null unless deleted), `forwarded` (boolean) and `internalMessageId` (outbound only: the id of the message we sent, the same value as the status webhooks' data.internalMessageId; null on inbound). Deleted messages are hidden unless includeDeleted=true; then they come with `deletedAt` set and `text`/`media` null." + UTC_NOTE,
   inputSchema: {
     ...dateRangeShape,
-    ...paginationShape
+    ...paginationShape,
+    includeDeleted: zBool.optional().describe("Also return deleted messages (deletedAt set, text and media null). Default false.")
   },
   handler: (client, args) => client.get("/v1/messages/group", {
-    query: pickQuery(args, ["startDate", "endDate", "page", "pageSize"])
+    query: pickQuery(args, ["startDate", "endDate", "page", "pageSize", "includeDeleted"])
   })
 });
 var messagesUnread = defineTool({
@@ -6741,7 +6742,7 @@ var groupInfo = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. On QR numbers each participant is { participantId, phone, name, isAdmin, isSuperAdmin } (participantId = the same value as the webhook participantId; phone in E.164, null when unknown); 502 GROUP_INFO_UNAVAILABLE when the group cannot be queried \u2014 retry later. Official numbers keep { wa_id, user_id, role }. Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam
   },
@@ -9941,7 +9942,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.4.1";
+var CLI_VERSION = "0.5.0-rc.1";
 
 // src/http.ts
 function clientMode(env = process.env) {
@@ -9990,6 +9991,130 @@ function createCliFetch(opts = {}) {
       return res;
     }
   });
+}
+
+// src/mask.ts
+var PHONE_RUN = /\+?\d{8,}/g;
+function maskPhonesInText(text) {
+  return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
+}
+function maskPhones(value) {
+  if (typeof value === "string") return maskPhonesInText(value);
+  if (Array.isArray(value)) return value.map(maskPhones);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, maskPhones(v)])
+    );
+  }
+  return value;
+}
+
+// src/runner.ts
+var EXIT_OK = 0;
+var EXIT_ERROR = 1;
+var EXIT_USAGE = 2;
+var EXIT_CONFIRM = 3;
+var EXIT_AUTH = 4;
+function makeClient(cfg) {
+  return new ApiClient({
+    baseUrl: cfg.baseUrl,
+    apiKey: cfg.apiKey,
+    bearer: cfg.bearer,
+    numberId: cfg.numberId,
+    workspaceId: cfg.workspaceId,
+    fetchImpl: cfg.fetchImpl
+  });
+}
+function createDryRun(base) {
+  const run = {
+    stopped: null,
+    fetch: (async (input, init) => {
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (method === "GET" || method === "HEAD") return base(input, init);
+      const url = new URL(String(input));
+      let body = init?.body ?? null;
+      if (typeof body === "string") {
+        try {
+          body = JSON.parse(body);
+        } catch {
+        }
+      }
+      run.stopped = { method, path: `${url.pathname}${url.search}`, body };
+      throw new Error("dry-run: stopped before the first write");
+    })
+  };
+  return run;
+}
+function parseArgs(entry, raw) {
+  const parsed = external_exports.object(entry.tool.inputSchema).strict().safeParse(raw);
+  if (!parsed.success) return { ok: false, error: parsed.error.flatten() };
+  return { ok: true, args: parsed.data };
+}
+function isConfirmationRequired(v) {
+  return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
+}
+var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
+var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
+function errorOutput(err) {
+  if (err instanceof ApiError) {
+    return {
+      exitCode: err.status === 401 ? 4 : EXIT_ERROR,
+      output: maskPhones({ error: err.message, status: err.status, code: err.code, details: err.details })
+    };
+  }
+  return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
+}
+async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
+  const parsed = parseArgs(entry, rawArgs);
+  if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
+  const args = parsed.args;
+  try {
+    if (entry.tool.requiresConfirmToken) {
+      const first = await entry.tool.handler(makeClient(cfg), args);
+      if (!isConfirmationRequired(first)) return { exitCode: EXIT_OK, output: first };
+      if (!yes) {
+        return {
+          exitCode: EXIT_CONFIRM,
+          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, next_step: CONFIRM_NEXT })
+        };
+      }
+      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
+    }
+    const waived = entry.confirmReason === "send" && allowSend;
+    if (entry.gated && !yes && !waived) {
+      const dry = createDryRun(cfg.fetchImpl);
+      try {
+        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
+      } catch (err) {
+        if (!dry.stopped) throw err;
+        return {
+          exitCode: EXIT_CONFIRM,
+          output: maskPhones({
+            status: "CONFIRMATION_REQUIRED",
+            tool: entry.name,
+            reason: entry.confirmReason,
+            request: dry.stopped,
+            next_step: entry.confirmReason === "send" ? CONFIRM_NEXT_SEND : CONFIRM_NEXT
+          })
+        };
+      }
+    }
+    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), args) };
+  } catch (err) {
+    return errorOutput(err);
+  }
+}
+async function runRaw(method, path2, body, cfg, yes) {
+  const m = method.toUpperCase();
+  if (!/^\/v1\//.test(path2)) return { exitCode: EXIT_USAGE, output: { error: "The path must start with /v1/" } };
+  if (m !== "GET" && !yes) {
+    return { exitCode: EXIT_CONFIRM, output: maskPhones({ status: "CONFIRMATION_REQUIRED", request: { method: m, path: path2, body }, next_step: CONFIRM_NEXT }) };
+  }
+  try {
+    return { exitCode: EXIT_OK, output: await makeClient(cfg).request(m, path2, body === void 0 ? {} : { body }) };
+  } catch (err) {
+    return errorOutput(err);
+  }
 }
 
 // src/oauth.ts
@@ -10212,130 +10337,6 @@ async function login(input, deps) {
   }
 }
 
-// src/mask.ts
-var PHONE_RUN = /\+?\d{8,}/g;
-function maskPhonesInText(text) {
-  return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
-}
-function maskPhones(value) {
-  if (typeof value === "string") return maskPhonesInText(value);
-  if (Array.isArray(value)) return value.map(maskPhones);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, maskPhones(v)])
-    );
-  }
-  return value;
-}
-
-// src/runner.ts
-var EXIT_OK = 0;
-var EXIT_ERROR = 1;
-var EXIT_USAGE = 2;
-var EXIT_CONFIRM = 3;
-var EXIT_AUTH = 4;
-function makeClient(cfg) {
-  return new ApiClient({
-    baseUrl: cfg.baseUrl,
-    apiKey: cfg.apiKey,
-    bearer: cfg.bearer,
-    numberId: cfg.numberId,
-    workspaceId: cfg.workspaceId,
-    fetchImpl: cfg.fetchImpl
-  });
-}
-function createDryRun(base) {
-  const run = {
-    stopped: null,
-    fetch: (async (input, init) => {
-      const method = (init?.method ?? "GET").toUpperCase();
-      if (method === "GET" || method === "HEAD") return base(input, init);
-      const url = new URL(String(input));
-      let body = init?.body ?? null;
-      if (typeof body === "string") {
-        try {
-          body = JSON.parse(body);
-        } catch {
-        }
-      }
-      run.stopped = { method, path: `${url.pathname}${url.search}`, body };
-      throw new Error("dry-run: stopped before the first write");
-    })
-  };
-  return run;
-}
-function parseArgs(entry, raw) {
-  const parsed = external_exports.object(entry.tool.inputSchema).strict().safeParse(raw);
-  if (!parsed.success) return { ok: false, error: parsed.error.flatten() };
-  return { ok: true, args: parsed.data };
-}
-function isConfirmationRequired(v) {
-  return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
-}
-var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
-var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
-function errorOutput(err) {
-  if (err instanceof ApiError) {
-    return {
-      exitCode: err.status === 401 ? 4 : EXIT_ERROR,
-      output: maskPhones({ error: err.message, status: err.status, code: err.code, details: err.details })
-    };
-  }
-  return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
-}
-async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
-  const parsed = parseArgs(entry, rawArgs);
-  if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
-  const args = parsed.args;
-  try {
-    if (entry.tool.requiresConfirmToken) {
-      const first = await entry.tool.handler(makeClient(cfg), args);
-      if (!isConfirmationRequired(first)) return { exitCode: EXIT_OK, output: first };
-      if (!yes) {
-        return {
-          exitCode: EXIT_CONFIRM,
-          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, next_step: CONFIRM_NEXT })
-        };
-      }
-      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
-    }
-    const waived = entry.confirmReason === "send" && allowSend;
-    if (entry.gated && !yes && !waived) {
-      const dry = createDryRun(cfg.fetchImpl);
-      try {
-        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
-      } catch (err) {
-        if (!dry.stopped) throw err;
-        return {
-          exitCode: EXIT_CONFIRM,
-          output: maskPhones({
-            status: "CONFIRMATION_REQUIRED",
-            tool: entry.name,
-            reason: entry.confirmReason,
-            request: dry.stopped,
-            next_step: entry.confirmReason === "send" ? CONFIRM_NEXT_SEND : CONFIRM_NEXT
-          })
-        };
-      }
-    }
-    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), args) };
-  } catch (err) {
-    return errorOutput(err);
-  }
-}
-async function runRaw(method, path2, body, cfg, yes) {
-  const m = method.toUpperCase();
-  if (!/^\/v1\//.test(path2)) return { exitCode: EXIT_USAGE, output: { error: "The path must start with /v1/" } };
-  if (m !== "GET" && !yes) {
-    return { exitCode: EXIT_CONFIRM, output: maskPhones({ status: "CONFIRMATION_REQUIRED", request: { method: m, path: path2, body }, next_step: CONFIRM_NEXT }) };
-  }
-  try {
-    return { exitCode: EXIT_OK, output: await makeClient(cfg).request(m, path2, body === void 0 ? {} : { body }) };
-  } catch (err) {
-    return errorOutput(err);
-  }
-}
-
 // src/session.ts
 var DEFAULT_BASE_URL = "https://pilotstatus.com.br";
 var REFRESH_MARGIN_MS = 6e4;
@@ -10405,12 +10406,198 @@ var Session = class {
   }
 };
 
+// src/chat-login.ts
+var CHAT_LOGIN_PATHS = {
+  start: "/v1/auth/chat-login/start",
+  verify: "/v1/auth/chat-login/verify",
+  keys: "/v1/auth/chat-login/keys",
+  renew: "/v1/auth/chat-login/renew"
+};
+async function post(deps, baseUrl, path2, body, apiKey) {
+  const fetchImpl = createCliFetch({ base: deps.fetchImpl, env: deps.env });
+  const headers = { accept: "application/json" };
+  if (body !== void 0) headers["content-type"] = "application/json";
+  if (apiKey) headers["x-api-key"] = apiKey;
+  try {
+    const res = await fetchImpl(`${baseUrl}${path2}`, { method: "POST", headers, body: body === void 0 ? void 0 : JSON.stringify(body) });
+    const text = await res.text();
+    let parsed = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = text;
+    }
+    if (res.ok) return { exitCode: EXIT_OK, output: parsed };
+    const err = parsed && typeof parsed === "object" ? parsed : { error: parsed };
+    return { exitCode: res.status === 401 ? EXIT_AUTH : EXIT_ERROR, output: maskPhones({ ...err, status: res.status }) };
+  } catch (err) {
+    return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
+  }
+}
+async function ask(deps, question) {
+  deps.say(question);
+  const line = await deps.askPaste();
+  return line === null ? null : line.trim();
+}
+function profileSlug(name, id) {
+  const slug = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug || id;
+}
+function profileNameFor(store2, key, explicit) {
+  if (explicit) return explicit;
+  const profiles = store2.load().profiles;
+  const held = Object.entries(profiles).find(([, p]) => p.kind === "api_key" && p.workspaceId === key.workspace.id);
+  if (held) return held[0];
+  const base = profileSlug(key.workspace.name, key.workspace.id);
+  return profiles[base] ? `${base}-${key.workspace.id}` : base;
+}
+function storeKeys(deps, baseUrl, keys, explicit) {
+  const stored = keys.map((key, i) => {
+    const name = profileNameFor(deps.store, key, keys.length === 1 ? explicit : void 0);
+    const profile = {
+      kind: "api_key",
+      baseUrl,
+      apiKey: key.apiKey,
+      workspaceName: key.workspace.name,
+      source: "chat_login",
+      workspaceId: key.workspace.id,
+      keyId: key.keyId,
+      expiresAt: key.expiresAt
+    };
+    deps.store.putProfile(name, profile, i === 0);
+    return { profile: name, workspace: key.workspace.name, workspaceId: key.workspace.id, expiresAt: key.expiresAt };
+  });
+  return { exitCode: EXIT_OK, output: { kind: "chat_login", profiles: stored, default: stored[0].profile, storage: deps.store.backendName } };
+}
+function expiresInDays(flags) {
+  const raw = flagString(flags, "expires-in-days");
+  return raw === void 0 ? void 0 : Number(raw);
+}
+function pickWorkspaces(answer, workspaces) {
+  const a = answer.trim().toLowerCase();
+  if (a === "all" || a === "*") return workspaces.map((w) => w.id);
+  const ids = /* @__PURE__ */ new Set();
+  for (const part of a.split(/[\s,]+/).filter(Boolean)) {
+    const n = Number(part);
+    const byIndex = Number.isInteger(n) ? workspaces[n - 1] : void 0;
+    const byId = workspaces.find((w) => w.id.toLowerCase() === part);
+    const hit = byIndex ?? byId;
+    if (!hit) return null;
+    ids.add(hit.id);
+  }
+  return ids.size ? [...ids] : null;
+}
+async function selectAndMint(deps, baseUrl, selectionToken, workspaces, flags) {
+  let ids = null;
+  const flag = flagString(flags, "workspace");
+  if (flag) {
+    ids = flag === "all" && workspaces ? workspaces.map((w) => w.id) : flag.split(",").map((s) => s.trim()).filter(Boolean);
+  } else if (workspaces) {
+    deps.say("You are ADMIN or OWNER in several workspaces. One profile is stored per workspace you pick:");
+    workspaces.forEach((w, i) => deps.say(`  ${i + 1}. ${w.name} (${w.role}) [${w.id}]`));
+    const answer = await ask(deps, "Which ones? Numbers separated by commas, or `all`:");
+    if (answer !== null) {
+      ids = pickWorkspaces(answer, workspaces);
+      if (!ids) return { exitCode: EXIT_USAGE, output: { error: "None of the listed workspaces was picked", workspaces } };
+    }
+  }
+  if (!ids || ids.length === 0) {
+    return {
+      exitCode: EXIT_OK,
+      output: {
+        status: "WORKSPACE_SELECTION_REQUIRED",
+        selectionToken,
+        workspaces: workspaces ?? [],
+        next_step: "Ask the user which workspaces to use, then run: pilot-status login --code --selection-token <token> --workspace <id1,id2>. The token is single-use and short-lived."
+      }
+    };
+  }
+  const days = expiresInDays(flags);
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.keys, { selectionToken, workspaceIds: ids, ...days !== void 0 ? { expiresInDays: days } : {} });
+  if (r.exitCode !== EXIT_OK) return r;
+  return storeKeys(deps, baseUrl, r.output.keys, flagString(flags, "profile"));
+}
+async function cmdChatLogin(deps, flags) {
+  const baseUrl = (flagString(flags, "base-url") ?? baseUrlFrom(deps.env)).replace(/\/+$/, "");
+  const selectionToken = flagString(flags, "selection-token");
+  if (selectionToken) return selectAndMint(deps, baseUrl, selectionToken, void 0, flags);
+  let loginId = flagString(flags, "login-id");
+  if (!loginId) {
+    const identifier = flagString(flags, "identifier") ?? await ask(deps, "Your WhatsApp number (international format, e.g. +5511999999999) or e-mail:");
+    if (!identifier) {
+      return { exitCode: EXIT_USAGE, output: { error: "Pass --identifier <whatsapp number or e-mail> (no terminal to ask on)" } };
+    }
+    const lang = flagString(flags, "lang");
+    const started = await post(deps, baseUrl, CHAT_LOGIN_PATHS.start, {
+      identifier,
+      client: flagString(flags, "client") ?? "pilot-status CLI",
+      ...lang ? { lang } : {}
+    });
+    if (started.exitCode !== EXIT_OK) return started;
+    const body = started.output;
+    loginId = body.loginId;
+    const code2 = await ask(deps, `A 6-digit code was sent by ${body.channel === "email" ? "e-mail" : "WhatsApp"}. Type it here:`);
+    if (code2 === null) {
+      return {
+        exitCode: EXIT_OK,
+        output: {
+          status: "CODE_SENT",
+          ...body,
+          next_step: "Ask the user for the code, then run: echo <code> | pilot-status login --code --login-id <loginId>"
+        }
+      };
+    }
+    return verify(deps, baseUrl, loginId, code2, flags);
+  }
+  const typed = typeof flags.code === "string" ? flags.code : (await deps.readStdin()).trim() || await ask(deps, "Code:");
+  if (!typed) return { exitCode: EXIT_USAGE, output: { error: "Pipe the code on stdin: echo <code> | pilot-status login --code --login-id <id>" } };
+  return verify(deps, baseUrl, loginId, typed, flags);
+}
+async function verify(deps, baseUrl, loginId, code2, flags) {
+  const days = expiresInDays(flags);
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.verify, { loginId, code: code2, ...days !== void 0 ? { expiresInDays: days } : {} });
+  if (r.exitCode !== EXIT_OK) return r;
+  const body = r.output;
+  if (body.keys) return storeKeys(deps, baseUrl, body.keys, flagString(flags, "profile"));
+  return selectAndMint(deps, baseUrl, body.selectionToken, body.workspaces, flags);
+}
+async function cmdChatRenew(deps, flags) {
+  const explicit = flagString(flags, "profile");
+  const profiles = Object.entries(deps.store.load().profiles).filter(
+    ([name, p]) => p.kind === "api_key" && p.source === "chat_login" && (!explicit || name === explicit)
+  );
+  if (profiles.length === 0) {
+    return { exitCode: EXIT_USAGE, output: { error: explicit ? `"${explicit}" is not a chat-login profile` : "No chat-login profile. Run `pilot-status login --code`." } };
+  }
+  const renewed = [];
+  let exitCode = EXIT_OK;
+  for (const [name, p] of profiles) {
+    const profile = p;
+    const r = await post(deps, profile.baseUrl, CHAT_LOGIN_PATHS.renew, void 0, profile.apiKey);
+    if (r.exitCode !== EXIT_OK) {
+      exitCode = r.exitCode;
+      renewed.push({ profile: name, renewed: false, error: r.output });
+      continue;
+    }
+    const body = r.output;
+    deps.store.putProfile(name, { ...profile, keyId: body.keyId, expiresAt: body.expiresAt });
+    renewed.push({ profile: name, renewed: true, expiresAt: body.expiresAt });
+  }
+  return { exitCode, output: { profiles: renewed } };
+}
+
 // src/cli.ts
 var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from the terminal or an AI agent.
 
 Auth
   pilot-status login [--profile <name>] [--no-browser]   OAuth login in the browser (one profile per workspace)
   pilot-status login --api-key [--profile <name>]        store an API key read from stdin
+  pilot-status login --code [--identifier <phone|e-mail>] [--workspace <ids|all>] [--expires-in-days <1-90>]
+        login by chat, no browser: a 6-digit code goes to your WhatsApp or e-mail; one profile
+        per workspace (ADMIN or OWNER only). Without a terminal, run it in steps: --identifier
+        prints { loginId }; then echo <code> | login --code --login-id <id>; several
+        workspaces: login --code --selection-token <t> --workspace <ids>
+  pilot-status login --renew [--profile <name>]          renew chat-login keys (+30 days, max 90 from creation)
   pilot-status logout [--profile <name>]                 revoke and forget a profile
   pilot-status whoami                                    the workspace the current credential acts on
   pilot-status profiles                                  list profiles (alias: workspaces)
@@ -10490,6 +10677,8 @@ async function workspaceName(cfg) {
 async function cmdLogin(deps, flags) {
   const name = flagString(flags, "profile") ?? "default";
   const baseUrl = (flagString(flags, "base-url") ?? baseUrlFrom(deps.env)).replace(/\/+$/, "");
+  if (flags.code !== void 0) return cmdChatLogin(deps, flags);
+  if (flags.renew === true) return cmdChatRenew(deps, flags);
   if (flags["api-key"]) {
     const apiKey = (await deps.readStdin()).trim();
     if (!apiKey) return { exitCode: EXIT_USAGE, output: { error: "Pipe the API key on stdin: pilot-status login --api-key < key.txt" } };

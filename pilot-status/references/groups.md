@@ -25,7 +25,7 @@ Create a WhatsApp group via POST /v1/groups. Provide a subject and optional init
 
 read-only
 
-Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
+Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. On QR numbers each participant is { participantId, phone, name, isAdmin, isSuperAdmin } (participantId = the same value as the webhook participantId; phone in E.164, null when unknown); 502 GROUP_INFO_UNAVAILABLE when the group cannot be queried — retry later. Official numbers keep { wa_id, user_id, role }. Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

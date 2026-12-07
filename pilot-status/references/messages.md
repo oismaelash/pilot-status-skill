@@ -88,7 +88,7 @@ Cancel one or more scheduled (not-yet-sent) messages via DELETE /v1/messages/can
 
 read-only
 
-List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set — feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers). Each message also has `deletedAt` (ISO, null unless deleted), `forwarded` (boolean) and `internalMessageId` (outbound only: the id of the message we sent, the same value as the status webhooks' data.internalMessageId; null on inbound). Deleted messages are hidden unless includeDeleted=true; then they come with `deletedAt` set and `text`/`media` null. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -96,6 +96,7 @@ List stored group messages via GET /v1/messages/group, ordered newest first. Sup
 | `endDate` | string | no | inclusive upper bound (ISO-8601) |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (max 200) |
+| `includeDeleted` | boolean \| "true" \| "false" \| "1" \| "0" | no | Also return deleted messages (deletedAt set, text and media null). Default false. |
 
 ## `messages_unread`
 

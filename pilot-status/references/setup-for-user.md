@@ -49,6 +49,26 @@ one time. Then use it:
 - or the Pilot Status MCP server, https://mcp.pilotstatus.com.br/mcp, with the key in the
   `x-api-key` header.
 
+**No browser? Log in by chat instead.** If you cannot open a web browser, the CLI gets the key
+from a 6-digit code sent to the human's WhatsApp or e-mail, with no API Keys screen. This only
+works while login by chat is turned on for Pilot Status: when it is off, every step answers
+`503 CHAT_LOGIN_DISABLED`; then fall back to the API Keys screen above, opened by the human.
+
+1. *"What is your WhatsApp number (with the country code) or your e-mail? Pilot Status will
+   send you a 6-digit code."* Then run
+   `node scripts/pilot-status.mjs login --code --identifier <number or e-mail>`. It prints a
+   `loginId`.
+2. *"Can you paste the code you just got?"* Then run
+   `echo <code> | node scripts/pilot-status.mjs login --code --login-id <loginId>`.
+3. If it prints `WORKSPACE_SELECTION_REQUIRED`, read the workspace names to the human and
+   ask which ones to use, then run
+   `node scripts/pilot-status.mjs login --code --selection-token <token> --workspace <id1,id2>`.
+   One profile is stored per workspace (`profiles` lists them).
+
+Only a workspace ADMIN or OWNER gets a key (`403 CHAT_LOGIN_NO_WORKSPACE` otherwise). The key
+lasts 30 days; `node scripts/pilot-status.mjs login --renew` adds up to 30 more days, never
+beyond 90 days from when it was created. After that, log in by chat again.
+
 Say: *"Done. From now on I can read and send messages on your number."*
 
 ## 5. Connect a WhatsApp number

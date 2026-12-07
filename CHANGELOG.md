@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.5.0-rc.1 (pre-release)
+
+- Pre-release for the login-by-chat pilot. Not for general use.
+- `pilot-status login --code`: login by chat, no browser (6-digit code via WhatsApp or e-mail).
+- `pilot-status login --renew`: renew chat-login keys.
+
+## Unreleased
+
+- `messages_group` takes `includeDeleted`: deleted group messages come back with `deletedAt`
+  set and `text`/`media` null. Message listings describe `deletedAt`, `forwarded` and
+  `internalMessageId` (the same value as the status webhooks' `internalMessageId`).
+- `group_info` on QR numbers lists participants as `{ participantId, phone, name, isAdmin,
+  isSuperAdmin }` and answers 502 `GROUP_INFO_UNAVAILABLE` when the group cannot be queried.
+
 ## 0.4.1
 
 - `inbox_poll` / `pilot-status inbox`: with a workspace key, name the number with `--number`
