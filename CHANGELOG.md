@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.0
+
+- **Login by chat**, for agents and machines with no browser: `pilot-status login --code` sends a
+  6-digit code to your WhatsApp or e-mail and stores one profile per workspace. Only a workspace
+  ADMIN or OWNER gets a key. Without a terminal it runs in steps (`--identifier`, then `--login-id`
+  with the code on stdin, then `--selection-token` and `--workspace` when there are several).
+- Chat-login keys last 30 days (`--expires-in-days`, 1 to 90). `pilot-status login --renew` adds up
+  to 30 days, never past 90 days from the key's creation. The setup playbook covers this login.
+- `pilot-status <command> --help` (or `-h`) prints the help and never runs the command. Before,
+  `login --help` started a login.
+- `logout` says plainly what it does: a browser login is also revoked; an API key or chat-login key
+  is only forgotten on this machine and keeps working until it expires or you revoke it in the
+  dashboard.
+- New command `dashboard_map`: where things are in the web dashboard (screens, buttons, permissions,
+  error messages, in Portuguese, English and Spanish) and the API endpoint or command that does the
+  same. It calls no endpoint.
+- `messages_group` takes `includeDeleted`: deleted group messages come back with `deletedAt`
+  set and `text`/`media` null. Message listings describe `deletedAt`, `forwarded` and
+  `internalMessageId` (the same value as the status webhooks' `internalMessageId`).
+- `group_info` on QR numbers lists participants as `{ participantId, phone, name, isAdmin,
+  isSuperAdmin }`.
+
 ## 0.4.1
 
 - `inbox_poll` / `pilot-status inbox`: with a workspace key, name the number with `--number`

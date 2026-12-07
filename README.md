@@ -63,6 +63,11 @@ answers `409 WEBHOOK_PAUSED` (reactivate it first).
 Several workspaces: `login --profile <name>` once per workspace, then `--profile <name>` or
 `use <name>`. No browser on the machine: `login --no-browser` and paste back the final URL.
 
+No browser at all: `login --code` logs in with a 6-digit code sent to your WhatsApp or e-mail
+(one profile per workspace where you are ADMIN or OWNER; keys last 30 days, `login --renew`
+adds up to 30 more, never past 90 days from creation). Only while login by chat is on: otherwise
+it answers `503 CHAT_LOGIN_DISABLED`.
+
 Credentials live in the Linux Secret Service when available, otherwise in
 `~/.config/pilot-status/credentials.json` (mode 0600). On macOS the Keychain is opt-in with
 `PILOT_STATUS_CREDENTIALS=keychain`. `pilot-status logout` revokes the login.

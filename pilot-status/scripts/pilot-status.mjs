@@ -6,11 +6,11 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// src/main.ts
+// packages/skill-cli/src/main.ts
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-// src/credentials.ts
+// packages/skill-cli/src/credentials.ts
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -180,10 +180,10 @@ async function withLock(dir, fn, opts = {}) {
   }
 }
 
-// src/cli.ts
+// packages/skill-cli/src/cli.ts
 import { readFileSync as readFileSync3 } from "node:fs";
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Options.js
+// node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -217,7 +217,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Refs.js
+// node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -238,7 +238,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -254,7 +254,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -264,7 +264,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../node_modules/zod/v3/external.js
+// node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -376,7 +376,7 @@ __export(external_exports, {
   void: () => voidType
 });
 
-// ../../node_modules/zod/v3/helpers/util.js
+// node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -510,7 +510,7 @@ var getParsedType = (data) => {
   }
 };
 
-// ../../node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -628,7 +628,7 @@ ZodError.create = (issues) => {
   return error;
 };
 
-// ../../node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
   let message;
   switch (issue.code) {
@@ -731,7 +731,7 @@ var errorMap = (issue, _ctx) => {
 };
 var en_default = errorMap;
 
-// ../../node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -740,7 +740,7 @@ function getErrorMap() {
   return overrideErrorMap;
 }
 
-// ../../node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path2, errorMaps, issueData } = params;
   const fullPath = [...path2, ...issueData.path || []];
@@ -850,14 +850,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path2, key) {
     this._cachedPath = [];
@@ -4305,7 +4305,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -4321,7 +4321,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -4345,7 +4345,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -4391,24 +4391,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -4467,7 +4467,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -4475,12 +4475,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -4488,7 +4488,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -4530,7 +4530,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType = typeof def.value;
   if (parsedType !== "bigint" && parsedType !== "number" && parsedType !== "boolean" && parsedType !== "string") {
@@ -4550,7 +4550,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -4875,7 +4875,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -4927,7 +4927,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -4952,7 +4952,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -4966,7 +4966,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -4976,7 +4976,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -4986,7 +4986,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -5054,7 +5054,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -5086,7 +5086,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -5135,7 +5135,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -5205,7 +5205,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -5224,7 +5224,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -5244,12 +5244,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -5269,7 +5269,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -5297,24 +5297,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -5390,7 +5390,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -5446,7 +5446,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -5508,8 +5508,8 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// src/argv.ts
-var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response"]);
+// packages/skill-cli/src/argv.ts
+var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew"]);
 function parseArgv(argv) {
   const positionals = [];
   const flags = {};
@@ -5527,12 +5527,16 @@ function parseArgv(argv) {
       }
       const name = a.slice(2);
       const next = argv[i + 1];
-      if (!BOOLEAN_FLAGS.has(name) && next !== void 0 && !next.startsWith("--")) {
+      if (!BOOLEAN_FLAGS.has(name) && next !== void 0 && next !== "-h" && !next.startsWith("--")) {
         flags[name] = next;
         i++;
       } else {
         flags[name] = true;
       }
+      continue;
+    }
+    if (a === "-h") {
+      flags.help = true;
       continue;
     }
     if (a === "-y") {
@@ -5548,7 +5552,7 @@ function flagString(flags, name) {
   return typeof v === "string" ? v : void 0;
 }
 
-// ../mcp-tools/dist/lib/api-client.js
+// packages/mcp-tools/dist/lib/api-client.js
 import { createHash } from "node:crypto";
 import { readFileSync as readFileSync2 } from "node:fs";
 function readPackageVersion() {
@@ -5858,7 +5862,7 @@ var ApiClient = class _ApiClient {
   }
 };
 
-// ../mcp-tools/dist/tools/types.js
+// packages/mcp-tools/dist/tools/types.js
 function defineTool(def) {
   return def;
 }
@@ -5874,7 +5878,7 @@ function pickQuery(args, keys) {
 }
 var zBool = external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false", "1", "0"])]).transform((v) => v === true || v === "true" || v === "1");
 
-// ../mcp-tools/dist/tools/shared.js
+// packages/mcp-tools/dist/tools/shared.js
 var isoDateTime = external_exports.string().describe("ISO-8601 date-time, e.g. 2026-06-27T00:00:00Z");
 var UTC_NOTE = " All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.";
 var paginationShape = {
@@ -5888,7 +5892,7 @@ var dateRangeShape = {
 var OAUTH_SECRET_OWNER_NOTE = " OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER \u2014 tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). A classic ps_ API key is not affected by this rule.";
 var OAUTH_SECRET_AUDIT_NOTE = " AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE.";
 
-// ../mcp-tools/dist/tools/messages.js
+// packages/mcp-tools/dist/tools/messages.js
 var AUDIO_DATA_URI_REFUSED_CODE = "MCP_AUDIO_URL_REQUIRED";
 var AUDIO_MEDIA_TYPES = /* @__PURE__ */ new Set(["audio", "voice"]);
 function assertAudioMediaIsUrl(args) {
@@ -6073,13 +6077,14 @@ var messagesGroup = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers)." + UTC_NOTE,
+  description: "List stored group messages via GET /v1/messages/group, ordered newest first. Supports startDate/endDate (ISO-8601) and page/pageSize. Returns empty when the number's privacy mode is RELAY_ONLY. Each inbound message includes a `media` object { provider, id, url, mimeType, fileName }: on META numbers `media.id` is set \u2014 feed it to the media_get tool to download the bytes; on QR Code (unofficial) numbers `media.url` is a direct download link (META media is also mirrored to `url`; Evolution has no `id`). The author of each message is `participantId` (stable, opaque; the same value the webhook sends as participantId; null when unknown), with `participantPhone` and `participantName`; `participantUserId` is the Meta business-scoped user id, official numbers only (null on QR numbers). Each message also has `deletedAt` (ISO, null unless deleted), `forwarded` (boolean) and `internalMessageId` (outbound only: the id of the message we sent, the same value as the status webhooks' data.internalMessageId; null on inbound). Deleted messages are hidden unless includeDeleted=true; then they come with `deletedAt` set and `text`/`media` null." + UTC_NOTE,
   inputSchema: {
     ...dateRangeShape,
-    ...paginationShape
+    ...paginationShape,
+    includeDeleted: zBool.optional().describe("Also return deleted messages (deletedAt set, text and media null). Default false.")
   },
   handler: (client, args) => client.get("/v1/messages/group", {
-    query: pickQuery(args, ["startDate", "endDate", "page", "pageSize"])
+    query: pickQuery(args, ["startDate", "endDate", "page", "pageSize", "includeDeleted"])
   })
 });
 var messagesUnread = defineTool({
@@ -6307,7 +6312,7 @@ var messageTools = [
   serviceWindowGet
 ];
 
-// ../mcp-tools/dist/tools/stories.js
+// packages/mcp-tools/dist/tools/stories.js
 var STORY_FONTS = [
   "system",
   "system_text",
@@ -6378,7 +6383,7 @@ var storyDelete = defineTool({
 });
 var storyTools = [storiesSend, storyGet, storyDelete];
 
-// ../mcp-tools/dist/tools/conversations.js
+// packages/mcp-tools/dist/tools/conversations.js
 var conversationsList = defineTool({
   name: "conversations_list",
   annotations: {
@@ -6398,7 +6403,7 @@ var conversationsList = defineTool({
 });
 var conversationTools = [conversationsList];
 
-// ../mcp-tools/dist/tools/referrals.js
+// packages/mcp-tools/dist/tools/referrals.js
 var AD_NAMES_NOTE = " Ad NAMES: rows also carry `adName`, `adsetName`, `campaignName`, `adsetId`, `campaignId` and `namesResolvedAt`, resolved from Meta's Marketing API and cached \u2014 nested inside `referral` on referrals_list, top-level on each `ads[]` entry of referrals_summary, so a name read at the wrong level looks absent when it is not. When a name is FILLED, use it \u2014 name the campaign in your answer instead of the raw id. When it is null, never invent or guess a campaign name: refer to the ad by `sourceId`, or by the `headline`/`sourceUrl` Meta sends with the click. `namesResolvedAt` is what tells you WHY a name is missing, and its three states need different answers: (a) null = we NEVER RESOLVED this ad \u2014 normally the advertiser has not shared their ad account with Pilot Status yet (or the click just arrived); the fix is for them to add the Pilot Status business PORTFOLIO as a partner with `ads_read` ('view performance') on that ad account in Meta Business Manager, after which the names fill in on their own; (b) set WITH names = resolved, and those names are a SNAPSHOT taken at that instant; (c) set WITHOUT names = we DID ask and Meta returned nothing \u2014 the ad was DELETED, or the grant is still missing or was revoked; do not report this as 'not resolved yet' and do not promise it will resolve, say the ad is unreachable and suggest checking whether it still exists. `sourceId` remains the OPAQUE but STABLE identity of the ad: names are EDITABLE in Meta and can differ between two calls, so never group, key or match ads by name, and never treat a renamed campaign as a new one.";
 var referralsList = defineTool({
   name: "referrals_list",
@@ -6444,7 +6449,7 @@ var referralsSummary = defineTool({
 });
 var referralTools = [referralsList, referralsSummary];
 
-// ../mcp-tools/dist/tools/leads.js
+// packages/mcp-tools/dist/tools/leads.js
 var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
 var leadsList = defineTool({
   name: "leads_list",
@@ -6491,7 +6496,7 @@ var leadsGet = defineTool({
 });
 var leadTools = [leadsList, leadsGet];
 
-// ../mcp-tools/dist/tools/ads.js
+// packages/mcp-tools/dist/tools/ads.js
 var CONFIG_AUTH_NOTE = " Needs the `integrations:manage` permission (workspace ADMIN or OWNER) \u2014 ANALYST and AGENT are refused.";
 var WRITE_NOTE = " This is a WRITE: it changes the workspace's configuration.";
 var LEAD_SCOPE_NOTE = " Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace.";
@@ -6700,7 +6705,7 @@ var adsTools = [
   leadFormsUpdate
 ];
 
-// ../mcp-tools/dist/tools/groups.js
+// packages/mcp-tools/dist/tools/groups.js
 var groupIdParam = external_exports.string().min(1).describe("WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks.");
 var participantsParam = external_exports.array(external_exports.string().min(1)).min(1).describe("WhatsApp participants as phone numbers in E.164 digits");
 function groupPath(groupId, suffix = "") {
@@ -6741,7 +6746,7 @@ var groupInfo = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Fetch a WhatsApp group's info (subject, participants and their roles) via GET /v1/groups/{groupId}. Works for unofficial and Meta Cloud API numbers. On QR numbers each participant is { participantId, phone, name, isAdmin, isSuperAdmin } (participantId = the same value as the webhook participantId; phone in E.164, null when unknown); 502 GROUP_INFO_UNAVAILABLE when the group cannot be queried \u2014 retry later. Official numbers keep { wa_id, user_id, role }. Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam
   },
@@ -6890,7 +6895,7 @@ var groupTools = [
   newslettersList
 ];
 
-// ../mcp-tools/dist/lib/confirm-token.js
+// packages/mcp-tools/dist/lib/confirm-token.js
 import { createHash as createHash2, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 var CONFIRM_TOKEN_ARG = "confirm_token";
 var CONFIRM_TOKEN_TTL_SECONDS = 300;
@@ -7037,7 +7042,7 @@ function defineConfirmedTool(spec) {
   };
 }
 
-// ../mcp-tools/dist/tools/numbers.js
+// packages/mcp-tools/dist/tools/numbers.js
 var PAIRING_CODE_GUIDANCE = "Before requesting a pairing code, ask the person to open WhatsApp \u2192 Linked devices \u2192 Link a device \u2192 Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately together with the seconds left (expiresInSeconds). Never request a new code while the person is typing one \u2014 each new code invalidates the previous.";
 var numbersList = defineTool({
   name: "numbers_list",
@@ -7404,7 +7409,7 @@ var numberTools = [
   numbersSettingsUpdate
 ];
 
-// ../mcp-tools/dist/tools/templates.js
+// packages/mcp-tools/dist/tools/templates.js
 var examplesField = external_exports.record(external_exports.string()).describe('Required. Example values keyed by variable name \u2014 one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example.');
 var BODY_MATRIX = "Template body \u2014 plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT \u2014 media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template \u2014 PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable.";
 var templatesList = defineTool({
@@ -7541,7 +7546,7 @@ var templateTools = [
   templatesDelete
 ];
 
-// ../mcp-tools/dist/tools/flows.js
+// packages/mcp-tools/dist/tools/flows.js
 var FLOW_CATEGORIES = [
   "SIGN_UP",
   "SIGN_IN",
@@ -7853,7 +7858,7 @@ var flowTools = [
   flowsMetaSync
 ];
 
-// ../mcp-tools/dist/tools/branding.js
+// packages/mcp-tools/dist/tools/branding.js
 var hexColor2 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
 var httpsUrl = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
 var brandingGet = defineTool({
@@ -7891,7 +7896,7 @@ var brandingUpsert = defineTool({
 });
 var brandingTools = [brandingGet, brandingUpsert];
 
-// ../mcp-tools/dist/tools/analytics.js
+// packages/mcp-tools/dist/tools/analytics.js
 var analyticsDashboard = defineTool({
   name: "analytics_dashboard",
   annotations: {
@@ -7911,7 +7916,7 @@ var analyticsDashboard = defineTool({
 });
 var analyticsTools = [analyticsDashboard];
 
-// ../mcp-tools/dist/tools/api-keys.js
+// packages/mcp-tools/dist/tools/api-keys.js
 var ZERO_DOWNTIME_NOTE = " The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke).";
 var NUMBER_ZERO_DOWNTIME_NOTE = " The previous default key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke the old one (number_api_key_revoke) or regenerate the default.";
 var apiKeysList = defineTool({
@@ -8034,7 +8039,7 @@ var apiKeyTools = [
   numberApiKeyRevoke
 ];
 
-// ../mcp-tools/dist/tools/subscription.js
+// packages/mcp-tools/dist/tools/subscription.js
 var extraNumbersGet = defineTool({
   name: "subscription_extra_numbers_get",
   annotations: {
@@ -8099,7 +8104,7 @@ var subscriptionTools = [
   extraNumbersCancelScheduled
 ];
 
-// ../mcp-tools/dist/tools/media.js
+// packages/mcp-tools/dist/tools/media.js
 var MCP_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 var MCP_UPLOAD_TOO_LARGE_CODE = "MEDIA_TOO_LARGE";
 function decodedBase64Length(data) {
@@ -8166,7 +8171,7 @@ var mediaUpload = defineTool({
 });
 var mediaTools = [mediaGet, mediaUpload];
 
-// ../mcp-tools/dist/tools/billing.js
+// packages/mcp-tools/dist/tools/billing.js
 function presentFields(args, keys) {
   const body = {};
   for (const key of keys) {
@@ -8211,7 +8216,7 @@ var billingTopupsGet = defineTool({
 });
 var billingTools = [billingCheckout, billingTopupsGet];
 
-// ../mcp-tools/dist/tools/webhooks.js
+// packages/mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
 var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Every message event also carries data.participantId (the contact's opaque id, bare digits) when known; a `from` of the form `<id>@lid` is deprecated \u2014 key contacts by participantId instead.";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
@@ -8400,7 +8405,7 @@ var webhookTools = [
   webhooksRedeliver
 ];
 
-// ../mcp-tools/dist/tools/calls.js
+// packages/mcp-tools/dist/tools/calls.js
 var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id)");
 var callInitiate = defineTool({
   name: "call_initiate",
@@ -8616,7 +8621,7 @@ var callTools = [
   callPermissionRequest
 ];
 
-// ../mcp-tools/dist/tools/chatwoot.js
+// packages/mcp-tools/dist/tools/chatwoot.js
 var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set \u2014 Chatwoot Cloud is not supported)");
 var chatwootGet = defineTool({
   name: "chatwoot_get",
@@ -8778,7 +8783,7 @@ var chatwootTools = [
   chatwootHistoryReplayCancel
 ];
 
-// ../mcp-tools/dist/tools/pricing.js
+// packages/mcp-tools/dist/tools/pricing.js
 var metaPricingGet = defineTool({
   name: "meta_pricing_get",
   annotations: {
@@ -8800,7 +8805,7 @@ var metaPricingGet = defineTool({
 });
 var pricingTools = [metaPricingGet];
 
-// ../mcp-tools/dist/tools/workspace.js
+// packages/mcp-tools/dist/tools/workspace.js
 var assignableRole = external_exports.enum(["ADMIN", "AGENT", "ANALYST"]).describe("Workspace role. OWNER is deliberately absent: becoming owner is an ownership transfer, which only a human dashboard session can do");
 var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). Only meaningful for AGENT/ANALYST \u2014 an ADMIN is workspace-wide by nature");
 var MEMBER_WRITE_NOTE = " Two more 403s apply to every member write: `WORKSPACE_MEMBERSHIP_REQUIRED` (the user behind this token is no longer an active member of the workspace \u2014 the membership is re-read on every request, so a removed or demoted user loses access at once) and `PERMISSION_DENIED` (their workspace role does not allow this action). Neither is retryable: report it instead of trying again.";
@@ -9127,7 +9132,7 @@ var workspaceTools = [
   workspaceTransferOwnership
 ];
 
-// ../mcp-tools/dist/tools/phone-lines.js
+// packages/mcp-tools/dist/tools/phone-lines.js
 import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
 var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
@@ -9382,7 +9387,7 @@ var phoneLineTools = [
   activationAudio
 ];
 
-// ../mcp-tools/dist/tools/workspace-webhooks.js
+// packages/mcp-tools/dist/tools/workspace-webhooks.js
 var WEBHOOKS_PATH = "/v1/workspace/webhooks";
 var WEBHOOK_NOTE = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER)." + UTC_NOTE;
 var NOT_FOUND_NOTE = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
@@ -9541,7 +9546,7 @@ var workspaceWebhookTools = [
   webhookRotateSecret
 ];
 
-// ../mcp-tools/dist/tools/workspaces.js
+// packages/mcp-tools/dist/tools/workspaces.js
 var ACCOUNT_NOTE = " ACCOUNT KEY ONLY: works only when this connection authenticates with a ps_account_ key (x-api-key). An OAuth/connector token, a workspace key or a number key gets 403 ACCOUNT_KEY_REQUIRED \u2014 tell the user to create an account key in Profile \u2192 API instead of retrying." + UTC_NOTE;
 var SECRET_NOTE = " \u26A0\uFE0F The raw `key` is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it is a live credential for the whole workspace. Never repeat it later in the conversation nor write it into a log.";
 var workspaceIdSchema = external_exports.string().min(1).describe("Workspace id (from workspaces_list)");
@@ -9669,7 +9674,7 @@ var workspacesTools = [
   workspaceSharedCardUnlink
 ];
 
-// ../mcp-tools/dist/tools/docs.js
+// packages/mcp-tools/dist/tools/docs.js
 var DOCS_SEARCH_MIN_LIMIT = 1;
 var DOCS_SEARCH_MAX_LIMIT = 20;
 var DOCS_SEARCH_DEFAULT_LIMIT = 5;
@@ -9705,7 +9710,7 @@ var docsSearch = defineTool({
 });
 var docsTools = [docsSearch];
 
-// ../mcp-tools/dist/tools/chats.js
+// packages/mcp-tools/dist/tools/chats.js
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated.");
 var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
@@ -9815,7 +9820,7 @@ var chatTools = [
   chatsUnarchive
 ];
 
-// ../mcp-tools/dist/tools/embed.js
+// packages/mcp-tools/dist/tools/embed.js
 var embedSessionsCreate = defineTool({
   name: "embed_sessions_create",
   annotations: {
@@ -9843,7 +9848,11058 @@ var embedSessionsCreate = defineTool({
 });
 var embedTools = [embedSessionsCreate];
 
-// ../mcp-tools/dist/tools/index.js
+// packages/mcp-tools/dist/generated/dashboard-map.js
+var DASHBOARD_MAP_JSON = `{
+  "schema": 1,
+  "version": "52557e95b5dbc7ae",
+  "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
+  "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
+  "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
+  "redirects": [
+    {
+      "from": "/anuncios",
+      "to": "/ads"
+    },
+    {
+      "from": "/linhas/webhooks",
+      "to": "/workspace-webhooks"
+    },
+    {
+      "from": "/projects",
+      "to": "/numbers"
+    }
+  ],
+  "screens": [
+    {
+      "id": "Ads",
+      "path": "/ads",
+      "authenticated": true,
+      "permission": "analytics:read",
+      "reach": {
+        "from": [
+          "Chat"
+        ],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labelKey": "spa.components.AppSidebar.ads",
+          "labels": {
+            "pt": "An\xFAncios",
+            "en": "Ads",
+            "es": "Anuncios"
+          },
+          "shortcut": "s",
+          "officialNumberOnly": true
+        }
+      },
+      "labels": {
+        "pt": "An\xFAncios",
+        "en": "Ads",
+        "es": "Anuncios"
+      },
+      "dialogs": [
+        {
+          "id": "AdsScreen.unlink_this_ad_account",
+          "level": 1,
+          "titles": {
+            "pt": "Desvincular esta conta de an\xFAncios?",
+            "en": "Unlink this ad account?",
+            "es": "\xBFDesvincular esta cuenta de anuncios?"
+          }
+        },
+        {
+          "id": "LeadFormConfigDialog",
+          "level": 1,
+          "titleKey": "spa.components.leads.config_title",
+          "titles": {
+            "pt": "Configurar {form}",
+            "en": "Configure {form}",
+            "es": "Configurar {form}"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Ads.button:spa.components.leads.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.leads.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "LeadFormConfigDialog"
+        },
+        {
+          "id": "Ads.button:spa.components.leads.saving",
+          "kind": "button",
+          "labelKey": "spa.components.leads.saving",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          },
+          "in": "LeadFormConfigDialog",
+          "permission": "integrations:manage",
+          "v1": [
+            "PUT /v1/lead-pages/[pageLinkId]/forms/[formId]"
+          ],
+          "mcp": [
+            "lead_forms_update"
+          ]
+        },
+        {
+          "id": "Ads.button:spa.components.leads.retry",
+          "kind": "button",
+          "labelKey": "spa.components.leads.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.configure",
+          "kind": "button",
+          "labelKey": "spa.components.leads.configure",
+          "labels": {
+            "pt": "Configurar",
+            "en": "Configure",
+            "es": "Configurar"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.hide_forms",
+          "kind": "button",
+          "labelKey": "spa.components.leads.hide_forms",
+          "labels": {
+            "pt": "Ocultar formul\xE1rios",
+            "en": "Hide forms",
+            "es": "Ocultar formularios"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.resyncing",
+          "kind": "button",
+          "labelKey": "spa.components.leads.resyncing",
+          "labels": {
+            "pt": "Ressincronizando\u2026",
+            "en": "Resyncing\u2026",
+            "es": "Resincronizando\u2026"
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "POST /v1/lead-pages/[pageLinkId]/resync"
+          ],
+          "mcp": [
+            "lead_pages_resync"
+          ]
+        },
+        {
+          "id": "Ads.button:spa.components.leads.unlink",
+          "kind": "button",
+          "labelKey": "spa.components.leads.unlink",
+          "labels": {
+            "pt": "Desligar",
+            "en": "Unlink",
+            "es": "Desvincular"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.components.leads.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.unlinking",
+          "kind": "button",
+          "labelKey": "spa.components.leads.unlinking",
+          "labels": {
+            "pt": "Desligando\u2026",
+            "en": "Unlinking\u2026",
+            "es": "Desvinculando\u2026"
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "DELETE /v1/lead-pages/[pageLinkId]"
+          ],
+          "mcp": [
+            "lead_pages_unlink"
+          ]
+        },
+        {
+          "id": "Ads.button:spa.components.leads.linking",
+          "kind": "button",
+          "labelKey": "spa.components.leads.linking",
+          "labels": {
+            "pt": "Ligando\u2026",
+            "en": "Linking\u2026",
+            "es": "Vinculando\u2026"
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "POST /v1/lead-pages"
+          ],
+          "mcp": [
+            "lead_pages_link"
+          ]
+        },
+        {
+          "id": "Ads.button:spa.components.leads.refresh",
+          "kind": "button",
+          "labelKey": "spa.components.leads.refresh",
+          "labels": {
+            "pt": "Atualizar lista",
+            "en": "Refresh list",
+            "es": "Actualizar lista"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.retry#2",
+          "kind": "button",
+          "labelKey": "spa.components.leads.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.retry#3",
+          "kind": "button",
+          "labelKey": "spa.components.leads.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Ads.link:spa.components.leads.open_conversation",
+          "kind": "link",
+          "labelKey": "spa.components.leads.open_conversation",
+          "labels": {
+            "pt": "Abrir conversa",
+            "en": "Open conversation",
+            "es": "Abrir conversaci\xF3n"
+          },
+          "to": "/chat/:param"
+        },
+        {
+          "id": "Ads.button:spa.components.leads.delete_aria",
+          "kind": "button",
+          "labelKey": "spa.components.leads.delete_aria",
+          "labels": {
+            "pt": "Excluir este lead",
+            "en": "Delete this lead",
+            "es": "Eliminar este lead"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.cancel#3",
+          "kind": "button",
+          "labelKey": "spa.components.leads.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.deleting",
+          "kind": "button",
+          "labelKey": "spa.components.leads.deleting",
+          "labels": {
+            "pt": "Excluindo\u2026",
+            "en": "Deleting\u2026",
+            "es": "Eliminando\u2026"
+          },
+          "permission": "contacts:delete"
+        },
+        {
+          "id": "Ads.button:spa.components.leads.previous",
+          "kind": "button",
+          "labelKey": "spa.components.leads.previous",
+          "labels": {
+            "pt": "Anterior",
+            "en": "Previous",
+            "es": "Anterior"
+          }
+        },
+        {
+          "id": "Ads.button:spa.components.leads.next",
+          "kind": "button",
+          "labelKey": "spa.components.leads.next",
+          "labels": {
+            "pt": "Pr\xF3xima",
+            "en": "Next",
+            "es": "Siguiente"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Ads.submit:spa.pages.Ads.linking",
+          "kind": "submit",
+          "labelKey": "spa.pages.Ads.linking",
+          "labels": {
+            "pt": "Vinculando\u2026",
+            "en": "Linking\u2026",
+            "es": "Vinculando\u2026"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.linking",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.linking",
+          "labels": {
+            "pt": "Vinculando\u2026",
+            "en": "Linking\u2026",
+            "es": "Vinculando\u2026"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.refresh",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.refresh",
+          "labels": {
+            "pt": "Atualizar",
+            "en": "Refresh",
+            "es": "Actualizar"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.accounts_retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.accounts_retry",
+          "labels": {
+            "pt": "Verificar de novo",
+            "en": "Check again",
+            "es": "Verificar de nuevo"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.unlink",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.unlink",
+          "labels": {
+            "pt": "Desvincular",
+            "en": "Unlink",
+            "es": "Desvincular"
+          }
+        },
+        {
+          "id": "Ads.tab:spa.pages.Ads.tab_conversations",
+          "kind": "tab",
+          "labelKey": "spa.pages.Ads.tab_conversations",
+          "labels": {
+            "pt": "Conversas",
+            "en": "Conversations",
+            "es": "Conversaciones"
+          }
+        },
+        {
+          "id": "Ads.tab:spa.pages.Ads.tab_forms",
+          "kind": "tab",
+          "labelKey": "spa.pages.Ads.tab_forms",
+          "labels": {
+            "pt": "Formul\xE1rios",
+            "en": "Forms",
+            "es": "Formularios"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.filter_clear",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.filter_clear",
+          "labels": {
+            "pt": "Ver todos os an\xFAncios",
+            "en": "See all ads",
+            "es": "Ver todos los anuncios"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Ads.button:View last 90 days",
+          "kind": "button",
+          "labels": {
+            "pt": "Ver \xFAltimos 90 dias",
+            "en": "View last 90 days",
+            "es": "Ver \xFAltimos 90 d\xEDas"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.filter_clear#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.filter_clear",
+          "labels": {
+            "pt": "Ver todos os an\xFAncios",
+            "en": "See all ads",
+            "es": "Ver todos los anuncios"
+          }
+        },
+        {
+          "id": "Ads.button:spa.pages.Ads.empty_link_cta",
+          "kind": "button",
+          "labelKey": "spa.pages.Ads.empty_link_cta",
+          "labels": {
+            "pt": "Ver como vincular",
+            "en": "See how to link",
+            "es": "Ver c\xF3mo vincular"
+          }
+        },
+        {
+          "id": "Ads.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "AdsScreen.unlink_this_ad_account"
+        },
+        {
+          "id": "Ads.button:Unlinking\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Desvinculando\u2026",
+            "en": "Unlinking\u2026",
+            "es": "Desvinculando\u2026"
+          },
+          "in": "AdsScreen.unlink_this_ad_account"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.leads.blocker_invalid_placeholders",
+          "messages": {
+            "pt": "Estas marca\xE7\xF5es n\xE3o s\xE3o vari\xE1veis: o nome entre chaves n\xE3o pode ficar vazio nem ter espa\xE7os (ex.: {example}). Corrija ou apague para salvar.",
+            "en": "These are not variables: the name inside the braces cannot be empty or contain spaces (e.g. {example}). Fix or remove them to save.",
+            "es": "Estas marcas no son variables: el nombre entre llaves no puede quedar vac\xEDo ni tener espacios (ej.: {example}). Corr\xEDgelas o b\xF3rralas para guardar."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.config_save_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel salvar. Confira os campos e tente de novo.",
+            "en": "Could not save. Check the fields and try again.",
+            "es": "No se pudo guardar. Revisa los campos e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.delete_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel excluir o lead. Tente de novo.",
+            "en": "Could not delete the lead. Try again.",
+            "es": "No se pudo eliminar el lead. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.forbidden_body",
+          "messages": {
+            "pt": "Ver leads exige acesso ao chat, e ligar P\xE1ginas exige acesso \xE0s integra\xE7\xF5es. Pe\xE7a a um administrador do workspace.",
+            "en": "Viewing leads requires chat access, and linking Pages requires integrations access. Ask a workspace admin.",
+            "es": "Ver leads requiere acceso al chat, y vincular P\xE1ginas requiere acceso a las integraciones. Pide a un administrador del workspace."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.forbidden_title",
+          "messages": {
+            "pt": "Sem acesso aos formul\xE1rios",
+            "en": "No access to forms",
+            "es": "Sin acceso a los formularios"
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.forms_error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar os formul\xE1rios.",
+            "en": "Could not load the forms.",
+            "es": "No se pudieron cargar los formularios."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.link_error_missing_permission",
+          "messages": {
+            "pt": "A P\xE1gina foi compartilhada sem todas as permiss\xF5es necess\xE1rias:",
+            "en": "The Page was shared without all the required permissions:",
+            "es": "La P\xE1gina se comparti\xF3 sin todos los permisos necesarios:"
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.link_error_not_eligible",
+          "messages": {
+            "pt": "Esta P\xE1gina n\xE3o pode ser ligada ainda. Confira o compartilhamento:",
+            "en": "This Page cannot be linked yet. Check the sharing:",
+            "es": "Esta P\xE1gina no se puede vincular todav\xEDa. Revisa el uso compartido:"
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.link_error_unknown",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel ligar a P\xE1gina. Tente de novo em alguns minutos.",
+            "en": "Could not link the Page. Try again in a few minutes.",
+            "es": "No se pudo vincular la P\xE1gina. Int\xE9ntalo de nuevo en unos minutos."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.list_error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar os leads.",
+            "en": "Could not load the leads.",
+            "es": "No se pudieron cargar los leads."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.number_update_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel trocar o n\xFAmero da P\xE1gina.",
+            "en": "Could not change the Page number.",
+            "es": "No se pudo cambiar el n\xFAmero de la P\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.pages_error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar as P\xE1ginas. Isso \xE9 um erro nosso, n\xE3o da sua P\xE1gina.",
+            "en": "Could not load the Pages. This is an error on our side, not on your Page.",
+            "es": "No se pudieron cargar las P\xE1ginas. Es un error nuestro, no de tu P\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.resync_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel ressincronizar.",
+            "en": "Could not resync.",
+            "es": "No se pudo resincronizar."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.status_failed",
+          "messages": {
+            "pt": "Falhou",
+            "en": "Failed",
+            "es": "Fall\xF3"
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.subscription_failed",
+          "messages": {
+            "pt": "Inscri\xE7\xE3o falhou",
+            "en": "Subscription failed",
+            "es": "La suscripci\xF3n fall\xF3"
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.unlink_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel desligar a P\xE1gina.",
+            "en": "Could not unlink the Page.",
+            "es": "No se pudo desvincular la P\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.accounts_error",
+          "messages": {
+            "pt": "Falhamos ao ler o estado da sua conta de an\xFAncios. O problema \xE9 nosso, n\xE3o do seu Gerenciador de Neg\xF3cios: as contagens acima continuam valendo.",
+            "en": "We failed to read the state of your ad account. This one is on us, not on your Business Manager: the counts above still hold.",
+            "es": "Fallamos al leer el estado de tu cuenta publicitaria. El problema es nuestro, no de tu Administrador Comercial: los n\xFAmeros de arriba siguen valiendo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.accounts_error_title",
+          "messages": {
+            "pt": "N\xE3o deu para verificar a conex\xE3o",
+            "en": "Could not check the connection",
+            "es": "No se pudo verificar la conexi\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.copy_failed",
+          "messages": {
+            "pt": "N\xE3o deu para copiar. Selecione o ID e copie na m\xE3o.",
+            "en": "Could not copy. Select the ID and copy it by hand.",
+            "es": "No se pudo copiar. Selecciona el ID y c\xF3pialo a mano."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar os an\xFAncios.",
+            "en": "Could not load the ads.",
+            "es": "No se pudieron cargar los anuncios."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_invalid",
+          "messages": {
+            "pt": "O ID precisa ter a forma act_ seguida de n\xFAmeros, como act_1234567890. Copie o ID do Gerenciador de An\xFAncios da Meta.",
+            "en": "The ID must look like act_ followed by digits, e.g. act_1234567890. Copy it from Meta Ads Manager.",
+            "es": "El ID debe tener la forma act_ seguida de n\xFAmeros, como act_1234567890. C\xF3pialo del Administrador de Anuncios de Meta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_linked_elsewhere",
+          "messages": {
+            "pt": "Esta conta de an\xFAncios j\xE1 est\xE1 vinculada a outro n\xFAmero deste workspace. Troque para aquele n\xFAmero no topo da tela e desvincule-a l\xE1 antes de vincul\xE1-la aqui.",
+            "en": "This ad account is already linked to another number of this workspace. Switch to that number at the top of the screen and unlink it there before linking it here.",
+            "es": "Esta cuenta de anuncios ya est\xE1 vinculada a otro n\xFAmero de este workspace. Cambia a ese n\xFAmero arriba y desvinc\xFAlala all\xED antes de vincularla aqu\xED."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_lookup_unavailable",
+          "messages": {
+            "pt": "N\xE3o deu para confirmar o compartilhamento com a Meta agora. O ID e o acesso podem estar certos \u2014 espere alguns minutos e tente de novo.",
+            "en": "We could not confirm the sharing with Meta right now. The ID and the access may well be fine \u2014 wait a few minutes and try again.",
+            "es": "No se pudo confirmar el acceso compartido con Meta ahora. El ID y el acceso pueden estar bien: espera unos minutos e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_not_configured",
+          "messages": {
+            "pt": "A integra\xE7\xE3o de an\xFAncios n\xE3o est\xE1 configurada nesta instala\xE7\xE3o, ent\xE3o n\xE3o d\xE1 para vincular contas agora. Fale com o suporte; n\xE3o \xE9 nada no seu Gerenciador de Neg\xF3cios.",
+            "en": "The ads integration is not configured in this installation, so accounts cannot be linked right now. Talk to support; nothing is wrong in your Business Manager.",
+            "es": "La integraci\xF3n de anuncios no est\xE1 configurada en esta instalaci\xF3n, as\xED que no se pueden vincular cuentas ahora. Habla con soporte; no es nada de tu Administrador Comercial."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_not_shared",
+          "messages": {
+            "pt": "Essa conta ainda n\xE3o foi compartilhada com o portf\xF3lio da Pilot Status. Pe\xE7a ao anunciante para refazer o passo de parceria no Gerenciador de Neg\xF3cios: adicionar o ID do parceiro acima e marcar a permiss\xE3o Ver desempenho nessa conta de an\xFAncios. Assim que o compartilhamento aparecer, vincule de novo aqui.",
+            "en": "This account has not been shared with the Pilot Status portfolio yet. Ask the advertiser to redo the partnership step in Business Manager: add the partner ID above and check the View performance permission on that ad account. As soon as the sharing lands, link it again here.",
+            "es": "Esta cuenta todav\xEDa no fue compartida con el portafolio de Pilot Status. Pide al anunciante que rehaga el paso de asociaci\xF3n en el Administrador Comercial: agregar el ID de socio de arriba y marcar el permiso Ver rendimiento en esa cuenta publicitaria. En cuanto llegue el acceso compartido, vinc\xFAlala de nuevo aqu\xED."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_error_requires_official",
+          "messages": {
+            "pt": "Contas de an\xFAncios s\xF3 podem ser vinculadas a n\xFAmeros da API Oficial com WABA. Troque para um n\xFAmero oficial e tente de novo.",
+            "en": "Ad accounts can only be linked to official (Cloud API) numbers with a WABA. Switch to an official number and try again.",
+            "es": "Las cuentas de anuncios solo se pueden vincular a n\xFAmeros de la API Oficial con WABA. Cambia a un n\xFAmero oficial e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.link_failed",
+          "messages": {
+            "pt": "N\xE3o deu para vincular a conta. Tente de novo.",
+            "en": "Could not link the account. Try again.",
+            "es": "No se pudo vincular la cuenta. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Ads.unlink_failed",
+          "messages": {
+            "pt": "N\xE3o deu para desvincular a conta. Tente de novo.",
+            "en": "Could not unlink the account. Try again.",
+            "es": "No se pudo desvincular la cuenta. Int\xE9ntalo de nuevo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Analytics",
+      "path": "/analytics",
+      "authenticated": true,
+      "permission": "analytics:read",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Analytics",
+            "en": "Analytics",
+            "es": "Analytics"
+          },
+          "shortcut": "y"
+        }
+      },
+      "labels": {
+        "pt": "Analytics",
+        "en": "Analytics",
+        "es": "Analytics"
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Analytics.button:spa.components.NumberScopeLock.add_number",
+          "kind": "button",
+          "labelKey": "spa.components.NumberScopeLock.add_number",
+          "labels": {
+            "pt": "Adicionar N\xFAmero",
+            "en": "Add Number",
+            "es": "Agregar N\xFAmero"
+          }
+        },
+        {
+          "id": "Analytics.button:spa.pages.Analytics.clear",
+          "kind": "button",
+          "labelKey": "spa.pages.Analytics.clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          }
+        },
+        {
+          "id": "Analytics.submit:spa.pages.Analytics.send_question_to_ai",
+          "kind": "submit",
+          "labelKey": "spa.pages.Analytics.send_question_to_ai",
+          "labels": {
+            "pt": "Enviar pergunta para a I.A.",
+            "en": "Send question to AI",
+            "es": "Enviar pregunta a la IA"
+          },
+          "permission": "analytics:read"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Analytics.failed",
+          "messages": {
+            "pt": "Falhas",
+            "en": "Failed",
+            "es": "Fallido"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Analytics.failures",
+          "messages": {
+            "pt": "Falhas",
+            "en": "Failures",
+            "es": "Fallas"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ApiKeys",
+      "path": "/api-keys",
+      "authenticated": true,
+      "permission": "apikeys:read",
+      "reach": {
+        "from": [
+          "WorkspaceApiKeys"
+        ],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "API Keys",
+            "en": "API Keys",
+            "es": "API Keys"
+          },
+          "shortcut": "k"
+        }
+      },
+      "labels": {
+        "pt": "API Keys",
+        "en": "API Keys",
+        "es": "API Keys"
+      },
+      "dialogs": [
+        {
+          "id": "ApiKeys.regenerate_this_number_s_api_key",
+          "level": 1,
+          "titles": {
+            "pt": "Regenerar a API key deste n\xFAmero?",
+            "en": "Regenerate this number's API key?",
+            "es": "\xBFRegenerar la API key de este n\xFAmero?"
+          }
+        },
+        {
+          "id": "NamedApiKeysPanel.dialog1",
+          "level": 1
+        },
+        {
+          "id": "NamedApiKeysPanel.dialog2",
+          "level": 1
+        },
+        {
+          "id": "RevealKeyDialog",
+          "level": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "ApiKeys.button:Saving...",
+          "kind": "button",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          }
+        },
+        {
+          "id": "ApiKeys.button:spa.components.PanicRevokeKeysButton.trigger_*",
+          "kind": "button",
+          "labelKeyPrefix": "spa.components.PanicRevokeKeysButton.trigger_",
+          "permission": "apikeys:rotate"
+        },
+        {
+          "id": "ApiKeys.button:spa.components.PanicRevokeKeysButton.close",
+          "kind": "button",
+          "labelKey": "spa.components.PanicRevokeKeysButton.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "ApiKeys.button:spa.components.PanicRevokeKeysButton.working",
+          "kind": "button",
+          "labelKey": "spa.components.PanicRevokeKeysButton.working",
+          "labels": {
+            "pt": "Revogando...",
+            "en": "Revoking...",
+            "es": "Revocando..."
+          },
+          "permission": "apikeys:rotate"
+        },
+        {
+          "id": "ApiKeys.button:Saving...#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          }
+        },
+        {
+          "id": "ApiKeys.button:spa.components.RevealKeyDialog.copy",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.copy",
+          "labels": {
+            "pt": "Copiar chave",
+            "en": "Copy key",
+            "es": "Copiar clave"
+          },
+          "in": "RevealKeyDialog"
+        },
+        {
+          "id": "ApiKeys.button:spa.components.RevealKeyDialog.close",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "RevealKeyDialog"
+        },
+        {
+          "id": "ApiKeys.button:Regenerating...",
+          "kind": "button",
+          "labels": {
+            "pt": "Regenerando...",
+            "en": "Regenerating...",
+            "es": "Regenerando..."
+          },
+          "permission": "apikeys:rotate",
+          "v1": [
+            "POST /v1/api-keys/regenerate"
+          ],
+          "mcp": [
+            "api_keys_regenerate"
+          ]
+        },
+        {
+          "id": "ApiKeys.button:Generating...",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerando...",
+            "en": "Generating...",
+            "es": "Generando..."
+          },
+          "permission": "apikeys:rotate",
+          "v1": [
+            "POST /v1/api-keys/regenerate"
+          ],
+          "mcp": [
+            "api_keys_regenerate"
+          ]
+        },
+        {
+          "id": "ApiKeys.button:spa.pages.ApiKeys.load_failed_retry",
+          "kind": "button",
+          "labelKey": "spa.pages.ApiKeys.load_failed_retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "apikeys:read",
+          "v1": [
+            "GET /v1/api-keys"
+          ],
+          "mcp": [
+            "api_keys_list"
+          ]
+        },
+        {
+          "id": "ApiKeys.button:spa.pages.ApiKeys.key",
+          "kind": "button",
+          "labelKey": "spa.pages.ApiKeys.key",
+          "labels": {
+            "pt": "Chave",
+            "en": "Key",
+            "es": "Clave"
+          }
+        },
+        {
+          "id": "ApiKeys.button:spa.pages.ApiKeys.close",
+          "kind": "button",
+          "labelKey": "spa.pages.ApiKeys.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "ApiKeys.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "ApiKeys.regenerate_this_number_s_api_key"
+        },
+        {
+          "id": "ApiKeys.button:Regenerate API key",
+          "kind": "button",
+          "labels": {
+            "pt": "Regenerar API key",
+            "en": "Regenerate API key",
+            "es": "Regenerar API key"
+          },
+          "in": "ApiKeys.regenerate_this_number_s_api_key",
+          "permission": "apikeys:rotate",
+          "v1": [
+            "POST /v1/api-keys/regenerate"
+          ],
+          "mcp": [
+            "api_keys_regenerate"
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.PanicRevokeKeysButton.failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel revogar as chaves.",
+            "en": "Could not revoke the keys.",
+            "es": "No se pudieron revocar las claves."
+          }
+        },
+        {
+          "messageKey": "spa.components.RevealKeyDialog.copy_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar a chave",
+            "en": "Could not copy the key",
+            "es": "No se pudo copiar la clave"
+          }
+        },
+        {
+          "messageKey": "spa.pages.ApiKeys.failed_to_copy_key",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar a chave",
+            "en": "Failed to copy key",
+            "es": "No se pudo copiar la clave"
+          }
+        },
+        {
+          "messageKey": "spa.pages.ApiKeys.failed_to_create_api_key",
+          "messages": {
+            "pt": "Falha ao criar API Key",
+            "en": "Failed to create API Key",
+            "es": "No se pudo crear la API Key"
+          }
+        },
+        {
+          "messageKey": "spa.pages.ApiKeys.load_failed_body",
+          "messages": {
+            "pt": "A busca falhou, ent\xE3o n\xE3o sabemos se este n\xFAmero j\xE1 tem uma API key. N\xE3o gere uma nova antes de recarregar: gerar substitui a chave anterior e derruba a integra\xE7\xE3o que estiver rodando com ela.",
+            "en": "The request failed, so we do not know whether this number already has an API key. Do not generate a new one before reloading: generating replaces the previous key and breaks whatever integration is running on it.",
+            "es": "La b\xFAsqueda fall\xF3, as\xED que no sabemos si este n\xFAmero ya tiene una API key. No generes una nueva antes de recargar: generar reemplaza la clave anterior y rompe la integraci\xF3n que est\xE9 funcionando con ella."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ApiKeys.load_failed_retry",
+          "messages": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.ApiKeys.load_failed_title",
+          "messages": {
+            "pt": "N\xE3o deu para ler a chave deste n\xFAmero",
+            "en": "Could not read this number's key",
+            "es": "No se pudo leer la clave de este n\xFAmero"
+          }
+        }
+      ]
+    },
+    {
+      "id": "AppLayout",
+      "shell": true,
+      "reach": {
+        "from": []
+      },
+      "dialogs": [
+        {
+          "id": "FeedbackModal",
+          "level": 1
+        },
+        {
+          "id": "LogoutConfirmModal",
+          "level": 1,
+          "titleKey": "spa.components.AppSidebar.log_out",
+          "titles": {
+            "pt": "Sair da conta",
+            "en": "Log out",
+            "es": "Cerrar sesi\xF3n"
+          }
+        },
+        {
+          "id": "VerifyPhoneDialog",
+          "level": 1,
+          "titleKey": "spa.components.VerifyPhoneDialog.title",
+          "titles": {
+            "pt": "Verificar seu WhatsApp",
+            "en": "Verify your WhatsApp",
+            "es": "Verifica tu WhatsApp"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "AppLayout.menu:spa.components.AppLayout.no_numbers",
+          "kind": "menu",
+          "labelKey": "spa.components.AppLayout.no_numbers",
+          "labels": {
+            "pt": "Sem n\xFAmeros",
+            "en": "No numbers",
+            "es": "Sin n\xFAmeros"
+          }
+        },
+        {
+          "id": "AppLayout.menu:spa.components.AppLayout.test",
+          "kind": "menu",
+          "labelKey": "spa.components.AppLayout.test",
+          "labels": {
+            "pt": "Teste",
+            "en": "Test",
+            "es": "Prueba"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.AppLayout.search",
+          "kind": "button",
+          "labelKey": "spa.components.AppLayout.search",
+          "labels": {
+            "pt": "Buscar...",
+            "en": "Search...",
+            "es": "Buscar..."
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.BillingDueBanner.go_to_plans",
+          "kind": "button",
+          "labelKey": "spa.components.BillingDueBanner.go_to_plans",
+          "labels": {
+            "pt": "Ir para Planos",
+            "en": "Go to Plans",
+            "es": "Ir a Planes"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.DocsChat.clear_chat",
+          "kind": "button",
+          "labelKey": "spa.components.DocsChat.clear_chat",
+          "labels": {
+            "pt": "Limpar conversa",
+            "en": "Clear chat",
+            "es": "Limpiar conversaci\xF3n"
+          }
+        },
+        {
+          "id": "AppLayout.link:spa.components.FeedbackModal.see_docs",
+          "kind": "link",
+          "labelKey": "spa.components.FeedbackModal.see_docs",
+          "labels": {
+            "pt": "ver docs",
+            "en": "see docs",
+            "es": "ver docs"
+          },
+          "in": "FeedbackModal"
+        },
+        {
+          "id": "AppLayout.submit:spa.components.FeedbackModal.sending",
+          "kind": "submit",
+          "labelKey": "spa.components.FeedbackModal.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "in": "FeedbackModal",
+          "permission": "workspace:read"
+        },
+        {
+          "id": "AppLayout.link:spa.components.FreeLimitWebhooksPausedBanner.view_plans",
+          "kind": "link",
+          "labelKey": "spa.components.FreeLimitWebhooksPausedBanner.view_plans",
+          "labels": {
+            "pt": "Ver planos",
+            "en": "View plans",
+            "es": "Ver planes"
+          },
+          "to": "/plans"
+        },
+        {
+          "id": "AppLayout.submit:spa.components.AppSidebar.logout",
+          "kind": "submit",
+          "labelKey": "spa.components.AppSidebar.logout",
+          "labels": {
+            "pt": "Sair",
+            "en": "Logout",
+            "es": "Cerrar sesi\xF3n"
+          },
+          "in": "LogoutConfirmModal"
+        },
+        {
+          "id": "AppLayout.button:spa.components.AppSidebar.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.AppSidebar.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "LogoutConfirmModal"
+        },
+        {
+          "id": "AppLayout.menu:Docs",
+          "kind": "menu",
+          "text": "Docs"
+        },
+        {
+          "id": "AppLayout.button:spa.components.HotAccountOfferBanner.cta",
+          "kind": "button",
+          "labelKey": "spa.components.HotAccountOfferBanner.cta",
+          "labels": {
+            "pt": "Ver planos",
+            "en": "See plans",
+            "es": "Ver planes"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.HotAccountOfferBanner.close",
+          "kind": "button",
+          "labelKey": "spa.components.HotAccountOfferBanner.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "AppLayout.link:spa.components.MetaPaymentIssueBanner.open_in_meta",
+          "kind": "link",
+          "labelKey": "spa.components.MetaPaymentIssueBanner.open_in_meta",
+          "labels": {
+            "pt": "Abrir na Meta",
+            "en": "Open in Meta",
+            "es": "Abrir en Meta"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.MetaPaymentIssueBanner.hide_numbers",
+          "kind": "button",
+          "labelKey": "spa.components.MetaPaymentIssueBanner.hide_numbers",
+          "labels": {
+            "pt": "Ocultar n\xFAmeros",
+            "en": "Hide numbers",
+            "es": "Ocultar n\xFAmeros"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.MetaPaymentIssueBanner.dismiss",
+          "kind": "button",
+          "labelKey": "spa.components.MetaPaymentIssueBanner.dismiss",
+          "labels": {
+            "pt": "Ocultar aviso",
+            "en": "Hide notice",
+            "es": "Ocultar aviso"
+          }
+        },
+        {
+          "id": "AppLayout.link:spa.components.MetaRoutingIssueBanner.learn_more",
+          "kind": "link",
+          "labelKey": "spa.components.MetaRoutingIssueBanner.learn_more",
+          "labels": {
+            "pt": "Saiba mais sobre o roteamento de conversas",
+            "en": "Learn more about conversation routing",
+            "es": "M\xE1s informaci\xF3n sobre el enrutamiento de conversaciones"
+          }
+        },
+        {
+          "id": "AppLayout.link:spa.components.MetaRoutingIssueBanner.open_business_suite",
+          "kind": "link",
+          "labelKey": "spa.components.MetaRoutingIssueBanner.open_business_suite",
+          "labels": {
+            "pt": "Abrir o Meta Business Suite",
+            "en": "Open Meta Business Suite",
+            "es": "Abrir Meta Business Suite"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.MetaRoutingIssueBanner.dismiss",
+          "kind": "button",
+          "labelKey": "spa.components.MetaRoutingIssueBanner.dismiss",
+          "labels": {
+            "pt": "Ocultar aviso",
+            "en": "Hide notice",
+            "es": "Ocultar aviso"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.NewVersionBanner.reload",
+          "kind": "button",
+          "labelKey": "spa.components.NewVersionBanner.reload",
+          "labels": {
+            "pt": "Recarregar",
+            "en": "Reload",
+            "es": "Recargar"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.NoConnectedNumbersBanner.add_number",
+          "kind": "button",
+          "labelKey": "spa.components.NoConnectedNumbersBanner.add_number",
+          "labels": {
+            "pt": "Adicionar N\xFAmero",
+            "en": "Add Number",
+            "es": "Agregar n\xFAmero"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.NumberScopeLock.add_number",
+          "kind": "button",
+          "labelKey": "spa.components.NumberScopeLock.add_number",
+          "labels": {
+            "pt": "Adicionar N\xFAmero",
+            "en": "Add Number",
+            "es": "Agregar N\xFAmero"
+          }
+        },
+        {
+          "id": "AppLayout.link:spa.components.OtpCodeHelp.support",
+          "kind": "link",
+          "labelKey": "spa.components.OtpCodeHelp.support",
+          "labels": {
+            "pt": "N\xE3o recebi o c\xF3digo",
+            "en": "I didn't get the code",
+            "es": "No recib\xED el c\xF3digo"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.VerifyPhoneDialog.sending",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "AppLayout.button:spa.components.VerifyPhoneDialog.change_number",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.change_number",
+          "labels": {
+            "pt": "Trocar n\xFAmero",
+            "en": "Change number",
+            "es": "Cambiar n\xFAmero"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.VerifyPhoneDialog.resend_code",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.resend_code",
+          "labels": {
+            "pt": "Reenviar c\xF3digo",
+            "en": "Resend code",
+            "es": "Reenviar c\xF3digo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "AppLayout.button:spa.components.VerifyPhoneDialog.verifying",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.verifying",
+          "labels": {
+            "pt": "Verificando...",
+            "en": "Verifying...",
+            "es": "Verificando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "AppLayout.button:spa.components.Spotlight.ask_ai",
+          "kind": "button",
+          "labelKey": "spa.components.Spotlight.ask_ai",
+          "labels": {
+            "pt": "Perguntar \xE0 I.A.",
+            "en": "Ask AI",
+            "es": "Preguntar a la IA"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.Spotlight.copy_ai_answer",
+          "kind": "button",
+          "labelKey": "spa.components.Spotlight.copy_ai_answer",
+          "labels": {
+            "pt": "Copiar resposta da I.A.",
+            "en": "Copy AI answer",
+            "es": "Copiar respuesta de IA"
+          }
+        },
+        {
+          "id": "AppLayout.button:spa.components.VerifyPhoneForAlertsBanner.verify_whatsapp",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneForAlertsBanner.verify_whatsapp",
+          "labels": {
+            "pt": "Verificar WhatsApp",
+            "en": "Verify WhatsApp",
+            "es": "Verificar WhatsApp"
+          }
+        },
+        {
+          "id": "AppLayout.menu:spa.components.WorkspaceSwitcher.create",
+          "kind": "menu",
+          "labelKey": "spa.components.WorkspaceSwitcher.create",
+          "labels": {
+            "pt": "Criar workspace",
+            "en": "Create workspace",
+            "es": "Crear workspace"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.FeedbackModal.failed_to_send_feedback",
+          "messages": {
+            "pt": "Falha ao enviar feedback.",
+            "en": "Failed to send feedback.",
+            "es": "No se pudo enviar el feedback."
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_invalid_number",
+          "messages": {
+            "pt": "N\xFAmero de telefone inv\xE1lido.",
+            "en": "Invalid phone number.",
+            "es": "N\xFAmero de tel\xE9fono inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_number_in_use_mergeable",
+          "messages": {
+            "pt": "Este WhatsApp j\xE1 est\xE1 em outra conta. Voc\xEA pode juntar as duas abaixo.",
+            "en": "This WhatsApp is already on another account. You can merge the two below.",
+            "es": "Este WhatsApp ya est\xE1 en otra cuenta. Puedes unir las dos abajo."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Chat",
+      "path": "/chat",
+      "authenticated": true,
+      "permission": "chat:read",
+      "altPaths": [
+        {
+          "path": "/chat/:conversationId",
+          "permission": "chat:read"
+        }
+      ],
+      "reach": {
+        "from": [
+          "Ads"
+        ],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Chat",
+            "en": "Chat",
+            "es": "Chat"
+          },
+          "shortcut": "c"
+        }
+      },
+      "labels": {
+        "pt": "Chat",
+        "en": "Chat",
+        "es": "Chat"
+      },
+      "dialogs": [
+        {
+          "id": "AttachMenu.attach",
+          "level": 1,
+          "titleKey": "spa.components.chat.Composer.attach",
+          "titles": {
+            "pt": "Anexar",
+            "en": "Attach",
+            "es": "Adjuntar"
+          }
+        },
+        {
+          "id": "ContactCardBubble.shared_contacts",
+          "level": 1,
+          "titles": {
+            "pt": "Contatos compartilhados",
+            "en": "Shared contacts",
+            "es": "Contactos compartidos"
+          }
+        },
+        {
+          "id": "ConversationDangerConfirm.dialog1",
+          "level": 1
+        },
+        {
+          "id": "ConversationInfoPane.dialog1",
+          "level": 1
+        },
+        {
+          "id": "ForwardMessageDialog",
+          "level": 1
+        },
+        {
+          "id": "ListComposerSheet",
+          "level": 1,
+          "titleKey": "spa.components.chat.Composer.list_title",
+          "titles": {
+            "pt": "Mensagem de lista",
+            "en": "List message",
+            "es": "Mensaje de lista"
+          }
+        },
+        {
+          "id": "MobileMessageRow.message_actions",
+          "level": 1,
+          "titleKey": "spa.components.chat.ChatThread.message_actions",
+          "titles": {
+            "pt": "A\xE7\xF5es da mensagem",
+            "en": "Message actions",
+            "es": "Acciones del mensaje"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Chat.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "Chat.button:Decline",
+          "kind": "button",
+          "labels": {
+            "pt": "Recusar",
+            "en": "Decline",
+            "es": "Rechazar"
+          }
+        },
+        {
+          "id": "Chat.button:Answer",
+          "kind": "button",
+          "labels": {
+            "pt": "Atender",
+            "en": "Answer",
+            "es": "Contestar"
+          }
+        },
+        {
+          "id": "Chat.button:Unmute",
+          "kind": "button",
+          "labels": {
+            "pt": "Ativar microfone",
+            "en": "Unmute",
+            "es": "Activar micr\xF3fono"
+          }
+        },
+        {
+          "id": "Chat.button:Hang up",
+          "kind": "button",
+          "labels": {
+            "pt": "Desligar",
+            "en": "Hang up",
+            "es": "Colgar"
+          }
+        },
+        {
+          "id": "Chat.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Chat.button:You",
+          "kind": "button",
+          "labels": {
+            "pt": "Voc\xEA",
+            "en": "You",
+            "es": "T\xFA"
+          }
+        },
+        {
+          "id": "Chat.button:Close search",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar pesquisa",
+            "en": "Close search",
+            "es": "Cerrar b\xFAsqueda"
+          }
+        },
+        {
+          "id": "Chat.button:Go to a date",
+          "kind": "button",
+          "labels": {
+            "pt": "Ir para uma data",
+            "en": "Go to a date",
+            "es": "Ir a una fecha"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.reply",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.reply",
+          "labels": {
+            "pt": "Responder",
+            "en": "Reply",
+            "es": "Responder"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.you",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.you",
+          "labels": {
+            "pt": "Voc\xEA",
+            "en": "You",
+            "es": "T\xFA"
+          }
+        },
+        {
+          "id": "Chat.button:Forward",
+          "kind": "button",
+          "labels": {
+            "pt": "Encaminhar",
+            "en": "Forward",
+            "es": "Reenviar"
+          }
+        },
+        {
+          "id": "Chat.button:Pause",
+          "kind": "button",
+          "labels": {
+            "pt": "Pausar",
+            "en": "Pause",
+            "es": "Pausar"
+          }
+        },
+        {
+          "id": "Chat.button:Velocidade *",
+          "kind": "button",
+          "labelKeyPrefix": "Velocidade "
+        },
+        {
+          "id": "Chat.link:View performance",
+          "kind": "link",
+          "labels": {
+            "pt": "Ver desempenho",
+            "en": "View performance",
+            "es": "Ver rendimiento"
+          },
+          "to": "/ads"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.open_video",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.open_video",
+          "labels": {
+            "pt": "Abrir v\xEDdeo",
+            "en": "Open video",
+            "es": "Abrir video"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.open_image",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.open_image",
+          "labels": {
+            "pt": "Abrir imagem",
+            "en": "Open image",
+            "es": "Abrir imagen"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.back",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Chat.button:Search messages",
+          "kind": "button",
+          "labels": {
+            "pt": "Pesquisar mensagens",
+            "en": "Search messages",
+            "es": "Buscar mensajes"
+          }
+        },
+        {
+          "id": "Chat.button:Call",
+          "kind": "button",
+          "labels": {
+            "pt": "Ligar",
+            "en": "Call",
+            "es": "Llamar"
+          }
+        },
+        {
+          "id": "Chat.button:More options",
+          "kind": "button",
+          "labels": {
+            "pt": "Mais op\xE7\xF5es",
+            "en": "More options",
+            "es": "M\xE1s opciones"
+          }
+        },
+        {
+          "id": "Chat.menu:Starred messages",
+          "kind": "menu",
+          "labels": {
+            "pt": "Mensagens favoritas",
+            "en": "Starred messages",
+            "es": "Mensajes destacados"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ChatThread.retry_load",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ChatThread.retry_load",
+          "labels": {
+            "pt": "Tentar novamente",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.cancel_reply",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.cancel_reply",
+          "labels": {
+            "pt": "Cancelar resposta",
+            "en": "Cancel reply",
+            "es": "Cancelar respuesta"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.send_template",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.send_template",
+          "labels": {
+            "pt": "Enviar template",
+            "en": "Send template",
+            "es": "Enviar plantilla"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.attach",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.attach",
+          "labels": {
+            "pt": "Anexar",
+            "en": "Attach",
+            "es": "Adjuntar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.send",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.send",
+          "labels": {
+            "pt": "Enviar",
+            "en": "Send",
+            "es": "Enviar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.record_voice_message",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.record_voice_message",
+          "labels": {
+            "pt": "Gravar \xE1udio",
+            "en": "Record voice message",
+            "es": "Grabar mensaje de voz"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.resume",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.resume",
+          "labels": {
+            "pt": "Continuar",
+            "en": "Resume",
+            "es": "Reanudar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.send_voice_message",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.send_voice_message",
+          "labels": {
+            "pt": "Enviar \xE1udio",
+            "en": "Send voice message",
+            "es": "Enviar mensaje de voz"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.text",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.text",
+          "labels": {
+            "pt": "Texto",
+            "en": "Text",
+            "es": "Texto"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.send_template#2",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.send_template",
+          "labels": {
+            "pt": "Enviar template",
+            "en": "Send template",
+            "es": "Enviar plantilla"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.list_add_section",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.list_add_section",
+          "labels": {
+            "pt": "Adicionar se\xE7\xE3o",
+            "en": "Add section",
+            "es": "A\xF1adir secci\xF3n"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.list_remove_section",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.list_remove_section",
+          "labels": {
+            "pt": "Remover se\xE7\xE3o",
+            "en": "Remove section",
+            "es": "Quitar secci\xF3n"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.list_remove_row",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.list_remove_row",
+          "labels": {
+            "pt": "Remover linha",
+            "en": "Remove row",
+            "es": "Quitar fila"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.list_add_row",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.list_add_row",
+          "labels": {
+            "pt": "Adicionar linha",
+            "en": "Add row",
+            "es": "A\xF1adir fila"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.cancel#3",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.Composer.list_send",
+          "kind": "button",
+          "labelKey": "spa.components.chat.Composer.list_send",
+          "labels": {
+            "pt": "Enviar lista",
+            "en": "Send list",
+            "es": "Enviar lista"
+          },
+          "in": "ListComposerSheet"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ConversationList.pinned",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ConversationList.pinned",
+          "labels": {
+            "pt": "Fixada",
+            "en": "Pinned",
+            "es": "Fijado"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ConversationList.more_options",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ConversationList.more_options",
+          "labels": {
+            "pt": "Mais op\xE7\xF5es",
+            "en": "More options",
+            "es": "M\xE1s opciones"
+          }
+        },
+        {
+          "id": "Chat.button:Back",
+          "kind": "button",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ConversationList.archived",
+          "kind": "button",
+          "labelKey": "spa.components.chat.ConversationList.archived",
+          "labels": {
+            "pt": "Arquivadas",
+            "en": "Archived",
+            "es": "Archivados"
+          }
+        },
+        {
+          "id": "Chat.button:Close#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "ForwardMessageDialog"
+        },
+        {
+          "id": "Chat.button:Forwarding\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Encaminhando\u2026",
+            "en": "Forwarding\u2026",
+            "es": "Reenviando\u2026"
+          },
+          "in": "ForwardMessageDialog"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaSendPreview.back",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaSendPreview.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Atr\xE1s"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaSendPreview.close",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaSendPreview.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaSendPreview.select_media",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaSendPreview.select_media",
+          "labels": {
+            "pt": "Selecionar m\xEDdia",
+            "en": "Select media",
+            "es": "Seleccionar medios"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaSendPreview.send",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaSendPreview.send",
+          "labels": {
+            "pt": "Enviar",
+            "en": "Send",
+            "es": "Enviar"
+          }
+        },
+        {
+          "id": "Chat.button:Go to message",
+          "kind": "button",
+          "labels": {
+            "pt": "Ir para a mensagem",
+            "en": "Go to message",
+            "es": "Ir al mensaje"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.reply",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.reply",
+          "labels": {
+            "pt": "Responder",
+            "en": "Reply",
+            "es": "Responder"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.forward",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.forward",
+          "labels": {
+            "pt": "Encaminhar",
+            "en": "Forward",
+            "es": "Reenviar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.download",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.download",
+          "labels": {
+            "pt": "Baixar",
+            "en": "Download",
+            "es": "Descargar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.close",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.previous",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.previous",
+          "labels": {
+            "pt": "Anterior",
+            "en": "Previous",
+            "es": "Anterior"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.MediaViewer.next",
+          "kind": "button",
+          "labelKey": "spa.components.chat.MediaViewer.next",
+          "labels": {
+            "pt": "Pr\xF3ximo",
+            "en": "Next",
+            "es": "Siguiente"
+          }
+        },
+        {
+          "id": "Chat.button:click to remove yours",
+          "kind": "button",
+          "labels": {
+            "pt": "clique para remover a sua",
+            "en": "click to remove yours",
+            "es": "clic para quitar la tuya"
+          }
+        },
+        {
+          "id": "Chat.button:Reagir com *",
+          "kind": "button",
+          "labelKeyPrefix": "Reagir com "
+        },
+        {
+          "id": "Chat.button:More reactions",
+          "kind": "button",
+          "labels": {
+            "pt": "Mais rea\xE7\xF5es",
+            "en": "More reactions",
+            "es": "M\xE1s reacciones"
+          }
+        },
+        {
+          "id": "Chat.menu:Reagir com *",
+          "kind": "menu",
+          "labelKeyPrefix": "Reagir com "
+        },
+        {
+          "id": "Chat.menu:More reactions",
+          "kind": "menu",
+          "labels": {
+            "pt": "Mais rea\xE7\xF5es",
+            "en": "More reactions",
+            "es": "M\xE1s reacciones"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.back",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Atr\xE1s"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.choose_country_code",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.choose_country_code",
+          "labels": {
+            "pt": "Escolher o c\xF3digo do pa\xEDs",
+            "en": "Choose country code",
+            "es": "Elegir el c\xF3digo del pa\xEDs"
+          }
+        },
+        {
+          "id": "Chat.button:0",
+          "kind": "button",
+          "text": "0"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.backspace",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.backspace",
+          "labels": {
+            "pt": "Apagar",
+            "en": "Backspace",
+            "es": "Retroceso"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.start_chat",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.start_chat",
+          "labels": {
+            "pt": "Iniciar conversa",
+            "en": "Start chat",
+            "es": "Iniciar chat"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.back#2",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Atr\xE1s"
+          }
+        },
+        {
+          "id": "Chat.button:spa.components.chat.NewChatPanel.start_by_number",
+          "kind": "button",
+          "labelKey": "spa.components.chat.NewChatPanel.start_by_number",
+          "labels": {
+            "pt": "Iniciar por n\xFAmero",
+            "en": "Start by number",
+            "es": "Iniciar por n\xFAmero"
+          }
+        },
+        {
+          "id": "Chat.button:Load more",
+          "kind": "button",
+          "labels": {
+            "pt": "Carregar mais",
+            "en": "Load more",
+            "es": "Cargar m\xE1s"
+          }
+        },
+        {
+          "id": "Chat.button:Close starred messages",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar mensagens favoritas",
+            "en": "Close starred messages",
+            "es": "Cerrar mensajes destacados"
+          }
+        },
+        {
+          "id": "Chat.button:Copied",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Chat.button:Message",
+          "kind": "button",
+          "labels": {
+            "pt": "Conversar",
+            "en": "Message",
+            "es": "Chatear"
+          }
+        },
+        {
+          "id": "Chat.button:View all",
+          "kind": "button",
+          "labels": {
+            "pt": "Ver todos",
+            "en": "View all",
+            "es": "Ver todos"
+          }
+        },
+        {
+          "id": "Chat.button:Message#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Conversar",
+            "en": "Message",
+            "es": "Chatear"
+          },
+          "in": "ContactCardBubble.shared_contacts"
+        },
+        {
+          "id": "Chat.button:Map unavailable",
+          "kind": "button",
+          "labels": {
+            "pt": "Mapa indispon\xEDvel",
+            "en": "Map unavailable",
+            "es": "Mapa no disponible"
+          }
+        },
+        {
+          "id": "Chat.link:Location",
+          "kind": "link",
+          "labels": {
+            "pt": "Localiza\xE7\xE3o",
+            "en": "Location",
+            "es": "Ubicaci\xF3n"
+          }
+        },
+        {
+          "id": "Chat.button:Resending\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Reenviando\u2026",
+            "en": "Resending\u2026",
+            "es": "Reenviando\u2026"
+          }
+        },
+        {
+          "id": "Chat.button:spa.pages.Chat.new_chat",
+          "kind": "button",
+          "labelKey": "spa.pages.Chat.new_chat",
+          "labels": {
+            "pt": "Nova conversa",
+            "en": "New chat",
+            "es": "Nuevo chat"
+          }
+        },
+        {
+          "id": "Chat.button:spa.pages.Chat.close",
+          "kind": "button",
+          "labelKey": "spa.pages.Chat.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.chat.ChatThread.failed_to_copy",
+          "messages": {
+            "pt": "Falha ao copiar",
+            "en": "Failed to copy",
+            "es": "Error al copiar"
+          }
+        },
+        {
+          "messageKey": "spa.components.chat.ChatThread.messages_load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar as mensagens.",
+            "en": "Could not load messages.",
+            "es": "No se pudieron cargar los mensajes."
+          }
+        },
+        {
+          "messageKey": "spa.components.chat.ConversationHeaderMenu.favorite_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel atualizar as favoritas.",
+            "en": "Could not update favorites.",
+            "es": "No se pudieron actualizar los favoritos."
+          }
+        },
+        {
+          "messageKey": "spa.components.chat.ConversationList.organize_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel atualizar a conversa.",
+            "en": "Could not update the chat.",
+            "es": "No se pudo actualizar el chat."
+          }
+        },
+        {
+          "messageKey": "spa.components.leads.status_failed",
+          "messages": {
+            "pt": "Falhou",
+            "en": "Failed",
+            "es": "Fall\xF3"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.failed_to_send",
+          "messages": {
+            "pt": "Falha ao enviar.",
+            "en": "Failed to send.",
+            "es": "Error al enviar."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.failed_to_send_audio",
+          "messages": {
+            "pt": "Falha ao enviar \xE1udio.",
+            "en": "Failed to send audio.",
+            "es": "Error al enviar el audio."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.failed_to_send_media",
+          "messages": {
+            "pt": "Falha ao enviar m\xEDdia.",
+            "en": "Failed to send media.",
+            "es": "No se pudo enviar el archivo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.failed_to_send_template",
+          "messages": {
+            "pt": "Falha ao enviar template.",
+            "en": "Failed to send template.",
+            "es": "No se pudo enviar la plantilla."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.failed_to_start_chat",
+          "messages": {
+            "pt": "Falha ao iniciar conversa.",
+            "en": "Failed to start chat.",
+            "es": "Error al iniciar el chat."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chat.list_invalid_after_variables",
+          "messages": {
+            "pt": "A lista deste template ficou inv\xE1lida com os valores enviados: {field} ficou com {actual} caracteres (limite {limit}). Encurte o texto do template ou o valor da vari\xE1vel.",
+            "en": "This template''s list became invalid with the values sent: {field} is {actual} characters (limit {limit}). Shorten the template text or the variable value.",
+            "es": "La lista de esta plantilla qued\xF3 inv\xE1lida con los valores enviados: {field} tiene {actual} caracteres (l\xEDmite {limit}). Acorta el texto de la plantilla o el valor de la variable."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Chatwoot",
+      "path": "/chatwoot",
+      "authenticated": true,
+      "permission": "integrations:manage",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Chatwoot",
+            "en": "Chatwoot",
+            "es": "Chatwoot"
+          },
+          "shortcut": "g"
+        }
+      },
+      "labels": {
+        "pt": "Chatwoot",
+        "en": "Chatwoot",
+        "es": "Chatwoot"
+      },
+      "dialogs": [
+        {
+          "id": "ChatwootForNumber.disconnect_chatwoot",
+          "level": 1,
+          "titles": {
+            "pt": "Desconectar Chatwoot?",
+            "en": "Disconnect Chatwoot?",
+            "es": "\xBFDesconectar Chatwoot?"
+          }
+        },
+        {
+          "id": "HistorySyncCard.confirmTitle",
+          "level": 1,
+          "titleKey": "spa.pages.Chatwoot.historySync.confirmTitle",
+          "titles": {
+            "pt": "Sincronizar hist\xF3rico p/ Chatwoot?",
+            "en": "Sync history to Chatwoot?",
+            "es": "\xBFSincronizar historial a Chatwoot?"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Chatwoot.button:Copied",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Chatwoot.button:hide",
+          "kind": "button",
+          "labels": {
+            "pt": "ocultar",
+            "en": "hide",
+            "es": "ocultar"
+          }
+        },
+        {
+          "id": "Chatwoot.button:Copied#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Chatwoot.button:Testing...",
+          "kind": "button",
+          "labels": {
+            "pt": "Testando...",
+            "en": "Testing...",
+            "es": "Probando..."
+          },
+          "permission": "integrations:manage"
+        },
+        {
+          "id": "Chatwoot.link:View documentation",
+          "kind": "link",
+          "labels": {
+            "pt": "Ver documenta\xE7\xE3o",
+            "en": "View documentation",
+            "es": "Ver documentaci\xF3n"
+          }
+        },
+        {
+          "id": "Chatwoot.button:Copied#3",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.canceling",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.canceling",
+          "labels": {
+            "pt": "Cancelando\u2026",
+            "en": "Canceling\u2026",
+            "es": "Cancelando\u2026"
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "DELETE /v1/chatwoot/history-sync"
+          ],
+          "mcp": [
+            "chatwoot_history_replay_cancel"
+          ]
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.retry",
+          "labels": {
+            "pt": "Tentar novamente",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "POST /v1/chatwoot/history-sync"
+          ],
+          "mcp": [
+            "chatwoot_history_replay"
+          ]
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.window30",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.window30",
+          "labels": {
+            "pt": "30 dias",
+            "en": "30 days",
+            "es": "30 d\xEDas"
+          },
+          "in": "HistorySyncCard.confirmTitle"
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.window90",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.window90",
+          "labels": {
+            "pt": "90 dias",
+            "en": "90 days",
+            "es": "90 d\xEDas"
+          },
+          "in": "HistorySyncCard.confirmTitle"
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "HistorySyncCard.confirmTitle"
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.syncing",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.historySync.syncing",
+          "labels": {
+            "pt": "Sincronizando\u2026",
+            "en": "Syncing\u2026",
+            "es": "Sincronizando\u2026"
+          },
+          "in": "HistorySyncCard.confirmTitle",
+          "permission": "integrations:manage",
+          "v1": [
+            "POST /v1/chatwoot/history-sync"
+          ],
+          "mcp": [
+            "chatwoot_history_replay"
+          ]
+        },
+        {
+          "id": "Chatwoot.link:Open inbox in Chatwoot",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir inbox no Chatwoot",
+            "en": "Open inbox in Chatwoot",
+            "es": "Abrir bandeja en Chatwoot"
+          }
+        },
+        {
+          "id": "Chatwoot.submit:spa.pages.Chatwoot.saving",
+          "kind": "submit",
+          "labelKey": "spa.pages.Chatwoot.saving",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          }
+        },
+        {
+          "id": "Chatwoot.button:Reconnecting...",
+          "kind": "button",
+          "labels": {
+            "pt": "Reconectando...",
+            "en": "Reconnecting...",
+            "es": "Reconectando..."
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "PATCH /v1/chatwoot"
+          ],
+          "mcp": [
+            "chatwoot_update"
+          ]
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.disconnecting",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.disconnecting",
+          "labels": {
+            "pt": "Desconectando...",
+            "en": "Disconnecting...",
+            "es": "Desconectando..."
+          }
+        },
+        {
+          "id": "Chatwoot.button:Applying...",
+          "kind": "button",
+          "labels": {
+            "pt": "Aplicando...",
+            "en": "Applying...",
+            "es": "Aplicando..."
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "PATCH /v1/chatwoot"
+          ],
+          "mcp": [
+            "chatwoot_update"
+          ]
+        },
+        {
+          "id": "Chatwoot.button:Reconnecting...#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Reconectando...",
+            "en": "Reconnecting...",
+            "es": "Reconectando..."
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "PATCH /v1/chatwoot"
+          ],
+          "mcp": [
+            "chatwoot_update"
+          ]
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.disconnecting#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.disconnecting",
+          "labels": {
+            "pt": "Desconectando...",
+            "en": "Disconnecting...",
+            "es": "Desconectando..."
+          }
+        },
+        {
+          "id": "Chatwoot.button:Hide token",
+          "kind": "button",
+          "labels": {
+            "pt": "Ocultar token",
+            "en": "Hide token",
+            "es": "Ocultar token"
+          }
+        },
+        {
+          "id": "Chatwoot.link:Open the tokens page in my Chatwoot",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir a p\xE1gina de tokens no meu Chatwoot",
+            "en": "Open the tokens page in my Chatwoot",
+            "es": "Abrir la p\xE1gina de tokens en mi Chatwoot"
+          }
+        },
+        {
+          "id": "Chatwoot.button:Testing...#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Testando...",
+            "en": "Testing...",
+            "es": "Probando..."
+          },
+          "permission": "integrations:manage",
+          "v1": [
+            "POST /v1/chatwoot/test"
+          ],
+          "mcp": [
+            "chatwoot_test"
+          ]
+        },
+        {
+          "id": "Chatwoot.submit:spa.pages.Chatwoot.saving#2",
+          "kind": "submit",
+          "labelKey": "spa.pages.Chatwoot.saving",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          }
+        },
+        {
+          "id": "Chatwoot.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "ChatwootForNumber.disconnect_chatwoot"
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.Chatwoot.disconnecting#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Chatwoot.disconnecting",
+          "labels": {
+            "pt": "Desconectando...",
+            "en": "Disconnecting...",
+            "es": "Desconectando..."
+          },
+          "in": "ChatwootForNumber.disconnect_chatwoot",
+          "permission": "integrations:manage",
+          "v1": [
+            "DELETE /v1/chatwoot"
+          ],
+          "mcp": [
+            "chatwoot_disconnect"
+          ]
+        },
+        {
+          "id": "Chatwoot.link:See the step by step in the docs",
+          "kind": "link",
+          "labels": {
+            "pt": "Ver o passo a passo na documenta\xE7\xE3o",
+            "en": "See the step by step in the docs",
+            "es": "Ver el paso a paso en la documentaci\xF3n"
+          }
+        },
+        {
+          "id": "Chatwoot.button:spa.pages.chatwoot.ChatwootFormFields.hide",
+          "kind": "button",
+          "labelKey": "spa.pages.chatwoot.ChatwootFormFields.hide",
+          "labels": {
+            "pt": "Ocultar",
+            "en": "Hide",
+            "es": "Ocultar"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Chatwoot.failed_to_connect_chatwoot",
+          "messages": {
+            "pt": "Falha ao conectar o Chatwoot",
+            "en": "Failed to connect Chatwoot",
+            "es": "Error al conectar Chatwoot"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.failed_to_disconnect_chatwoot",
+          "messages": {
+            "pt": "Falha ao desconectar o Chatwoot",
+            "en": "Failed to disconnect Chatwoot",
+            "es": "No se pudo desconectar Chatwoot"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.failed_to_load_the_chatwoot_integration",
+          "messages": {
+            "pt": "Falha ao carregar a integra\xE7\xE3o Chatwoot.",
+            "en": "Failed to load the Chatwoot integration.",
+            "es": "No se pudo cargar la integraci\xF3n de Chatwoot."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.failed_to_toggle_status",
+          "messages": {
+            "pt": "Falha ao alterar o status",
+            "en": "Failed to toggle status",
+            "es": "No se pudo cambiar el estado"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.historySync.failedLabel",
+          "messages": {
+            "pt": "falharam",
+            "en": "failed",
+            "es": "fallaron"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.historySync.mediaExpiredLabel",
+          "messages": {
+            "pt": "m\xEDdias expiradas",
+            "en": "media expired",
+            "es": "multimedia expirada"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Chatwoot.last_error",
+          "messages": {
+            "pt": "\xDAltimo erro",
+            "en": "Last error",
+            "es": "\xDAltimo error"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Dashboard",
+      "path": "/dashboard",
+      "authenticated": true,
+      "permission": "analytics:read",
+      "reach": {
+        "from": [
+          "InviteAccept",
+          "Login",
+          "OAuthConsent"
+        ],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.components.AppSidebar.dashboard",
+          "labels": {
+            "pt": "Vis\xE3o geral",
+            "en": "Overview",
+            "es": "Visi\xF3n general"
+          },
+          "shortcut": "d"
+        }
+      },
+      "labels": {
+        "pt": "Vis\xE3o geral",
+        "en": "Overview",
+        "es": "Visi\xF3n general"
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Dashboard.button:spa.components.NoConnectedNumbersBanner.add_number",
+          "kind": "button",
+          "labelKey": "spa.components.NoConnectedNumbersBanner.add_number",
+          "labels": {
+            "pt": "Adicionar N\xFAmero",
+            "en": "Add Number",
+            "es": "Agregar n\xFAmero"
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "Flows",
+      "path": "/flows",
+      "authenticated": true,
+      "permission": "templates:read",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Flows",
+            "en": "Flows",
+            "es": "Flows"
+          },
+          "shortcut": "h",
+          "officialNumberOnly": true
+        }
+      },
+      "labels": {
+        "pt": "Flows",
+        "en": "Flows",
+        "es": "Flows"
+      },
+      "dialogs": [
+        {
+          "id": "FlowAiGenerateModal",
+          "level": 1
+        },
+        {
+          "id": "FlowCreateModal",
+          "level": 1
+        },
+        {
+          "id": "FlowPublishDialog",
+          "level": 1,
+          "titles": {
+            "pt": "Publicar Flow",
+            "en": "Publish Flow",
+            "es": "Publicar Flow"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Flows.button:Generate Flow with AI",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerar Flow com I.A.",
+            "en": "Generate Flow with AI",
+            "es": "Generar Flow con I.A."
+          }
+        },
+        {
+          "id": "Flows.button:Create Flow",
+          "kind": "button",
+          "labels": {
+            "pt": "Criar Flow",
+            "en": "Create Flow",
+            "es": "Crear Flow"
+          }
+        },
+        {
+          "id": "Flows.button:Ver os *",
+          "kind": "button",
+          "labelKeyPrefix": "Ver os "
+        },
+        {
+          "id": "Flows.button:Clonar \u201C*",
+          "kind": "button",
+          "labelKeyPrefix": "Clonar \u201C"
+        },
+        {
+          "id": "Flows.button:Publicar \u201C*",
+          "kind": "button",
+          "labelKeyPrefix": "Publicar \u201C"
+        },
+        {
+          "id": "Flows.button:Open the Flow",
+          "kind": "button",
+          "labels": {
+            "pt": "Abrir o Flow",
+            "en": "Open the Flow",
+            "es": "Abrir el Flow"
+          },
+          "in": "FlowAiGenerateModal"
+        },
+        {
+          "id": "Flows.submit:Generating\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Gerando\u2026",
+            "en": "Generating\u2026",
+            "es": "Generando\u2026"
+          },
+          "in": "FlowAiGenerateModal"
+        },
+        {
+          "id": "Flows.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "FlowAiGenerateModal"
+        },
+        {
+          "id": "Flows.submit:Creating\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Criando\u2026",
+            "en": "Creating\u2026",
+            "es": "Creando\u2026"
+          },
+          "in": "FlowCreateModal"
+        },
+        {
+          "id": "Flows.button:Cancel#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "FlowCreateModal"
+        },
+        {
+          "id": "Flows.button:Deprecating\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Descontinuando\u2026",
+            "en": "Deprecating\u2026",
+            "es": "Descontinuando\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Deleting\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Apagando\u2026",
+            "en": "Deleting\u2026",
+            "es": "Eliminando\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Try again",
+          "kind": "button",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Flows.button:Generate a new pair",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerar par novo",
+            "en": "Generate a new pair",
+            "es": "Generar par nuevo"
+          }
+        },
+        {
+          "id": "Flows.button:Import an existing key",
+          "kind": "button",
+          "labels": {
+            "pt": "Importar chave existente",
+            "en": "Import an existing key",
+            "es": "Importar clave existente"
+          }
+        },
+        {
+          "id": "Flows.button:Generating\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "A gerar\u2026",
+            "en": "Generating\u2026",
+            "es": "Generando\u2026"
+          },
+          "permission": "flows:manage",
+          "v1": [
+            "GET /v1/flows/[id]/endpoint"
+          ],
+          "mcp": [
+            "flows_endpoint_get"
+          ]
+        },
+        {
+          "id": "Flows.button:Cancel#3",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Flows.button:Importing\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "A importar\u2026",
+            "en": "Importing\u2026",
+            "es": "Importando\u2026"
+          },
+          "permission": "flows:manage",
+          "v1": [
+            "GET /v1/flows/[id]/endpoint"
+          ],
+          "mcp": [
+            "flows_endpoint_get"
+          ]
+        },
+        {
+          "id": "Flows.button:Saving\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "A gravar\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Registering\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Registrando\u2026",
+            "en": "Registering\u2026",
+            "es": "Registrando\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Take it over anyway",
+          "kind": "button",
+          "labels": {
+            "pt": "Assumir mesmo assim",
+            "en": "Take it over anyway",
+            "es": "Asumir de todos modos"
+          }
+        },
+        {
+          "id": "Flows.button:Cancel#4",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Flows.button:Copied",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Flows.submit:Validating at Meta\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Validando na Meta\u2026",
+            "en": "Validating at Meta\u2026",
+            "es": "Validando en Meta\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Formatar",
+          "kind": "button",
+          "text": "Formatar"
+        },
+        {
+          "id": "Flows.button:Asking Meta\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Pedindo \xE0 Meta\u2026",
+            "en": "Asking Meta\u2026",
+            "es": "Pidiendo a Meta\u2026"
+          }
+        },
+        {
+          "id": "Flows.button:Revoke this link and mint another",
+          "kind": "button",
+          "labels": {
+            "pt": "Revogar este link e gerar outro",
+            "en": "Revoke this link and mint another",
+            "es": "Revocar este enlace y generar otro"
+          }
+        },
+        {
+          "id": "Flows.link:Open in a new tab",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir em outra aba",
+            "en": "Open in a new tab",
+            "es": "Abrir en otra pesta\xF1a"
+          }
+        },
+        {
+          "id": "Flows.submit:Publishing\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Publicando\u2026",
+            "en": "Publishing\u2026",
+            "es": "Publicando\u2026"
+          },
+          "in": "FlowPublishDialog"
+        },
+        {
+          "id": "Flows.button:Cancel#5",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "FlowPublishDialog"
+        },
+        {
+          "id": "Flows.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "FlowPublishDialog"
+        },
+        {
+          "id": "Flows.button:Refresh",
+          "kind": "button",
+          "labels": {
+            "pt": "Atualizar",
+            "en": "Refresh",
+            "es": "Actualizar"
+          }
+        },
+        {
+          "id": "Flows.button:Try again#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Flows.button:Re-pointing\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Reapontando\u2026",
+            "en": "Re-pointing\u2026",
+            "es": "Reapuntando\u2026"
+          },
+          "permission": "flows:manage"
+        },
+        {
+          "id": "Flows.button:Try again#3",
+          "kind": "button",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Flows.button:Previous",
+          "kind": "button",
+          "labels": {
+            "pt": "Anterior",
+            "en": "Previous",
+            "es": "Anterior"
+          }
+        },
+        {
+          "id": "Flows.button:Next",
+          "kind": "button",
+          "labels": {
+            "pt": "Pr\xF3xima",
+            "en": "Next",
+            "es": "Siguiente"
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "InviteAccept",
+      "path": "/invite/:token",
+      "authenticated": false,
+      "params": [
+        "token"
+      ],
+      "reach": {
+        "from": []
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.accepting",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.accepting",
+          "labels": {
+            "pt": "Entrando\u2026",
+            "en": "Joining\u2026",
+            "es": "Entrando\u2026"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.decline",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.decline",
+          "labels": {
+            "pt": "Recusar",
+            "en": "Decline",
+            "es": "Rechazar"
+          }
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.declining",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.declining",
+          "labels": {
+            "pt": "Recusando\u2026",
+            "en": "Declining\u2026",
+            "es": "Rechazando\u2026"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.back",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.go_to_dashboard",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.go_to_dashboard",
+          "labels": {
+            "pt": "Ir para o dashboard",
+            "en": "Go to the dashboard",
+            "es": "Ir al dashboard"
+          }
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.back#2",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.sign_in_other_account",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.sign_in_other_account",
+          "labels": {
+            "pt": "Entrar com outra conta",
+            "en": "Sign in with another account",
+            "es": "Iniciar sesi\xF3n con otra cuenta"
+          }
+        },
+        {
+          "id": "InviteAccept.button:spa.pages.InviteAccept.back#3",
+          "kind": "button",
+          "labelKey": "spa.pages.InviteAccept.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.InviteAccept.error_already_accepted_detail",
+          "messages": {
+            "pt": "Este convite j\xE1 foi aceito. Se voc\xEA j\xE1 faz parte do workspace, \xE9 s\xF3 entrar.",
+            "en": "This invite was already accepted. If you are already in the workspace, just log in.",
+            "es": "Esta invitaci\xF3n ya fue aceptada. Si ya formas parte del workspace, solo inicia sesi\xF3n."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_already_accepted_title",
+          "messages": {
+            "pt": "Convite j\xE1 usado",
+            "en": "Invite already used",
+            "es": "Invitaci\xF3n ya usada"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_email_mismatch_detail",
+          "messages": {
+            "pt": "Este convite foi enviado para um endere\xE7o diferente do da sua sess\xE3o. Saia e entre com a conta convidada.",
+            "en": "This invite was sent to a different address than your session's. Log out and log in with the invited account.",
+            "es": "Esta invitaci\xF3n se envi\xF3 a una direcci\xF3n distinta a la de tu sesi\xF3n. Cierra sesi\xF3n y entra con la cuenta invitada."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_email_mismatch_title",
+          "messages": {
+            "pt": "Convite \xE9 de outro e-mail",
+            "en": "Invite is for another e-mail",
+            "es": "La invitaci\xF3n es de otro correo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_expired_detail",
+          "messages": {
+            "pt": "Convites valem 7 dias. Pe\xE7a a quem te convidou para reenviar \u2014 leva um clique.",
+            "en": "Invites are valid for 7 days. Ask whoever invited you to resend it \u2014 it takes one click.",
+            "es": "Las invitaciones valen 7 d\xEDas. Pide a quien te invit\xF3 que la reenv\xEDe \u2014 lleva un clic."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_expired_title",
+          "messages": {
+            "pt": "Convite expirado",
+            "en": "Invite expired",
+            "es": "Invitaci\xF3n vencida"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_generic_detail",
+          "messages": {
+            "pt": "Tente novamente em instantes ou pe\xE7a um novo convite.",
+            "en": "Try again in a moment or ask for a new invite.",
+            "es": "Int\xE9ntalo de nuevo en unos instantes o pide una nueva invitaci\xF3n."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_generic_title",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel abrir o convite",
+            "en": "Could not open the invite",
+            "es": "No se pudo abrir la invitaci\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_missing_token_detail",
+          "messages": {
+            "pt": "Faltou o c\xF3digo do convite na URL. Abra o link do e-mail inteiro.",
+            "en": "The invite code is missing from the URL. Open the full link from the e-mail.",
+            "es": "Falta el c\xF3digo de la invitaci\xF3n en la URL. Abre el enlace completo del correo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_missing_token_title",
+          "messages": {
+            "pt": "Link incompleto",
+            "en": "Incomplete link",
+            "es": "Enlace incompleto"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_network_detail",
+          "messages": {
+            "pt": "Confira sua conex\xE3o e tente de novo.",
+            "en": "Check your connection and try again.",
+            "es": "Revisa tu conexi\xF3n e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_network_title",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel conectar \xE0 Pilot Status",
+            "en": "Could not reach Pilot Status",
+            "es": "No fue posible conectar con Pilot Status"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_not_found_detail",
+          "messages": {
+            "pt": "Este link n\xE3o existe ou j\xE1 foi substitu\xEDdo por um mais recente. Pe\xE7a um novo convite.",
+            "en": "This link does not exist or was replaced by a newer one. Ask for a new invite.",
+            "es": "Este enlace no existe o fue reemplazado por uno m\xE1s reciente. Pide una nueva invitaci\xF3n."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_not_found_title",
+          "messages": {
+            "pt": "Convite n\xE3o encontrado",
+            "en": "Invite not found",
+            "es": "Invitaci\xF3n no encontrada"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_session_rejected_detail",
+          "messages": {
+            "pt": "Voc\xEA entrou, mas o convite ainda n\xE3o p\xF4de ser aberto com esta sess\xE3o. Tente de novo ou entre com a conta para a qual o convite foi enviado.",
+            "en": "You signed in, but the invite still could not be opened with this session. Try again, or sign in with the account the invite was sent to.",
+            "es": "Iniciaste sesi\xF3n, pero la invitaci\xF3n a\xFAn no se pudo abrir con esta sesi\xF3n. Int\xE9ntalo de nuevo o inicia sesi\xF3n con la cuenta a la que se envi\xF3 la invitaci\xF3n."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_session_rejected_title",
+          "messages": {
+            "pt": "N\xE3o conseguimos confirmar sua sess\xE3o",
+            "en": "We could not confirm your session",
+            "es": "No pudimos confirmar tu sesi\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_timeout_detail",
+          "messages": {
+            "pt": "Confira sua conex\xE3o e tente de novo.",
+            "en": "Check your connection and try again.",
+            "es": "Revisa tu conexi\xF3n e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.InviteAccept.error_timeout_title",
+          "messages": {
+            "pt": "O convite est\xE1 demorando para carregar",
+            "en": "The invite is taking too long to load",
+            "es": "La invitaci\xF3n est\xE1 tardando en cargar"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Login",
+      "path": "/login",
+      "authenticated": false,
+      "reach": {
+        "from": [
+          "AppLayout",
+          "Onboarding",
+          "Privacy",
+          "Profile",
+          "Terms"
+        ]
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Login.button:spa.pages.Login.last_used",
+          "kind": "button",
+          "labelKey": "spa.pages.Login.last_used",
+          "labels": {
+            "pt": "\xDAltimo",
+            "en": "Last used",
+            "es": "\xDAltimo uso"
+          }
+        },
+        {
+          "id": "Login.link:spa.components.OtpCodeHelp.support",
+          "kind": "link",
+          "labelKey": "spa.components.OtpCodeHelp.support",
+          "labels": {
+            "pt": "N\xE3o recebi o c\xF3digo",
+            "en": "I didn't get the code",
+            "es": "No recib\xED el c\xF3digo"
+          }
+        },
+        {
+          "id": "Login.link:spa.pages.Login.back_to_home",
+          "kind": "link",
+          "labelKey": "spa.pages.Login.back_to_home",
+          "labels": {
+            "pt": "Voltar para o in\xEDcio",
+            "en": "Back to home",
+            "es": "Volver al inicio"
+          },
+          "to": "/"
+        },
+        {
+          "id": "Login.button:spa.pages.Login.continue_with_whatsapp",
+          "kind": "button",
+          "labelKey": "spa.pages.Login.continue_with_whatsapp",
+          "labels": {
+            "pt": "Continuar com WhatsApp",
+            "en": "Continue with WhatsApp",
+            "es": "Continuar con WhatsApp"
+          }
+        },
+        {
+          "id": "Login.button:spa.pages.Login.last_used#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Login.last_used",
+          "labels": {
+            "pt": "\xDAltimo",
+            "en": "Last used",
+            "es": "\xDAltimo uso"
+          }
+        },
+        {
+          "id": "Login.button:spa.pages.Login.last_used#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Login.last_used",
+          "labels": {
+            "pt": "\xDAltimo",
+            "en": "Last used",
+            "es": "\xDAltimo uso"
+          }
+        },
+        {
+          "id": "Login.link:spa.pages.Login.terms_of_service",
+          "kind": "link",
+          "labelKey": "spa.pages.Login.terms_of_service",
+          "labels": {
+            "pt": "Termos de Uso",
+            "en": "Terms of Service",
+            "es": "T\xE9rminos de Servicio"
+          },
+          "to": "/terms"
+        },
+        {
+          "id": "Login.link:spa.pages.Login.privacy_policy",
+          "kind": "link",
+          "labelKey": "spa.pages.Login.privacy_policy",
+          "labels": {
+            "pt": "Privacidade",
+            "en": "Privacy Policy",
+            "es": "Pol\xEDtica de privacidad"
+          },
+          "to": "/privacy"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Login.error_signing_in",
+          "messages": {
+            "pt": "Erro ao fazer login",
+            "en": "Error signing in",
+            "es": "Error al iniciar sesi\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Login.failed_to_send_code",
+          "messages": {
+            "pt": "Falha ao enviar o c\xF3digo",
+            "en": "Failed to send code",
+            "es": "No se pudo enviar el c\xF3digo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Login.invalid_or_expired_code",
+          "messages": {
+            "pt": "C\xF3digo inv\xE1lido ou expirado.",
+            "en": "Invalid or expired code.",
+            "es": "C\xF3digo inv\xE1lido o expirado."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Login.social_login_configuration_error_please",
+          "messages": {
+            "pt": "Erro de configura\xE7\xE3o do login social. Tente novamente mais tarde.",
+            "en": "Social login configuration error. Please try again later.",
+            "es": "Error de configuraci\xF3n del inicio de sesi\xF3n social. Int\xE9ntalo de nuevo m\xE1s tarde."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Logs",
+      "path": "/logs",
+      "authenticated": true,
+      "permission": "logs:read:content",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Logs",
+            "en": "Logs",
+            "es": "Logs"
+          },
+          "shortcut": "l"
+        }
+      },
+      "labels": {
+        "pt": "Logs",
+        "en": "Logs",
+        "es": "Logs"
+      },
+      "dialogs": [
+        {
+          "id": "LogDetailModal",
+          "level": 1,
+          "titleKey": "spa.pages.Logs.log_details",
+          "titles": {
+            "pt": "Detalhes do Log",
+            "en": "Log Details",
+            "es": "Detalles del registro"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Logs.button:spa.components.NumberScopeLock.add_number",
+          "kind": "button",
+          "labelKey": "spa.components.NumberScopeLock.add_number",
+          "labels": {
+            "pt": "Adicionar N\xFAmero",
+            "en": "Add Number",
+            "es": "Agregar N\xFAmero"
+          }
+        },
+        {
+          "id": "Logs.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Logs.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.do_you_want_to_resend_this_message",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.do_you_want_to_resend_this_message",
+          "labels": {
+            "pt": "Deseja reenviar essa mensagem?",
+            "en": "Do you want to resend this message?",
+            "es": "\xBFQuieres reenviar este mensaje?"
+          },
+          "in": "LogDetailModal",
+          "permission": "messages:resend",
+          "v1": [
+            "POST /v1/messages/[id]/resend"
+          ],
+          "mcp": [
+            "messages_resend"
+          ]
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:spa.pages.Logs.code_meanings",
+          "kind": "link",
+          "labelKey": "spa.pages.Logs.code_meanings",
+          "labels": {
+            "pt": "Significados dos c\xF3digos",
+            "en": "Code meanings",
+            "es": "Significado de los c\xF3digos"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.result_ai",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.result_ai",
+          "labels": {
+            "pt": "Resultado (I.A.)",
+            "en": "Result (AI)",
+            "es": "Resultado (IA)"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.original",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.original",
+          "labels": {
+            "pt": "Original",
+            "en": "Original",
+            "es": "Original"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:Open attachment",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir anexo",
+            "en": "Open attachment",
+            "es": "Abrir adjunto"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:Open in a new tab",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir em nova aba",
+            "en": "Open in a new tab",
+            "es": "Abrir en una pesta\xF1a nueva"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.button:Refreshing\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Atualizando\u2026",
+            "en": "Refreshing\u2026",
+            "es": "Actualizando\u2026"
+          }
+        },
+        {
+          "id": "Logs.button:Filter by direction",
+          "kind": "button",
+          "labels": {
+            "pt": "Filtrar por dire\xE7\xE3o",
+            "en": "Filter by direction",
+            "es": "Filtrar por direcci\xF3n"
+          }
+        },
+        {
+          "id": "Logs.button:Filter by type",
+          "kind": "button",
+          "labels": {
+            "pt": "Filtrar por tipo",
+            "en": "Filter by type",
+            "es": "Filtrar por tipo"
+          }
+        },
+        {
+          "id": "Logs.button:Filter by origin",
+          "kind": "button",
+          "labels": {
+            "pt": "Filtrar por origem",
+            "en": "Filter by origin",
+            "es": "Filtrar por origen"
+          }
+        },
+        {
+          "id": "Logs.button:Filter by 24h window",
+          "kind": "button",
+          "labels": {
+            "pt": "Filtrar por janela de 24h",
+            "en": "Filter by 24h window",
+            "es": "Filtrar por ventana de 24h"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.clear_filters",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.clear_filters",
+          "labels": {
+            "pt": "Limpar filtros",
+            "en": "Clear filters",
+            "es": "Limpiar filtros"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.yesterday_full_day",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.yesterday_full_day",
+          "labels": {
+            "pt": "Ontem (dia inteiro)",
+            "en": "Yesterday (full day)",
+            "es": "Ayer (d\xEDa completo)"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.today_full_day",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.today_full_day",
+          "labels": {
+            "pt": "Hoje (dia inteiro)",
+            "en": "Today (full day)",
+            "es": "Hoy (d\xEDa completo)"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.clear_range",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.clear_range",
+          "labels": {
+            "pt": "Limpar per\xEDodo",
+            "en": "Clear range",
+            "es": "Limpiar rango"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.resending",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.resending",
+          "labels": {
+            "pt": "Reenviando\u2026",
+            "en": "Resending\u2026",
+            "es": "Reenviando\u2026"
+          },
+          "permission": "messages:resend",
+          "v1": [
+            "POST /v1/messages/[id]/resend"
+          ],
+          "mcp": [
+            "messages_resend"
+          ]
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.canceling",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.canceling",
+          "labels": {
+            "pt": "Cancelando\u2026",
+            "en": "Canceling\u2026",
+            "es": "Cancelando\u2026"
+          },
+          "permission": "messages:cancel_scheduled"
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.load_failed_retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.load_failed_retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.load_failed_retry#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.load_failed_retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.loading",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.loading",
+          "labels": {
+            "pt": "Carregando...",
+            "en": "Loading...",
+            "es": "Cargando..."
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Logs.could_not_load_variables",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar as vari\xE1veis.",
+            "en": "Could not load variables.",
+            "es": "No se pudieron cargar las variables."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.error_canceling",
+          "messages": {
+            "pt": "Erro ao cancelar",
+            "en": "Error canceling",
+            "es": "Error al cancelar"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.error_code",
+          "messages": {
+            "pt": "C\xF3digo do erro",
+            "en": "Error code",
+            "es": "C\xF3digo de error"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.error_resending",
+          "messages": {
+            "pt": "Erro ao reenviar",
+            "en": "Error resending",
+            "es": "Error al reenviar"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.failed",
+          "messages": {
+            "pt": "Falha",
+            "en": "Failed",
+            "es": "Fallido"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.filter_by_error_code",
+          "messages": {
+            "pt": "Filtrar por c\xF3digo de erro",
+            "en": "Filter by error code",
+            "es": "Filtrar por c\xF3digo de error"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.invalid_range_from_must_be_before_to",
+          "messages": {
+            "pt": "O intervalo \xE9 inv\xE1lido: De deve ser antes de At\xE9.",
+            "en": "Invalid range: From must be before To.",
+            "es": "Rango inv\xE1lido: Desde debe ser anterior a Hasta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.load_failed_body",
+          "messages": {
+            "pt": "A busca falhou, ent\xE3o esta tela n\xE3o sabe o que voc\xEA tem. Isto n\xE3o quer dizer que n\xE3o h\xE1 registros no per\xEDodo \u2014 s\xF3 que n\xE3o conseguimos l\xEA-los.",
+            "en": "The request failed, so this screen does not know what you have. It does not mean there are no records in the period \u2014 only that we could not read them.",
+            "es": "La b\xFAsqueda fall\xF3, as\xED que esta pantalla no sabe qu\xE9 tienes. Esto no significa que no haya registros en el per\xEDodo: solo que no pudimos leerlos."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.load_failed_retry",
+          "messages": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.load_failed_title",
+          "messages": {
+            "pt": "N\xE3o deu para carregar os registros",
+            "en": "Could not load the records",
+            "es": "No se pudieron cargar los registros"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.load_more_failed",
+          "messages": {
+            "pt": "N\xE3o deu para carregar mais registros. Os que j\xE1 est\xE3o na tela continuam valendo.",
+            "en": "Could not load more records. The ones already on screen still hold.",
+            "es": "No se pudieron cargar m\xE1s registros. Los que ya est\xE1n en pantalla siguen valiendo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.no_failed_messages_selected",
+          "messages": {
+            "pt": "Nenhuma mensagem com falha selecionada.",
+            "en": "No failed messages selected.",
+            "es": "No hay mensajes fallidos seleccionados."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.no_loaded_logs_match_the_error_code_filt",
+          "messages": {
+            "pt": "Nenhum log carregado corresponde ao filtro de c\xF3digo de erro.",
+            "en": "No loaded logs match the error code filter.",
+            "es": "Ning\xFAn log cargado coincide con el filtro de c\xF3digo de error."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.select_all_visible_scheduled_and_failed",
+          "messages": {
+            "pt": "Selecionar todas as agendadas e falhas vis\xEDveis (respeitando filtros)",
+            "en": "Select all visible scheduled and failed (respects filters)",
+            "es": "Seleccionar todos los programados y fallidos visibles (respeta los filtros)"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Logs.select_all_visible_scheduled_and_failed_2",
+          "messages": {
+            "pt": "Selecionar todas as agendadas e falhas vis\xEDveis",
+            "en": "Select all visible scheduled and failed",
+            "es": "Seleccionar todos los programados y fallidos visibles"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Messages",
+      "path": "/messages",
+      "authenticated": true,
+      "permission": "messages:bulk_send",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labelKey": "spa.components.AppSidebar.message",
+          "labels": {
+            "pt": "Mensagem",
+            "en": "Message",
+            "es": "Mensaje"
+          },
+          "shortcut": "e"
+        }
+      },
+      "labels": {
+        "pt": "Mensagem",
+        "en": "Message",
+        "es": "Mensaje"
+      },
+      "dialogs": [
+        {
+          "id": "Messages.schedule_1_message",
+          "level": 1,
+          "titles": {
+            "pt": "Agendar 1 mensagem?",
+            "en": "Schedule 1 message?",
+            "es": "\xBFProgramar 1 mensaje?"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Messages.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Messages.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.upload_excel_csv",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.upload_excel_csv",
+          "labels": {
+            "pt": "Carregar Excel/CSV",
+            "en": "Upload Excel/CSV",
+            "es": "Subir Excel/CSV"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.download_template",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.download_template",
+          "labels": {
+            "pt": "Baixar modelo",
+            "en": "Download template",
+            "es": "Descargar plantilla"
+          }
+        },
+        {
+          "id": "Messages.menu:spa.pages.Messages.excel_xlsx",
+          "kind": "menu",
+          "labelKey": "spa.pages.Messages.excel_xlsx",
+          "labels": {
+            "pt": "Excel (.xlsx)",
+            "en": "Excel (.xlsx)",
+            "es": "Excel (.xlsx)"
+          }
+        },
+        {
+          "id": "Messages.menu:spa.pages.Messages.csv_csv",
+          "kind": "menu",
+          "labelKey": "spa.pages.Messages.csv_csv",
+          "labels": {
+            "pt": "CSV (.csv)",
+            "en": "CSV (.csv)",
+            "es": "CSV (.csv)"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.clear_list",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.clear_list",
+          "labels": {
+            "pt": "Limpar lista",
+            "en": "Clear list",
+            "es": "Limpiar lista"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.add_column",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.add_column",
+          "labels": {
+            "pt": "Adicionar coluna",
+            "en": "Add column",
+            "es": "Agregar columna"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.remove_column",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.remove_column",
+          "labels": {
+            "pt": "Remover coluna",
+            "en": "Remove column",
+            "es": "Quitar columna"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.test_number_select_one_of_your_numbers_t",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.test_number_select_one_of_your_numbers_t",
+          "labels": {
+            "pt": "N\xFAmero de teste: selecione um n\xFAmero seu para enviar mensagens.",
+            "en": "Test number: select one of your numbers to send messages.",
+            "es": "N\xFAmero de prueba: selecciona uno de tus n\xFAmeros para enviar mensajes."
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.test_number_select_one_of_your_numbers_t#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.test_number_select_one_of_your_numbers_t",
+          "labels": {
+            "pt": "N\xFAmero de teste: selecione um n\xFAmero seu para enviar mensagens.",
+            "en": "Test number: select one of your numbers to send messages.",
+            "es": "N\xFAmero de prueba: selecciona uno de tus n\xFAmeros para enviar mensajes."
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.clear",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.pick_date_and_time_to_schedule",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.pick_date_and_time_to_schedule",
+          "labels": {
+            "pt": "Selecione dia e hor\xE1rio para agendar.",
+            "en": "Pick date and time to schedule.",
+            "es": "Elige fecha y hora para programar."
+          }
+        },
+        {
+          "id": "Messages.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "Messages.schedule_1_message"
+        },
+        {
+          "id": "Messages.button:Agendar *",
+          "kind": "button",
+          "labelKeyPrefix": "Agendar ",
+          "in": "Messages.schedule_1_message",
+          "permission": "messages:send",
+          "v1": [
+            "POST /v1/messages/send"
+          ],
+          "mcp": [
+            "messages_send"
+          ]
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Messages.could_not_download_the_template",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel baixar o modelo.",
+            "en": "Could not download the template.",
+            "es": "No se pudo descargar la plantilla."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Messages.could_not_read_the_file_use_excel_csv_wi",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel ler o arquivo. Use Excel/CSV com colunas name e destinationNumber (E.164).",
+            "en": "Could not read the file. Use Excel/CSV with name and destinationNumber (E.164).",
+            "es": "No se pudo leer el archivo. Usa Excel/CSV con las columnas name y destinationNumber (E.164)."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Messages.failed_to_send",
+          "messages": {
+            "pt": "Falha ao enviar",
+            "en": "Failed to send",
+            "es": "No se pudo enviar"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Messages.invalid_column_name",
+          "messages": {
+            "pt": "Nome de coluna inv\xE1lido.",
+            "en": "Invalid column name.",
+            "es": "Nombre de columna no v\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Messages.send_error_meta_template_not_approved",
+          "messages": {
+            "pt": "Template ainda n\xE3o aprovado pela Meta. Submeta o template para aprova\xE7\xE3o em /templates e aguarde a Meta aprovar antes de enviar por este n\xFAmero.",
+            "en": "Template not yet approved by Meta. Submit the template for approval in /templates and wait for Meta to approve it before sending via this number.",
+            "es": "Plantilla a\xFAn no aprobada por Meta. Env\xEDa la plantilla para aprobaci\xF3n en /templates y espera a que Meta la apruebe antes de enviar por este n\xFAmero."
+          }
+        }
+      ]
+    },
+    {
+      "id": "NoticeLogin",
+      "path": "/a/:token?",
+      "authenticated": false,
+      "params": [
+        "token?"
+      ],
+      "reach": {
+        "from": []
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "NoticeLogin.button:spa.pages.NoticeLogin.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.NoticeLogin.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "NoticeLogin.link:spa.pages.NoticeLogin.go_to_login",
+          "kind": "link",
+          "labelKey": "spa.pages.NoticeLogin.go_to_login",
+          "labels": {
+            "pt": "Ir para o login",
+            "en": "Go to sign in",
+            "es": "Ir al inicio de sesi\xF3n"
+          }
+        },
+        {
+          "id": "NoticeLogin.button:spa.pages.NoticeLogin.continuing",
+          "kind": "button",
+          "labelKey": "spa.pages.NoticeLogin.continuing",
+          "labels": {
+            "pt": "Entrando\u2026",
+            "en": "Signing in\u2026",
+            "es": "Iniciando sesi\xF3n\u2026"
+          }
+        },
+        {
+          "id": "NoticeLogin.link:spa.pages.NoticeLogin.other_account",
+          "kind": "link",
+          "labelKey": "spa.pages.NoticeLogin.other_account",
+          "labels": {
+            "pt": "N\xE3o \xE9 voc\xEA? Entrar com outra conta",
+            "en": "Not you? Sign in with another account",
+            "es": "\xBFNo eres t\xFA? Inicia sesi\xF3n con otra cuenta"
+          }
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "Numbers",
+      "path": "/numbers",
+      "authenticated": true,
+      "permission": "numbers:read",
+      "reach": {
+        "from": [
+          "Logs"
+        ],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.components.AppSidebar.numbers",
+          "labels": {
+            "pt": "N\xFAmeros",
+            "en": "Numbers",
+            "es": "N\xFAmeros"
+          },
+          "shortcut": "n"
+        }
+      },
+      "labels": {
+        "pt": "N\xFAmeros",
+        "en": "Numbers",
+        "es": "N\xFAmeros"
+      },
+      "dialogs": [
+        {
+          "id": "DeleteConfirmModal",
+          "level": 1
+        },
+        {
+          "id": "MetaRecoverPhoneDialog",
+          "level": 1,
+          "titles": {
+            "pt": "J\xE1 conectei, finalizar",
+            "en": "I already connected, finish",
+            "es": "Ya conect\xE9, finalizar"
+          }
+        },
+        {
+          "id": "NumbersCloudApiPinDialog",
+          "level": 1,
+          "titleKey": "spa.pages.Numbers.register_cloud_api_pin_title",
+          "titles": {
+            "pt": "PIN da verifica\xE7\xE3o em duas etapas",
+            "en": "Two-step verification PIN",
+            "es": "PIN de verificaci\xF3n en dos pasos"
+          }
+        },
+        {
+          "id": "NumbersConnectWizard",
+          "level": 1,
+          "titleKey": "spa.pages.Numbers.which_api_do_you_want_to_use",
+          "titles": {
+            "pt": "Qual API deseja usar?",
+            "en": "Which API do you want to use?",
+            "es": "\xBFQu\xE9 API quieres usar?"
+          }
+        },
+        {
+          "id": "OrphanedWebhooksConnectOffer.dialog1",
+          "level": 1
+        },
+        {
+          "id": "RestoreNumberDialog",
+          "level": 1,
+          "titles": {
+            "pt": "Restaurar n\xFAmero?",
+            "en": "Restore number?",
+            "es": "\xBFRestaurar n\xFAmero?"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Numbers.button:spa.components.DeleteConfirmModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "Numbers.button:spa.components.MetaProfilePreviewCard.share",
+          "kind": "button",
+          "labelKey": "spa.components.MetaProfilePreviewCard.share",
+          "labels": {
+            "pt": "Compartilhar",
+            "en": "Share",
+            "es": "Compartir"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.extra_numbers",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.extra_numbers",
+          "labels": {
+            "pt": "N\xFAmeros extras",
+            "en": "Extra numbers",
+            "es": "N\xFAmeros extra"
+          }
+        },
+        {
+          "id": "Numbers.button:Add extra number",
+          "kind": "button",
+          "labels": {
+            "pt": "Adicionar n\xFAmero extra",
+            "en": "Add extra number",
+            "es": "A\xF1adir n\xFAmero extra"
+          },
+          "permission": "billing:read",
+          "v1": [
+            "GET /v1/subscription/extra-numbers"
+          ],
+          "mcp": [
+            "subscription_extra_numbers_get"
+          ]
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.connect_number",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.connect_number",
+          "labels": {
+            "pt": "Conectar N\xFAmero",
+            "en": "Connect Number",
+            "es": "Conectar n\xFAmero"
+          }
+        },
+        {
+          "id": "Numbers.link:spa.pages.PhoneLines.sidebar",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.sidebar",
+          "labels": {
+            "pt": "Linhas telef\xF4nicas",
+            "en": "Phone lines",
+            "es": "L\xEDneas telef\xF3nicas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "Numbers.button:If you already finished connecting in the Facebook window, sync to activate the number here.",
+          "kind": "button",
+          "labels": {
+            "pt": "Se voc\xEA j\xE1 concluiu a conex\xE3o na janela do Facebook, sincronize para ativar o n\xFAmero aqui.",
+            "en": "If you already finished connecting in the Facebook window, sync to activate the number here.",
+            "es": "Si ya completaste la conexi\xF3n en la ventana de Facebook, sincroniza para activar el n\xFAmero aqu\xED."
+          },
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:If WhatsApp already shows 'Platform connected PilotStatus', enter the number to finish.",
+          "kind": "button",
+          "labels": {
+            "pt": "Se o WhatsApp j\xE1 mostra 'Plataforma conectada PilotStatus', informe o n\xFAmero para finalizar.",
+            "en": "If WhatsApp already shows 'Platform connected PilotStatus', enter the number to finish.",
+            "es": "Si WhatsApp ya muestra 'Plataforma conectada PilotStatus', ingresa el n\xFAmero para finalizar."
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.add_connection",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.add_connection",
+          "labels": {
+            "pt": "Adicionar conex\xE3o",
+            "en": "Add connection",
+            "es": "Agregar conexi\xF3n"
+          }
+        },
+        {
+          "id": "Numbers.button:Generate new link",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerar novo link",
+            "en": "Generate new link",
+            "es": "Generar nuevo enlace"
+          },
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copy_number_id",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copy_number_id",
+          "labels": {
+            "pt": "Copiar ID do n\xFAmero",
+            "en": "Copy number ID",
+            "es": "Copiar ID del n\xFAmero"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.edit_name",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.edit_name",
+          "labels": {
+            "pt": "Editar nome",
+            "en": "Edit name",
+            "es": "Editar nombre"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.delete_number",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.delete_number",
+          "labels": {
+            "pt": "Excluir n\xFAmero",
+            "en": "Delete number",
+            "es": "Eliminar n\xFAmero"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.add_connection#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.add_connection",
+          "labels": {
+            "pt": "Adicionar conex\xE3o",
+            "en": "Add connection",
+            "es": "Agregar conexi\xF3n"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.delete_number#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.delete_number",
+          "labels": {
+            "pt": "Excluir n\xFAmero",
+            "en": "Delete number",
+            "es": "Eliminar n\xFAmero"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.extra_charge_paying",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.extra_charge_paying",
+          "labels": {
+            "pt": "Pagando\u2026",
+            "en": "Paying\u2026",
+            "es": "Pagando\u2026"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Numbers.button:Reconnect with Meta",
+          "kind": "button",
+          "labels": {
+            "pt": "Reconectar com a Meta",
+            "en": "Reconnect with Meta",
+            "es": "Reconectar con Meta"
+          },
+          "permission": "numbers:restore",
+          "alsoRequires": [
+            "numbers:read"
+          ],
+          "v1": [
+            "GET /v1/numbers",
+            "GET /v1/numbers/[id]"
+          ],
+          "mcp": [
+            "numbers_get",
+            "numbers_list"
+          ]
+        },
+        {
+          "id": "Numbers.button:Resuming\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Retomando\u2026",
+            "en": "Resuming\u2026",
+            "es": "Reanudando\u2026"
+          },
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.groups",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.groups",
+          "labels": {
+            "pt": "Grupos",
+            "en": "Groups",
+            "es": "Grupos"
+          },
+          "permission": "groups:manage"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.newsletters",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.newsletters",
+          "labels": {
+            "pt": "Newsletters",
+            "en": "Newsletters",
+            "es": "Newsletters"
+          },
+          "permission": "chat:read"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.reconnect",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.reconnect",
+          "labels": {
+            "pt": "Reconectar",
+            "en": "Reconnect",
+            "es": "Reconectar"
+          },
+          "permission": "numbers:connect",
+          "alsoRequires": [
+            "numbers:read",
+            "numbers:restore"
+          ],
+          "v1": [
+            "GET /v1/numbers",
+            "GET /v1/numbers/[id]"
+          ],
+          "mcp": [
+            "numbers_get",
+            "numbers_list"
+          ]
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.delete",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.delete",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.verify_token_2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.verify_token_2",
+          "labels": {
+            "pt": "Verify Token",
+            "en": "Verify Token",
+            "es": "Verify Token"
+          },
+          "permission": "apikeys:reveal"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copied#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.history_sync_in_progress",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.history_sync_in_progress",
+          "labels": {
+            "pt": "Sincronizando...",
+            "en": "Syncing...",
+            "es": "Sincronizando..."
+          },
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:Restore",
+          "kind": "button",
+          "labels": {
+            "pt": "Restaurar",
+            "en": "Restore",
+            "es": "Restaurar"
+          }
+        },
+        {
+          "id": "Numbers.button:Delete permanently",
+          "kind": "button",
+          "labels": {
+            "pt": "Excluir permanentemente",
+            "en": "Delete permanently",
+            "es": "Eliminar permanentemente"
+          },
+          "permission": "numbers:purge"
+        },
+        {
+          "id": "Numbers.button:Register again",
+          "kind": "button",
+          "labels": {
+            "pt": "Registrar de novo",
+            "en": "Register again",
+            "es": "Registrar de nuevo"
+          }
+        },
+        {
+          "id": "Numbers.submit:Registering\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Registrando\u2026",
+            "en": "Registering\u2026",
+            "es": "Registrando\u2026"
+          }
+        },
+        {
+          "id": "Numbers.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.refresh_meta_data",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.refresh_meta_data",
+          "labels": {
+            "pt": "Atualizar dados Meta",
+            "en": "Refresh Meta data",
+            "es": "Actualizar datos de Meta"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.register_cloud_api_hint",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.register_cloud_api_hint",
+          "labels": {
+            "pt": "Registra o n\xFAmero na Cloud API da Meta. Sem isso, a Meta recusa as configura\xE7\xF5es do n\xFAmero (erro 141000).",
+            "en": "Registers the number on Meta's Cloud API. Without it, Meta refuses the number's settings (error 141000).",
+            "es": "Registra el n\xFAmero en la Cloud API de Meta. Sin eso, Meta rechaza la configuraci\xF3n del n\xFAmero (error 141000)."
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.enable_calling_hint",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.enable_calling_hint",
+          "labels": {
+            "pt": "Habilitar chamadas de voz do WhatsApp Business para este n\xFAmero",
+            "en": "Enable WhatsApp Business voice calling for this number",
+            "es": "Habilitar las llamadas de voz de WhatsApp Business para este n\xFAmero"
+          }
+        },
+        {
+          "id": "Numbers.button:Cancel#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "MetaRecoverPhoneDialog"
+        },
+        {
+          "id": "Numbers.submit:Sending\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Enviando\u2026",
+            "en": "Sending\u2026",
+            "es": "Enviando\u2026"
+          },
+          "in": "MetaRecoverPhoneDialog",
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.migrate",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.migrate",
+          "labels": {
+            "pt": "Migrar",
+            "en": "Migrate",
+            "es": "Migrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#4",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#5",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#6",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.select#7",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.select",
+          "labels": {
+            "pt": "Selecionar",
+            "en": "Select",
+            "es": "Seleccionar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#4",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.connecting",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.connecting",
+          "labels": {
+            "pt": "Conectando...",
+            "en": "Connecting...",
+            "es": "Conectando..."
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.submit:spa.pages.Numbers.creating",
+          "kind": "submit",
+          "labelKey": "spa.pages.Numbers.creating",
+          "labels": {
+            "pt": "Criando...",
+            "en": "Creating...",
+            "es": "Creando..."
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.done",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.done",
+          "labels": {
+            "pt": "Concluir",
+            "en": "Done",
+            "es": "Listo"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#5",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.submit:spa.pages.Numbers.migrating",
+          "kind": "submit",
+          "labelKey": "spa.pages.Numbers.migrating",
+          "labels": {
+            "pt": "Migrando...",
+            "en": "Migrating...",
+            "es": "Migrando..."
+          },
+          "in": "NumbersConnectWizard",
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#6",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copy",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.try_fetching_qr_again",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.try_fetching_qr_again",
+          "labels": {
+            "pt": "Tentar obter QR novamente",
+            "en": "Try fetching QR again",
+            "es": "Intentar obtener el QR de nuevo"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.generate_new_qr_code",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.generate_new_qr_code",
+          "labels": {
+            "pt": "Gerar novo QR Code",
+            "en": "Generate new QR Code",
+            "es": "Generar nuevo c\xF3digo QR"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.checking",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.checking",
+          "labels": {
+            "pt": "Verificando...",
+            "en": "Checking...",
+            "es": "Verificando..."
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.remove_number",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.remove_number",
+          "labels": {
+            "pt": "Remover n\xFAmero",
+            "en": "Remove number",
+            "es": "Eliminar n\xFAmero"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#7",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.link_copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.link_copied",
+          "labels": {
+            "pt": "Link copiado!",
+            "en": "Link copied!",
+            "es": "\xA1Enlace copiado!"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.link:spa.pages.Numbers.send_via_whatsapp",
+          "kind": "link",
+          "labelKey": "spa.pages.Numbers.send_via_whatsapp",
+          "labels": {
+            "pt": "Enviar via WhatsApp",
+            "en": "Send via WhatsApp",
+            "es": "Enviar por WhatsApp"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#8",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.upgrade",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.upgrade",
+          "labels": {
+            "pt": "Fazer upgrade",
+            "en": "Upgrade",
+            "es": "Mejorar plan"
+          }
+        },
+        {
+          "id": "Numbers.button:Add extra number#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Adicionar n\xFAmero extra",
+            "en": "Add extra number",
+            "es": "A\xF1adir n\xFAmero extra"
+          }
+        },
+        {
+          "id": "Numbers.button:\u2212",
+          "kind": "button",
+          "text": "\u2212"
+        },
+        {
+          "id": "Numbers.button:+",
+          "kind": "button",
+          "text": "+"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.saving",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.saving",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          }
+        },
+        {
+          "id": "Numbers.button:\u2212#2",
+          "kind": "button",
+          "text": "\u2212"
+        },
+        {
+          "id": "Numbers.button:+#2",
+          "kind": "button",
+          "text": "+"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#4",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.processing",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#9",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "NumbersCloudApiPinDialog"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#5",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "NumbersCloudApiPinDialog"
+        },
+        {
+          "id": "Numbers.submit:spa.pages.Numbers.registering_cloud_api",
+          "kind": "submit",
+          "labelKey": "spa.pages.Numbers.registering_cloud_api",
+          "labels": {
+            "pt": "Registrando...",
+            "en": "Registering...",
+            "es": "Registrando..."
+          },
+          "in": "NumbersCloudApiPinDialog"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#10",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copy_group_id",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copy_group_id",
+          "labels": {
+            "pt": "Copiar ID do grupo",
+            "en": "Copy group ID",
+            "es": "Copiar ID del grupo"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#11",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.copy_newsletter_id",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.copy_newsletter_id",
+          "labels": {
+            "pt": "Copiar ID do newsletter",
+            "en": "Copy newsletter ID",
+            "es": "Copiar ID del newsletter"
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.close#12",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Numbers.submit:spa.pages.Numbers.saving_2",
+          "kind": "submit",
+          "labelKey": "spa.pages.Numbers.saving_2",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          }
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#6",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Numbers.button:Cancel#3",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "RestoreNumberDialog"
+        },
+        {
+          "id": "Numbers.button:Restoring\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Restaurando\u2026",
+            "en": "Restoring\u2026",
+            "es": "Restaurando\u2026"
+          },
+          "in": "RestoreNumberDialog"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.NumberPurgeImpact.failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel contar o que ser\xE1 apagado. Considere que o n\xFAmero e TODO o hist\xF3rico de conversas dele ser\xE3o apagados para sempre.",
+            "en": "Could not count what will be deleted. Assume the number and ALL of its conversation history will be deleted forever.",
+            "es": "No se pudo contar lo que se eliminar\xE1. Considera que el n\xFAmero y TODO su historial de conversaciones se eliminar\xE1n para siempre."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.calling_enable_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel habilitar as chamadas. Tente novamente.",
+            "en": "Could not enable calling. Please try again.",
+            "es": "No se pudieron habilitar las llamadas. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.could_not_copy",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar",
+            "en": "Could not copy",
+            "es": "No se pudo copiar"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.facebook_login_failed_or_was_cancelled",
+          "messages": {
+            "pt": "Login via Facebook falhou ou foi cancelado",
+            "en": "Facebook login failed or was cancelled",
+            "es": "El inicio de sesi\xF3n de Facebook fall\xF3 o se cancel\xF3"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_check_connection",
+          "messages": {
+            "pt": "Falha ao checar conex\xE3o",
+            "en": "Failed to check connection",
+            "es": "No se pudo verificar la conexi\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_connect_number",
+          "messages": {
+            "pt": "Falha ao conectar n\xFAmero",
+            "en": "Failed to connect number",
+            "es": "Error al conectar el n\xFAmero"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_copy_number_id",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar o ID",
+            "en": "Failed to copy ID",
+            "es": "No se pudo copiar el ID"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_create_meta_number",
+          "messages": {
+            "pt": "Falha ao criar n\xFAmero Meta",
+            "en": "Failed to create Meta number",
+            "es": "Error al crear el n\xFAmero de Meta"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_create_number",
+          "messages": {
+            "pt": "Falha ao criar n\xFAmero",
+            "en": "Failed to create number",
+            "es": "Error al crear el n\xFAmero"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_generate_pairing_link",
+          "messages": {
+            "pt": "Falha ao gerar link de pareamento",
+            "en": "Failed to generate pairing link",
+            "es": "No se pudo generar el enlace de vinculaci\xF3n"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_generate_qr_code",
+          "messages": {
+            "pt": "Falha ao gerar QR Code",
+            "en": "Failed to generate QR code",
+            "es": "Error al generar el c\xF3digo QR"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_list_groups",
+          "messages": {
+            "pt": "Falha ao listar grupos",
+            "en": "Failed to list groups",
+            "es": "Error al listar los grupos"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_list_newsletters",
+          "messages": {
+            "pt": "Falha ao listar newsletters",
+            "en": "Failed to list newsletters",
+            "es": "No se pudieron listar los newsletters"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_load_numbers",
+          "messages": {
+            "pt": "Falha ao carregar n\xFAmeros",
+            "en": "Failed to load numbers",
+            "es": "No se pudieron cargar los n\xFAmeros"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_migrate_instance",
+          "messages": {
+            "pt": "Falha ao migrar inst\xE2ncia",
+            "en": "Failed to migrate instance",
+            "es": "Error al migrar la instancia"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_recreate_instance",
+          "messages": {
+            "pt": "Falha ao recriar inst\xE2ncia",
+            "en": "Failed to recreate instance",
+            "es": "No se pudo recrear la instancia"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_refresh_data",
+          "messages": {
+            "pt": "Falha ao atualizar dados",
+            "en": "Failed to refresh data",
+            "es": "No se pudieron actualizar los datos"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_remove_instance",
+          "messages": {
+            "pt": "Falha ao remover inst\xE2ncia",
+            "en": "Failed to remove instance",
+            "es": "No se pudo eliminar la instancia"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_remove_number",
+          "messages": {
+            "pt": "Falha ao remover n\xFAmero",
+            "en": "Failed to remove number",
+            "es": "No se pudo eliminar el n\xFAmero"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_update_extra_numbers",
+          "messages": {
+            "pt": "Falha ao atualizar n\xFAmeros extras.",
+            "en": "Failed to update extra numbers.",
+            "es": "No se pudieron actualizar los n\xFAmeros extra."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.failed_to_update_name",
+          "messages": {
+            "pt": "Falha ao atualizar nome",
+            "en": "Failed to update name",
+            "es": "Error al actualizar el nombre"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.history_sync_failed",
+          "messages": {
+            "pt": "Falha ao iniciar a sincroniza\xE7\xE3o de hist\xF3rico",
+            "en": "Failed to start history sync",
+            "es": "No se pudo iniciar la sincronizaci\xF3n del historial"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.number_exists_but_could_not_create_insta",
+          "messages": {
+            "pt": "N\xFAmero j\xE1 existe mas n\xE3o foi poss\xEDvel criar inst\xE2ncia",
+            "en": "Number exists but could not create instance",
+            "es": "El n\xFAmero existe pero no se pudo crear la instancia"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.qr_expired_click_generate_new_qr",
+          "messages": {
+            "pt": "QR expirado \u2014 clique em \\"Gerar novo QR\\"",
+            "en": "QR expired \u2014 click \\"Generate new QR\\"",
+            "es": "QR expirado \u2014 haz clic en \\"Generar nuevo QR\\""
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.register_cloud_api_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel registrar o n\xFAmero na Cloud API.",
+            "en": "Could not register the number on the Cloud API.",
+            "es": "No se pudo registrar el n\xFAmero en la Cloud API."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.register_cloud_api_pin_invalid",
+          "messages": {
+            "pt": "O PIN tem exatamente 6 d\xEDgitos.",
+            "en": "The PIN has exactly 6 digits.",
+            "es": "El PIN tiene exactamente 6 d\xEDgitos."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.session_expired",
+          "messages": {
+            "pt": "Sess\xE3o expirada",
+            "en": "Session expired",
+            "es": "Sesi\xF3n expirada"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.some_data_could_not_be_loaded_token_miss",
+          "messages": {
+            "pt": "Alguns dados n\xE3o puderam ser carregados (token sem permiss\xE3o ou expirado).",
+            "en": "Some data could not be loaded (token missing permission or expired).",
+            "es": "No se pudieron cargar algunos datos (al token le falta un permiso o expir\xF3)."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.unable_to_send",
+          "messages": {
+            "pt": "Impossibilitado de enviar",
+            "en": "Unable to send",
+            "es": "No se puede enviar"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Numbers.verify_token_load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar o verify token",
+            "en": "Could not load the verify token",
+            "es": "No se pudo cargar el verify token"
+          }
+        }
+      ]
+    },
+    {
+      "id": "OAuthConsent",
+      "path": "/oauth/consent",
+      "authenticated": false,
+      "reach": {
+        "from": []
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "OAuthConsent.button:spa.pages.Login.last_used",
+          "kind": "button",
+          "labelKey": "spa.pages.Login.last_used",
+          "labels": {
+            "pt": "\xDAltimo",
+            "en": "Last used",
+            "es": "\xDAltimo uso"
+          }
+        },
+        {
+          "id": "OAuthConsent.menu:spa.components.WorkspaceSwitcher.create",
+          "kind": "menu",
+          "labelKey": "spa.components.WorkspaceSwitcher.create",
+          "labels": {
+            "pt": "Criar workspace",
+            "en": "Create workspace",
+            "es": "Crear workspace"
+          }
+        },
+        {
+          "id": "OAuthConsent.button:Try again",
+          "kind": "button",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          },
+          "permission": "numbers:read",
+          "alsoRequires": [
+            "workspace:read"
+          ],
+          "v1": [
+            "GET /v1/numbers"
+          ],
+          "mcp": [
+            "numbers_list"
+          ]
+        },
+        {
+          "id": "OAuthConsent.button:Entire workspace",
+          "kind": "button",
+          "labels": {
+            "pt": "Workspace inteiro",
+            "en": "Entire workspace",
+            "es": "Todo el workspace"
+          }
+        },
+        {
+          "id": "OAuthConsent.button:Limit to some numbers",
+          "kind": "button",
+          "labels": {
+            "pt": "Limitar a alguns n\xFAmeros",
+            "en": "Limit to some numbers",
+            "es": "Limitar a algunos n\xFAmeros"
+          }
+        },
+        {
+          "id": "OAuthConsent.button:Specific numbers only",
+          "kind": "button",
+          "labels": {
+            "pt": "Apenas n\xFAmeros espec\xEDficos",
+            "en": "Specific numbers only",
+            "es": "Solo n\xFAmeros espec\xEDficos"
+          }
+        },
+        {
+          "id": "OAuthConsent.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "OAuthConsent.button:Authorizing\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Autorizando\u2026",
+            "en": "Authorizing\u2026",
+            "es": "Autorizando\u2026"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Login.failed_to_send_code",
+          "messages": {
+            "pt": "Falha ao enviar o c\xF3digo",
+            "en": "Failed to send code",
+            "es": "No se pudo enviar el c\xF3digo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Login.invalid_or_expired_code",
+          "messages": {
+            "pt": "C\xF3digo inv\xE1lido ou expirado.",
+            "en": "Invalid or expired code.",
+            "es": "C\xF3digo inv\xE1lido o expirado."
+          }
+        }
+      ]
+    },
+    {
+      "id": "Onboarding",
+      "path": "/onboarding",
+      "authenticated": false,
+      "flags": [
+        "onboardingEnabled"
+      ],
+      "reach": {
+        "from": [
+          "AppLayout"
+        ]
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.sending",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.confirming",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.confirming",
+          "labels": {
+            "pt": "Confirmando...",
+            "en": "Confirming...",
+            "es": "Confirmando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.resend_in",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.resend_in",
+          "labels": {
+            "pt": "Reenviar em {seconds}s",
+            "en": "Resend in {seconds}s",
+            "es": "Reenviar en {seconds}s"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.change_email",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.change_email",
+          "labels": {
+            "pt": "Trocar e-mail",
+            "en": "Change e-mail",
+            "es": "Cambiar correo"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.connect_google",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_google",
+          "labels": {
+            "pt": "Conectar Google",
+            "en": "Connect Google",
+            "es": "Conectar Google"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.components.EmailResolver.connect_github",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_github",
+          "labels": {
+            "pt": "Conectar GitHub",
+            "en": "Connect GitHub",
+            "es": "Conectar GitHub"
+          }
+        },
+        {
+          "id": "Onboarding.link:spa.components.OtpCodeHelp.support",
+          "kind": "link",
+          "labelKey": "spa.components.OtpCodeHelp.support",
+          "labels": {
+            "pt": "N\xE3o recebi o c\xF3digo",
+            "en": "I didn't get the code",
+            "es": "No recib\xED el c\xF3digo"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.components.VerifyPhoneDialog.sending",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.components.VerifyPhoneDialog.change_number",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.change_number",
+          "labels": {
+            "pt": "Trocar n\xFAmero",
+            "en": "Change number",
+            "es": "Cambiar n\xFAmero"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.components.VerifyPhoneDialog.resend_code",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.resend_code",
+          "labels": {
+            "pt": "Reenviar c\xF3digo",
+            "en": "Resend code",
+            "es": "Reenviar c\xF3digo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.components.VerifyPhoneDialog.verifying",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.verifying",
+          "labels": {
+            "pt": "Verificando...",
+            "en": "Verifying...",
+            "es": "Verificando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.pages.Onboarding.logout",
+          "kind": "button",
+          "labelKey": "spa.pages.Onboarding.logout",
+          "labels": {
+            "pt": "Sair",
+            "en": "Log out",
+            "es": "Salir"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.pages.Onboarding.saving",
+          "kind": "button",
+          "labelKey": "spa.pages.Onboarding.saving",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Onboarding.button:spa.pages.Onboarding.continue_with_google",
+          "kind": "button",
+          "labelKey": "spa.pages.Onboarding.continue_with_google",
+          "labels": {
+            "pt": "Vincular Google",
+            "en": "Link Google",
+            "es": "Vincular Google"
+          }
+        },
+        {
+          "id": "Onboarding.button:spa.pages.Onboarding.continue",
+          "kind": "button",
+          "labelKey": "spa.pages.Onboarding.continue",
+          "labels": {
+            "pt": "Continuar",
+            "en": "Continue",
+            "es": "Continuar"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.EmailResolver.error_invalid",
+          "messages": {
+            "pt": "E-mail inv\xE1lido.",
+            "en": "Invalid e-mail.",
+            "es": "Correo inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.EmailResolver.error_unchanged",
+          "messages": {
+            "pt": "Este j\xE1 \xE9 o e-mail da sua conta.",
+            "en": "This is already your account's e-mail.",
+            "es": "Este ya es el correo de tu cuenta."
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_invalid_number",
+          "messages": {
+            "pt": "N\xFAmero de telefone inv\xE1lido.",
+            "en": "Invalid phone number.",
+            "es": "N\xFAmero de tel\xE9fono inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_number_in_use_mergeable",
+          "messages": {
+            "pt": "Este WhatsApp j\xE1 est\xE1 em outra conta. Voc\xEA pode juntar as duas abaixo.",
+            "en": "This WhatsApp is already on another account. You can merge the two below.",
+            "es": "Este WhatsApp ya est\xE1 en otra cuenta. Puedes unir las dos abajo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Onboarding.send_failed_can_continue",
+          "messages": {
+            "pt": "N\xE3o conseguimos enviar o c\xF3digo agora. Voc\xEA pode continuar e confirmamos depois.",
+            "en": "We could not send the code right now. You can continue and we will confirm it later.",
+            "es": "No pudimos enviar el c\xF3digo ahora. Puedes continuar y lo confirmamos despu\xE9s."
+          }
+        }
+      ]
+    },
+    {
+      "id": "PhoneLineDetail",
+      "path": "/linhas/:id",
+      "authenticated": true,
+      "permission": "phone_lines:read",
+      "params": [
+        "id"
+      ],
+      "reach": {
+        "from": [
+          "PhoneLinePurchase",
+          "PhoneLines",
+          "Plans"
+        ]
+      },
+      "dialogs": [
+        {
+          "id": "CancelLineModal",
+          "level": 1
+        },
+        {
+          "id": "DeleteConfirmModal",
+          "level": 1
+        },
+        {
+          "id": "EditLineNameModal",
+          "level": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "PhoneLineDetail.button:spa.components.DeleteConfirmModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.audio_listen",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.audio_listen",
+          "labels": {
+            "pt": "Ouvir",
+            "en": "Listen",
+            "es": "Escuchar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.copy",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.wait_again",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.wait_again",
+          "labels": {
+            "pt": "Esperar de novo",
+            "en": "Wait again",
+            "es": "Esperar de nuevo"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.link:spa.pages.PhoneLines.talk_to_support",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.talk_to_support",
+          "labels": {
+            "pt": "Falar com o suporte",
+            "en": "Talk to support",
+            "es": "Hablar con soporte"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.wait_again#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.wait_again",
+          "labels": {
+            "pt": "Esperar de novo",
+            "en": "Wait again",
+            "es": "Esperar de nuevo"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.canceling_wait",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.canceling_wait",
+          "labels": {
+            "pt": "Cancelando\u2026",
+            "en": "Canceling\u2026",
+            "es": "Cancelando\u2026"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.preparing_line",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.preparing_line",
+          "labels": {
+            "pt": "Preparando a linha\u2026",
+            "en": "Preparing the line\u2026",
+            "es": "Preparando la l\xEDnea\u2026"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.retry#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.cancel_keep",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.cancel_keep",
+          "labels": {
+            "pt": "Manter a linha",
+            "en": "Keep the line",
+            "es": "Conservar la l\xEDnea"
+          },
+          "in": "CancelLineModal"
+        },
+        {
+          "id": "PhoneLineDetail.submit:spa.pages.PhoneLines.processing",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "in": "CancelLineModal",
+          "permission": "phone_lines:cancel",
+          "v1": [
+            "DELETE /v1/phone-lines/[id]"
+          ],
+          "mcp": [
+            "phone_lines_cancel"
+          ]
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.components.ApiCodeSnippet.copy",
+          "kind": "button",
+          "labelKey": "spa.components.ApiCodeSnippet.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.name_cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.name_cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "EditLineNameModal"
+        },
+        {
+          "id": "PhoneLineDetail.submit:spa.pages.PhoneLines.processing#2",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "in": "EditLineNameModal",
+          "permission": "phone_lines:read"
+        },
+        {
+          "id": "PhoneLineDetail.link:spa.pages.PhoneLines.other_unpaid_action",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.other_unpaid_action",
+          "labels": {
+            "pt": "Ver e pagar todas",
+            "en": "See and pay all",
+            "es": "Ver y pagar todas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "PhoneLineDetail.link:spa.pages.PhoneLines.add_balance",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.add_balance",
+          "labels": {
+            "pt": "Adicionar saldo",
+            "en": "Add balance",
+            "es": "Agregar saldo"
+          },
+          "to": "/plans"
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.processing",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.retry#3",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.link:spa.pages.PhoneLines.go_to_lines",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.go_to_lines",
+          "labels": {
+            "pt": "Ir para Linhas",
+            "en": "Go to phone lines",
+            "es": "Ir a L\xEDneas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "PhoneLineDetail.link:spa.pages.PhoneLines.title",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.title",
+          "labels": {
+            "pt": "Linhas",
+            "en": "Phone lines",
+            "es": "L\xEDneas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.edit_name",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.edit_name",
+          "labels": {
+            "pt": "Editar nome",
+            "en": "Edit name",
+            "es": "Editar nombre"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.return_number",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.return_number",
+          "labels": {
+            "pt": "Devolver n\xFAmero",
+            "en": "Return number",
+            "es": "Devolver n\xFAmero"
+          }
+        },
+        {
+          "id": "PhoneLineDetail.button:spa.pages.PhoneLines.undo_cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.undo_cancel",
+          "labels": {
+            "pt": "Desistir do cancelamento",
+            "en": "Undo cancellation",
+            "es": "Deshacer la cancelaci\xF3n"
+          },
+          "permission": "phone_lines:cancel"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.PhoneLines.audio_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar o \xE1udio.",
+            "en": "Could not load the recording.",
+            "es": "No se pudo cargar el audio."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.error_line_not_found",
+          "messages": {
+            "pt": "Linha n\xE3o encontrada.",
+            "en": "Line not found.",
+            "es": "L\xEDnea no encontrada."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.failed_title",
+          "messages": {
+            "pt": "N\xE3o conseguimos capturar a liga\xE7\xE3o",
+            "en": "We could not capture the call",
+            "es": "No pudimos capturar la llamada"
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.pay_line_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel cobrar. Adicione saldo ou confira seu cart\xE3o.",
+            "en": "Could not charge. Add balance or check your card.",
+            "es": "No se pudo cobrar. Agrega saldo o revisa tu tarjeta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.payment_failed_body",
+          "messages": {
+            "pt": "A linha segue funcionando at\xE9 {suspendDate}. Depois disso ela \xE9 suspensa, e o n\xFAmero \xE9 devolvido em {returnDate}.",
+            "en": "The line keeps working until {suspendDate}. After that it is suspended, and the number is returned on {returnDate}.",
+            "es": "La l\xEDnea sigue funcionando hasta el {suspendDate}. Despu\xE9s se suspende, y el n\xFAmero se devuelve el {returnDate}."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.payment_failed_title",
+          "messages": {
+            "pt": "N\xE3o conseguimos cobrar {price} em {date}",
+            "en": "We could not charge {price} on {date}",
+            "es": "No pudimos cobrar {price} el {date}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "PhoneLinePurchase",
+      "path": "/linhas/comprar",
+      "authenticated": true,
+      "permission": "phone_lines:purchase",
+      "reach": {
+        "from": [
+          "PhoneLines",
+          "Plans"
+        ]
+      },
+      "dialogs": [
+        {
+          "id": "LinesTopupDialog",
+          "level": 1,
+          "titleKey": "spa.pages.PhoneLines.topup_title",
+          "titles": {
+            "pt": "Adicionar saldo para concluir a compra",
+            "en": "Add balance to finish the purchase",
+            "es": "Agrega saldo para completar la compra"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.sending",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.confirming",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.confirming",
+          "labels": {
+            "pt": "Confirmando...",
+            "en": "Confirming...",
+            "es": "Confirmando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.resend_in",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.resend_in",
+          "labels": {
+            "pt": "Reenviar em {seconds}s",
+            "en": "Resend in {seconds}s",
+            "es": "Reenviar en {seconds}s"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.change_email",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.change_email",
+          "labels": {
+            "pt": "Trocar e-mail",
+            "en": "Change e-mail",
+            "es": "Cambiar correo"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.connect_google",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_google",
+          "labels": {
+            "pt": "Conectar Google",
+            "en": "Connect Google",
+            "es": "Conectar Google"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.components.EmailResolver.connect_github",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_github",
+          "labels": {
+            "pt": "Conectar GitHub",
+            "en": "Connect GitHub",
+            "es": "Conectar GitHub"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.link:spa.pages.PhoneLines.open_line",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.open_line",
+          "labels": {
+            "pt": "Ver linha",
+            "en": "Open line",
+            "es": "Ver l\xEDnea"
+          },
+          "to": "/linhas/:param"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.pick_other_numbers",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.pick_other_numbers",
+          "labels": {
+            "pt": "Escolher outros n\xFAmeros",
+            "en": "Pick other numbers",
+            "es": "Elegir otros n\xFAmeros"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.topup_open",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.topup_open",
+          "labels": {
+            "pt": "Adicionar saldo e tentar de novo",
+            "en": "Add balance and try again",
+            "es": "Agregar saldo e intentar de nuevo"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.link:spa.pages.PhoneLines.go_to_lines",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.go_to_lines",
+          "labels": {
+            "pt": "Ir para Linhas",
+            "en": "Go to phone lines",
+            "es": "Ir a L\xEDneas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.back",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.processing",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLinePurchase.submit:spa.pages.PhoneLines.processing",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.code_resend",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.code_resend",
+          "labels": {
+            "pt": "N\xE3o recebeu? Reenviar c\xF3digo",
+            "en": "Did not get it? Resend code",
+            "es": "\xBFNo lo recibiste? Reenviar c\xF3digo"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.topup_pix_copy",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.topup_pix_copy",
+          "labels": {
+            "pt": "Copiar c\xF3digo Pix",
+            "en": "Copy Pix code",
+            "es": "Copiar c\xF3digo Pix"
+          },
+          "in": "LinesTopupDialog"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.topup_cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.topup_cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "LinesTopupDialog"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.processing#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "in": "LinesTopupDialog",
+          "permission": "billing:manage"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          },
+          "in": "LinesTopupDialog"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.retry#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          },
+          "in": "LinesTopupDialog"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.processing#3",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "in": "LinesTopupDialog",
+          "permission": "billing:wallet:topup"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.continue_with_total",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.continue_with_total",
+          "labels": {
+            "pt": "Continuar \xB7 {total}",
+            "en": "Continue \xB7 {total}",
+            "es": "Continuar \xB7 {total}"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.submit:spa.pages.PhoneLines.searching",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.searching",
+          "labels": {
+            "pt": "Buscando\u2026",
+            "en": "Searching\u2026",
+            "es": "Buscando\u2026"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.remove_number",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.remove_number",
+          "labels": {
+            "pt": "Remover {number}",
+            "en": "Remove {number}",
+            "es": "Quitar {number}"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.back#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.continue",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.continue",
+          "labels": {
+            "pt": "Continuar",
+            "en": "Continue",
+            "es": "Continuar"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.link:spa.pages.PhoneLines.title",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.title",
+          "labels": {
+            "pt": "Linhas",
+            "en": "Phone lines",
+            "es": "L\xEDneas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.retry#3",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.back#3",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.submit:spa.pages.PhoneLines.registry_checking",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.registry_checking",
+          "labels": {
+            "pt": "Consultando a Receita\u2026",
+            "en": "Checking the registry\u2026",
+            "es": "Consultando la Receita\u2026"
+          },
+          "permission": "phone_lines:purchase",
+          "v1": [
+            "POST /v1/phone-lines/verification"
+          ],
+          "mcp": [
+            "phone_lines_verification_start"
+          ]
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.fix_data",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.fix_data",
+          "labels": {
+            "pt": "Corrigir dados",
+            "en": "Fix details",
+            "es": "Corregir datos"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.document_replace",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.document_replace",
+          "labels": {
+            "pt": "Trocar",
+            "en": "Replace",
+            "es": "Cambiar"
+          }
+        },
+        {
+          "id": "PhoneLinePurchase.link:spa.pages.PhoneLines.talk_to_support",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.talk_to_support",
+          "labels": {
+            "pt": "Falar com o suporte",
+            "en": "Talk to support",
+            "es": "Hablar con soporte"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.EmailResolver.error_invalid",
+          "messages": {
+            "pt": "E-mail inv\xE1lido.",
+            "en": "Invalid e-mail.",
+            "es": "Correo inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.EmailResolver.error_unchanged",
+          "messages": {
+            "pt": "Este j\xE1 \xE9 o e-mail da sua conta.",
+            "en": "This is already your account's e-mail.",
+            "es": "Este ya es el correo de tu cuenta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.error_document_too_large",
+          "messages": {
+            "pt": "O arquivo tem mais de 10 MB.",
+            "en": "The file is larger than 10 MB.",
+            "es": "El archivo supera los 10 MB."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.error_document_type_unsupported",
+          "messages": {
+            "pt": "Envie um arquivo PDF, JPG, PNG ou WEBP.",
+            "en": "Send a PDF, JPG, PNG or WEBP file.",
+            "es": "Env\xEDa un archivo PDF, JPG, PNG o WEBP."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.topup_balance_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar o saldo da carteira.",
+            "en": "Could not load the wallet balance.",
+            "es": "No se pudo cargar el saldo de la billetera."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.topup_error_card_action",
+          "messages": {
+            "pt": "O cart\xE3o salvo pediu uma confirma\xE7\xE3o que s\xF3 a p\xE1gina de pagamento faz. Escolha \u201COutro cart\xE3o\u201D.",
+            "en": "The saved card asked for a confirmation only the payment page can do. Choose \u201CAnother card\u201D.",
+            "es": "La tarjeta guardada pidi\xF3 una confirmaci\xF3n que solo hace la p\xE1gina de pago. Elige \u201COtra tarjeta\u201D."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.topup_error_generic",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel iniciar o pagamento. Tente de novo ou escolha outra forma de pagamento.",
+            "en": "We could not start the payment. Try again or choose another payment method.",
+            "es": "No pudimos iniciar el pago. Int\xE9ntalo de nuevo o elige otro m\xE9todo de pago."
+          }
+        }
+      ]
+    },
+    {
+      "id": "PhoneLines",
+      "path": "/linhas",
+      "authenticated": true,
+      "permission": "phone_lines:read",
+      "reach": {
+        "from": [
+          "Numbers",
+          "PhoneLineDetail",
+          "PhoneLinePurchase",
+          "Plans"
+        ],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.pages.PhoneLines.sidebar",
+          "labels": {
+            "pt": "Linhas telef\xF4nicas",
+            "en": "Phone lines",
+            "es": "L\xEDneas telef\xF3nicas"
+          },
+          "shortcut": "i"
+        }
+      },
+      "labels": {
+        "pt": "Linhas telef\xF4nicas",
+        "en": "Phone lines",
+        "es": "L\xEDneas telef\xF3nicas"
+      },
+      "dialogs": [
+        {
+          "id": "KeepLinesModal",
+          "level": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "PhoneLines.button:spa.components.ApiCodeSnippet.copy",
+          "kind": "button",
+          "labelKey": "spa.components.ApiCodeSnippet.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "PhoneLines.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "KeepLinesModal"
+        },
+        {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.add_balance",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.add_balance",
+          "labels": {
+            "pt": "Adicionar saldo",
+            "en": "Add balance",
+            "es": "Agregar saldo"
+          },
+          "in": "KeepLinesModal",
+          "to": "/plans"
+        },
+        {
+          "id": "PhoneLines.button:spa.pages.PhoneLines.processing",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "in": "KeepLinesModal",
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.add_balance#2",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.add_balance",
+          "labels": {
+            "pt": "Adicionar saldo",
+            "en": "Add balance",
+            "es": "Agregar saldo"
+          },
+          "to": "/plans"
+        },
+        {
+          "id": "PhoneLines.button:spa.pages.PhoneLines.choose_which_to_keep",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.choose_which_to_keep",
+          "labels": {
+            "pt": "Escolher quais manter",
+            "en": "Choose which to keep",
+            "es": "Elegir cu\xE1les conservar"
+          }
+        },
+        {
+          "id": "PhoneLines.button:spa.pages.PhoneLines.processing#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.send_document",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.send_document",
+          "labels": {
+            "pt": "Enviar documento",
+            "en": "Send document",
+            "es": "Enviar documento"
+          },
+          "to": "/linhas/comprar"
+        },
+        {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.buy_with_price",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.buy_with_price",
+          "labels": {
+            "pt": "Comprar linha \xB7 {price}/m\xEAs",
+            "en": "Buy a line \xB7 {price}/month",
+            "es": "Comprar l\xEDnea \xB7 {price}/mes"
+          },
+          "to": "/linhas/comprar"
+        },
+        {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.webhooks_link",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.webhooks_link",
+          "labels": {
+            "pt": "Webhooks das linhas",
+            "en": "Line webhooks",
+            "es": "Webhooks de las l\xEDneas"
+          },
+          "to": "/workspace-webhooks"
+        },
+        {
+          "id": "PhoneLines.button:spa.pages.PhoneLines.buy_line",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.buy_line",
+          "labels": {
+            "pt": "Comprar linha",
+            "en": "Buy a line",
+            "es": "Comprar l\xEDnea"
+          }
+        },
+        {
+          "id": "PhoneLines.button:spa.pages.PhoneLines.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.PhoneLines.keep_result_failed",
+          "messages": {
+            "pt": "{count, plural, one {Uma linha escolhida n\xE3o p\xF4de ser cobrada} other {# linhas escolhidas n\xE3o puderam ser cobradas}}. Adicione saldo e tente de novo.",
+            "en": "{count, plural, one {One chosen line could not be charged} other {# chosen lines could not be charged}}. Add balance and try again.",
+            "es": "{count, plural, one {No se pudo cobrar una l\xEDnea elegida} other {No se pudieron cobrar # l\xEDneas elegidas}}. Agrega saldo e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.pay_all_failed",
+          "messages": {
+            "pt": "{count, plural, one {Uma linha n\xE3o p\xF4de ser cobrada.} other {# linhas n\xE3o puderam ser cobradas.}} Adicione saldo ou confira seu cart\xE3o.",
+            "en": "{count, plural, one {One line could not be charged.} other {# lines could not be charged.}} Add balance or check your card.",
+            "es": "{count, plural, one {No se pudo cobrar una l\xEDnea.} other {No se pudieron cobrar # l\xEDneas.}} Agrega saldo o revisa tu tarjeta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.row_payment_failed",
+          "messages": {
+            "pt": "DDD {ddd} \xB7 cobran\xE7a falhou em {date}",
+            "en": "Area code {ddd} \xB7 charge failed on {date}",
+            "es": "DDD {ddd} \xB7 el cobro fall\xF3 el {date}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Plans",
+      "path": "/plans",
+      "authenticated": true,
+      "permission": "billing:read",
+      "reach": {
+        "from": [
+          "AppLayout",
+          "Numbers",
+          "PhoneLineDetail",
+          "PhoneLines",
+          "Profile",
+          "TemplateCreatePage",
+          "TemplateEditPage"
+        ],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.components.AppSidebar.plans",
+          "labels": {
+            "pt": "Planos",
+            "en": "Plans",
+            "es": "Planes"
+          },
+          "shortcut": "p"
+        }
+      },
+      "labels": {
+        "pt": "Planos",
+        "en": "Plans",
+        "es": "Planes"
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Plans.button:spa.components.EmailResolver.sending",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.confirming",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.confirming",
+          "labels": {
+            "pt": "Confirmando...",
+            "en": "Confirming...",
+            "es": "Confirmando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.resend_in",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.resend_in",
+          "labels": {
+            "pt": "Reenviar em {seconds}s",
+            "en": "Resend in {seconds}s",
+            "es": "Reenviar en {seconds}s"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.change_email",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.change_email",
+          "labels": {
+            "pt": "Trocar e-mail",
+            "en": "Change e-mail",
+            "es": "Cambiar correo"
+          }
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.connect_google",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_google",
+          "labels": {
+            "pt": "Conectar Google",
+            "en": "Connect Google",
+            "es": "Conectar Google"
+          }
+        },
+        {
+          "id": "Plans.button:spa.components.EmailResolver.connect_github",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_github",
+          "labels": {
+            "pt": "Conectar GitHub",
+            "en": "Connect GitHub",
+            "es": "Conectar GitHub"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.loading_more",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.loading_more",
+          "labels": {
+            "pt": "Carregando\u2026",
+            "en": "Loading\u2026",
+            "es": "Cargando\u2026"
+          }
+        },
+        {
+          "id": "Plans.tab:spa.pages.Plans.general",
+          "kind": "tab",
+          "labelKey": "spa.pages.Plans.general",
+          "labels": {
+            "pt": "Geral",
+            "en": "General",
+            "es": "General"
+          }
+        },
+        {
+          "id": "Plans.tab:spa.pages.Plans.plans",
+          "kind": "tab",
+          "labelKey": "spa.pages.Plans.plans",
+          "labels": {
+            "pt": "Planos",
+            "en": "Plans",
+            "es": "Planes"
+          }
+        },
+        {
+          "id": "Plans.tab:Card",
+          "kind": "tab",
+          "labels": {
+            "pt": "Cart\xE3o",
+            "en": "Card",
+            "es": "Tarjeta"
+          }
+        },
+        {
+          "id": "Plans.tab:Wallet",
+          "kind": "tab",
+          "labels": {
+            "pt": "Carteira",
+            "en": "Wallet",
+            "es": "Billetera"
+          }
+        },
+        {
+          "id": "Plans.tab:spa.pages.Finance.tab",
+          "kind": "tab",
+          "labelKey": "spa.pages.Finance.tab",
+          "labels": {
+            "pt": "Financeiro",
+            "en": "Finance",
+            "es": "Finanzas"
+          }
+        },
+        {
+          "id": "Plans.tab:spa.pages.Plans.history",
+          "kind": "tab",
+          "labelKey": "spa.pages.Plans.history",
+          "labels": {
+            "pt": "Hist\xF3rico",
+            "en": "History",
+            "es": "Historial"
+          }
+        },
+        {
+          "id": "Plans.button:Pay invoice",
+          "kind": "button",
+          "labels": {
+            "pt": "Pagar fatura",
+            "en": "Pay invoice",
+            "es": "Pagar factura"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:Add credits",
+          "kind": "button",
+          "labels": {
+            "pt": "Adicionar cr\xE9ditos",
+            "en": "Add credits",
+            "es": "A\xF1adir cr\xE9ditos"
+          }
+        },
+        {
+          "id": "Plans.button:Opening\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Abrindo\u2026",
+            "en": "Opening\u2026",
+            "es": "Abriendo\u2026"
+          },
+          "permission": "billing:payment_method:manage"
+        },
+        {
+          "id": "Plans.button:Pay invoice#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Pagar fatura",
+            "en": "Pay invoice",
+            "es": "Pagar factura"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:Canceling\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelando\u2026",
+            "en": "Canceling\u2026",
+            "es": "Cancelando\u2026"
+          },
+          "permission": "billing:manage",
+          "v1": [
+            "DELETE /v1/subscription/extra-numbers/schedule"
+          ],
+          "mcp": [
+            "subscription_extra_numbers_cancel_scheduled"
+          ]
+        },
+        {
+          "id": "Plans.button:Scheduling\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Agendando\u2026",
+            "en": "Scheduling\u2026",
+            "es": "Agendando\u2026"
+          },
+          "permission": "billing:manage",
+          "v1": [
+            "POST /v1/subscription/extra-numbers"
+          ],
+          "mcp": [
+            "subscription_extra_numbers_add"
+          ]
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.opening",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.opening",
+          "labels": {
+            "pt": "Abrindo\u2026",
+            "en": "Opening\u2026",
+            "es": "Abriendo\u2026"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.cancel_plan",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.cancel_plan",
+          "labels": {
+            "pt": "Cancelar Plano",
+            "en": "Cancel Plan",
+            "es": "Cancelar Plan"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.reactivate_plan",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.reactivate_plan",
+          "labels": {
+            "pt": "Reativar Plano",
+            "en": "Reactivate Plan",
+            "es": "Reactivar Plan"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.status_past_due",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.status_past_due",
+          "labels": {
+            "pt": "Pagamento pendente",
+            "en": "Payment overdue",
+            "es": "Pago pendiente"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.current_plan",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.current_plan",
+          "labels": {
+            "pt": "Plano Atual",
+            "en": "Current plan",
+            "es": "Plan actual"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.free_plan",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.free_plan",
+          "labels": {
+            "pt": "Plano Gratuito",
+            "en": "Free plan",
+            "es": "Plan gratis"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.upgrade",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.upgrade",
+          "labels": {
+            "pt": "Fazer upgrade",
+            "en": "Upgrade",
+            "es": "Mejorar plan"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.credit_card",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.credit_card",
+          "labels": {
+            "pt": "Cart\xE3o de Cr\xE9dito",
+            "en": "Credit card",
+            "es": "Tarjeta de cr\xE9dito"
+          },
+          "permission": "billing:manage",
+          "v1": [
+            "POST /v1/billing/checkout"
+          ],
+          "mcp": [
+            "billing_checkout"
+          ]
+        },
+        {
+          "id": "Plans.button:PIX",
+          "kind": "button",
+          "text": "PIX",
+          "permission": "billing:manage",
+          "v1": [
+            "POST /v1/billing/checkout"
+          ],
+          "mcp": [
+            "billing_checkout"
+          ]
+        },
+        {
+          "id": "Plans.link:spa.pages.Plans.hi_i_have_a_specific_use_case_and_want_t",
+          "kind": "link",
+          "labelKey": "spa.pages.Plans.hi_i_have_a_specific_use_case_and_want_t",
+          "labels": {
+            "pt": "Ol\xE1! Tenho um caso de uso espec\xEDfico e quero falar com o time sobre planos.",
+            "en": "Hi! I have a specific use case and want to talk to the team about plans.",
+            "es": "\xA1Hola! Tengo un caso de uso espec\xEDfico y quiero hablar con el equipo sobre los planes."
+          }
+        },
+        {
+          "id": "Plans.button:Remove card",
+          "kind": "button",
+          "labels": {
+            "pt": "Remover cart\xE3o",
+            "en": "Remove card",
+            "es": "Eliminar tarjeta"
+          },
+          "permission": "billing:payment_method:manage"
+        },
+        {
+          "id": "Plans.button:Opening\u2026#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Abrindo\u2026",
+            "en": "Opening\u2026",
+            "es": "Abriendo\u2026"
+          },
+          "permission": "billing:payment_method:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.pix_code_copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.pix_code_copied",
+          "labels": {
+            "pt": "C\xF3digo PIX copiado!",
+            "en": "PIX code copied!",
+            "es": "C\xF3digo PIX copiado!"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.check_payment",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.check_payment",
+          "labels": {
+            "pt": "Verificar Pagamento",
+            "en": "Check payment",
+            "es": "Verificar pago"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.close",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.confirm_cancellation",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.confirm_cancellation",
+          "labels": {
+            "pt": "Confirmar Cancelamento",
+            "en": "Confirm Cancellation",
+            "es": "Confirmar cancelaci\xF3n"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.back",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.confirm",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.confirm",
+          "labels": {
+            "pt": "Confirmar",
+            "en": "Confirm",
+            "es": "Confirmar"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.back#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Plans.submit:spa.pages.PhoneLines.processing",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.processing",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Procesando\u2026"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "Plans.button:spa.pages.PhoneLines.code_resend",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.code_resend",
+          "labels": {
+            "pt": "N\xE3o recebeu? Reenviar c\xF3digo",
+            "en": "Did not get it? Resend code",
+            "es": "\xBFNo lo recibiste? Reenviar c\xF3digo"
+          },
+          "permission": "phone_lines:purchase"
+        },
+        {
+          "id": "Plans.button:spa.pages.PhoneLines.back",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Plans.submit:spa.pages.PhoneLines.registry_checking",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.registry_checking",
+          "labels": {
+            "pt": "Consultando a Receita\u2026",
+            "en": "Checking the registry\u2026",
+            "es": "Consultando la Receita\u2026"
+          },
+          "permission": "phone_lines:purchase",
+          "v1": [
+            "POST /v1/phone-lines/verification"
+          ],
+          "mcp": [
+            "phone_lines_verification_start"
+          ]
+        },
+        {
+          "id": "Plans.button:spa.pages.PhoneLines.fix_data",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.fix_data",
+          "labels": {
+            "pt": "Corrigir dados",
+            "en": "Fix details",
+            "es": "Corregir datos"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.PhoneLines.document_replace",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.document_replace",
+          "labels": {
+            "pt": "Trocar",
+            "en": "Replace",
+            "es": "Cambiar"
+          }
+        },
+        {
+          "id": "Plans.link:spa.pages.PhoneLines.talk_to_support",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.talk_to_support",
+          "labels": {
+            "pt": "Falar com o suporte",
+            "en": "Talk to support",
+            "es": "Hablar con soporte"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.profile_prefill",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.profile_prefill",
+          "labels": {
+            "pt": "Usar os dados da verifica\xE7\xE3o das Linhas",
+            "en": "Use the Phone Lines verification details",
+            "es": "Usar los datos de la verificaci\xF3n de las L\xEDneas"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.profile_cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.profile_cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Plans.submit:spa.pages.Finance.profile_saving",
+          "kind": "submit",
+          "labelKey": "spa.pages.Finance.profile_saving",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.profile_edit",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.profile_edit",
+          "labels": {
+            "pt": "Editar",
+            "en": "Edit",
+            "es": "Editar"
+          }
+        },
+        {
+          "id": "Plans.link:spa.pages.Finance.lines_unpaid_action",
+          "kind": "link",
+          "labelKey": "spa.pages.Finance.lines_unpaid_action",
+          "labels": {
+            "pt": "Resolver",
+            "en": "Resolve",
+            "es": "Resolver"
+          },
+          "to": "/linhas/:param"
+        },
+        {
+          "id": "Plans.link:spa.pages.Finance.lines_open",
+          "kind": "link",
+          "labelKey": "spa.pages.Finance.lines_open",
+          "labels": {
+            "pt": "Ver Linhas",
+            "en": "See Phone Lines",
+            "es": "Ver L\xEDneas"
+          },
+          "to": "/linhas"
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.receipt_proof",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.receipt_proof",
+          "labels": {
+            "pt": "Comprovante",
+            "en": "Payment proof",
+            "es": "Comprobante"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.receipt_stripe_opening",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.receipt_stripe_opening",
+          "labels": {
+            "pt": "Abrindo\u2026",
+            "en": "Opening\u2026",
+            "es": "Abriendo\u2026"
+          },
+          "permission": "billing:read"
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.spend_months_option",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.spend_months_option",
+          "labels": {
+            "pt": "{count, plural, one {# m\xEAs} other {# meses}}",
+            "en": "{count, plural, one {# month} other {# months}}",
+            "es": "{count, plural, one {# mes} other {# meses}}"
+          }
+        },
+        {
+          "id": "Plans.link:spa.pages.Finance.spend_meta_link",
+          "kind": "link",
+          "labelKey": "spa.pages.Finance.spend_meta_link",
+          "labels": {
+            "pt": "Ver pre\xE7os da Meta",
+            "en": "See Meta prices",
+            "es": "Ver precios de Meta"
+          },
+          "to": "/precos-meta"
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Finance.loading_more#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Finance.loading_more",
+          "labels": {
+            "pt": "Carregando\u2026",
+            "en": "Loading\u2026",
+            "es": "Cargando\u2026"
+          }
+        },
+        {
+          "id": "Plans.button:Add credits#2",
+          "kind": "button",
+          "labels": {
+            "pt": "Adicionar cr\xE9ditos",
+            "en": "Add credits",
+            "es": "Add credits"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.PhoneLines.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          },
+          "permission": "billing:read",
+          "v1": [
+            "GET /v1/phone-lines/[id]"
+          ],
+          "mcp": [
+            "phone_lines_get"
+          ]
+        },
+        {
+          "id": "Plans.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Close"
+          }
+        },
+        {
+          "id": "Plans.button:Copied",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copied"
+          }
+        },
+        {
+          "id": "Plans.button:Done",
+          "kind": "button",
+          "labels": {
+            "pt": "Concluir",
+            "en": "Done",
+            "es": "Done"
+          }
+        },
+        {
+          "id": "Plans.button:PIX#2",
+          "kind": "button",
+          "text": "PIX"
+        },
+        {
+          "id": "Plans.button:Card",
+          "kind": "button",
+          "labels": {
+            "pt": "Cart\xE3o",
+            "en": "Card",
+            "es": "Card"
+          }
+        },
+        {
+          "id": "Plans.submit:Processing\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Processando\u2026",
+            "en": "Processing\u2026",
+            "es": "Processing\u2026"
+          },
+          "permission": "billing:wallet:topup"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.EmailResolver.error_invalid",
+          "messages": {
+            "pt": "E-mail inv\xE1lido.",
+            "en": "Invalid e-mail.",
+            "es": "Correo inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.EmailResolver.error_unchanged",
+          "messages": {
+            "pt": "Este j\xE1 \xE9 o e-mail da sua conta.",
+            "en": "This is already your account's e-mail.",
+            "es": "Este ya es el correo de tu cuenta."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.profile_cep_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel buscar o endere\xE7o agora. Preencha-o manualmente.",
+            "en": "Couldn't look up the address right now. Please fill it in by hand.",
+            "es": "No fue posible buscar la direcci\xF3n ahora. Compl\xE9tala manualmente."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.profile_error_document",
+          "messages": {
+            "pt": "CPF/CNPJ inv\xE1lido. Confira os d\xEDgitos.",
+            "en": "Invalid CPF/CNPJ. Check the digits.",
+            "es": "CPF/CNPJ inv\xE1lido. Revisa los d\xEDgitos."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.profile_error_field",
+          "messages": {
+            "pt": "Confira o campo: {field}.",
+            "en": "Check this field: {field}.",
+            "es": "Revisa el campo: {field}."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.profile_error_generic",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel salvar. Tente de novo.",
+            "en": "Could not save. Try again.",
+            "es": "No se pudo guardar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.profile_stripe_sync_failed",
+          "messages": {
+            "pt": "Dados salvos, mas n\xE3o foi poss\xEDvel atualiz\xE1-los no Stripe agora. As pr\xF3ximas faturas do cart\xE3o podem sair com os dados antigos; salve de novo mais tarde.",
+            "en": "Saved, but we could not update Stripe right now. Upcoming card invoices may still show the old details; save again later.",
+            "es": "Datos guardados, pero no pudimos actualizarlos en Stripe ahora. Las pr\xF3ximas facturas de tarjeta pueden salir con los datos anteriores; guarda de nuevo m\xE1s tarde."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Finance.receipt_stripe_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel abrir o documento do Stripe. Tente de novo em alguns minutos.",
+            "en": "Could not open the Stripe document. Try again in a few minutes.",
+            "es": "No se pudo abrir el documento de Stripe. Int\xE9ntalo de nuevo en unos minutos."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.error_document_too_large",
+          "messages": {
+            "pt": "O arquivo tem mais de 10 MB.",
+            "en": "The file is larger than 10 MB.",
+            "es": "El archivo supera los 10 MB."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.error_document_type_unsupported",
+          "messages": {
+            "pt": "Envie um arquivo PDF, JPG, PNG ou WEBP.",
+            "en": "Send a PDF, JPG, PNG or WEBP file.",
+            "es": "Env\xEDa un archivo PDF, JPG, PNG o WEBP."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.statement_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar o extrato por produto.",
+            "en": "Could not load the statement by product.",
+            "es": "No se pudo cargar el extracto por producto."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.could_not_open_the_portal",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel abrir o portal",
+            "en": "Could not open the portal",
+            "es": "No se pudo abrir el portal"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.could_not_start_checkout",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel iniciar o checkout",
+            "en": "Could not start checkout",
+            "es": "No se pudo iniciar el checkout"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_changing_plan",
+          "messages": {
+            "pt": "Erro ao alterar o plano.",
+            "en": "Error changing plan.",
+            "es": "Error al cambiar de plan."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_insufficient_funds",
+          "messages": {
+            "pt": "Saldo insuficiente para ativar o plano. Adicione cr\xE9ditos ou um cart\xE3o e tente novamente.",
+            "en": "Insufficient balance to activate the plan. Add credits or a card and try again.",
+            "es": "Saldo insuficiente para activar el plan. Agrega cr\xE9ditos o una tarjeta e int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_no_stripe_customer",
+          "messages": {
+            "pt": "N\xE3o encontramos seu cadastro de cliente no Stripe. Fale com o suporte.",
+            "en": "We could not find your Stripe customer record. Contact support.",
+            "es": "No encontramos tu registro de cliente en Stripe. Contacta con soporte."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_no_stripe_subscription",
+          "messages": {
+            "pt": "N\xE3o h\xE1 assinatura ativa no Stripe para gerenciar.",
+            "en": "There is no active Stripe subscription to manage.",
+            "es": "No hay una suscripci\xF3n activa en Stripe para gestionar."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_number_limit_exceeded",
+          "messages": {
+            "pt": "Voc\xEA tem {current, plural, one {# n\xFAmero conectado} other {# n\xFAmeros conectados}}, e o plano escolhido permite no m\xE1ximo {max}. Desconecte n\xFAmeros antes de fazer o downgrade.",
+            "en": "You have {current, plural, one {# connected number} other {# connected numbers}}, and the chosen plan allows at most {max}. Disconnect numbers before downgrading.",
+            "es": "Tienes {current, plural, one {# n\xFAmero conectado} other {# n\xFAmeros conectados}}, y el plan elegido permite como m\xE1ximo {max}. Desconecta n\xFAmeros antes de bajar de plan."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_number_limit_exceeded_generic",
+          "messages": {
+            "pt": "Voc\xEA tem mais n\xFAmeros conectados do que o plano escolhido permite. Desconecte n\xFAmeros antes de fazer o downgrade.",
+            "en": "You have more connected numbers than the chosen plan allows. Disconnect numbers before downgrading.",
+            "es": "Tienes m\xE1s n\xFAmeros conectados de los que permite el plan elegido. Desconecta n\xFAmeros antes de bajar de plan."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_on_demand_use_checkout",
+          "messages": {
+            "pt": "No seu plano atual n\xE3o h\xE1 troca direta: contrate um plano fixo pelo checkout.",
+            "en": "Your current plan cannot be switched in place: subscribe to a fixed plan through checkout.",
+            "es": "Tu plan actual no se puede cambiar directamente: contrata un plan fijo desde el checkout."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_processing_request",
+          "messages": {
+            "pt": "Erro ao processar solicita\xE7\xE3o.",
+            "en": "Error processing request.",
+            "es": "Error al procesar la solicitud."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_same_plan",
+          "messages": {
+            "pt": "Voc\xEA j\xE1 est\xE1 neste plano.",
+            "en": "You are already on this plan.",
+            "es": "Ya est\xE1s en este plan."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.error_wallet_rail_not_allowed",
+          "messages": {
+            "pt": "Esta conta n\xE3o \xE9 cobrada pela carteira. Para pagar com cr\xE9ditos, use o Pix ou fale com o suporte.",
+            "en": "This account is not billed through the wallet. To pay with credits, use Pix or contact support.",
+            "es": "Esta cuenta no se cobra con la billetera. Para pagar con cr\xE9ditos, usa Pix o contacta con soporte."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.failed_to_check_pix_payment",
+          "messages": {
+            "pt": "Falha ao consultar pagamento PIX",
+            "en": "Failed to check PIX payment",
+            "es": "No se pudo verificar el pago PIX"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.failed_to_load_history",
+          "messages": {
+            "pt": "Falha ao carregar hist\xF3rico",
+            "en": "Failed to load history",
+            "es": "Error al cargar el historial"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.failed_to_load_plans",
+          "messages": {
+            "pt": "Falha ao carregar planos",
+            "en": "Failed to load plans",
+            "es": "No se pudieron cargar los planes"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Plans.failed_to_start_checkout",
+          "messages": {
+            "pt": "Falha ao iniciar checkout",
+            "en": "Failed to start checkout",
+            "es": "No se pudo iniciar el checkout"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Privacy",
+      "path": "/privacy",
+      "authenticated": false,
+      "reach": {
+        "from": [
+          "Login"
+        ]
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Privacy.link:spa.pages.Privacy.back",
+          "kind": "link",
+          "labelKey": "spa.pages.Privacy.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          },
+          "to": "/login"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "Profile",
+      "path": "/profile",
+      "authenticated": true,
+      "permission": "workspace:read",
+      "reach": {
+        "from": [
+          "Webhooks"
+        ],
+        "nav": {
+          "section": "account",
+          "sectionLabels": {
+            "pt": "Conta",
+            "en": "Account",
+            "es": "Cuenta"
+          },
+          "labelKey": "spa.components.AppSidebar.profile",
+          "labels": {
+            "pt": "Perfil",
+            "en": "Profile",
+            "es": "Perfil"
+          },
+          "shortcut": "u"
+        }
+      },
+      "labels": {
+        "pt": "Perfil",
+        "en": "Profile",
+        "es": "Perfil"
+      },
+      "dialogs": [
+        {
+          "id": "NamedApiKeysPanel.dialog1",
+          "level": 1
+        },
+        {
+          "id": "NamedApiKeysPanel.dialog2",
+          "level": 1
+        },
+        {
+          "id": "RevealKeyDialog",
+          "level": 1
+        },
+        {
+          "id": "VerifyPhoneDialog",
+          "level": 1,
+          "titleKey": "spa.components.VerifyPhoneDialog.title",
+          "titles": {
+            "pt": "Verificar seu WhatsApp",
+            "en": "Verify your WhatsApp",
+            "es": "Verifica tu WhatsApp"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "Profile.button:spa.components.EmailResolver.sending",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.confirming",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.confirming",
+          "labels": {
+            "pt": "Confirmando...",
+            "en": "Confirming...",
+            "es": "Confirmando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.resend_in",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.resend_in",
+          "labels": {
+            "pt": "Reenviar em {seconds}s",
+            "en": "Resend in {seconds}s",
+            "es": "Reenviar en {seconds}s"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.change_email",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.change_email",
+          "labels": {
+            "pt": "Trocar e-mail",
+            "en": "Change e-mail",
+            "es": "Cambiar correo"
+          }
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.connect_google",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_google",
+          "labels": {
+            "pt": "Conectar Google",
+            "en": "Connect Google",
+            "es": "Conectar Google"
+          }
+        },
+        {
+          "id": "Profile.button:spa.components.EmailResolver.connect_github",
+          "kind": "button",
+          "labelKey": "spa.components.EmailResolver.connect_github",
+          "labels": {
+            "pt": "Conectar GitHub",
+            "en": "Connect GitHub",
+            "es": "Conectar GitHub"
+          }
+        },
+        {
+          "id": "Profile.link:spa.components.OtpCodeHelp.support",
+          "kind": "link",
+          "labelKey": "spa.components.OtpCodeHelp.support",
+          "labels": {
+            "pt": "N\xE3o recebi o c\xF3digo",
+            "en": "I didn't get the code",
+            "es": "No recib\xED el c\xF3digo"
+          }
+        },
+        {
+          "id": "Profile.button:spa.components.VerifyPhoneDialog.sending",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.VerifyPhoneDialog.change_number",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.change_number",
+          "labels": {
+            "pt": "Trocar n\xFAmero",
+            "en": "Change number",
+            "es": "Cambiar n\xFAmero"
+          }
+        },
+        {
+          "id": "Profile.button:spa.components.VerifyPhoneDialog.resend_code",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.resend_code",
+          "labels": {
+            "pt": "Reenviar c\xF3digo",
+            "en": "Resend code",
+            "es": "Reenviar c\xF3digo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.VerifyPhoneDialog.verifying",
+          "kind": "button",
+          "labelKey": "spa.components.VerifyPhoneDialog.verifying",
+          "labels": {
+            "pt": "Verificando...",
+            "en": "Verifying...",
+            "es": "Verificando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.components.RevealKeyDialog.copy",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.copy",
+          "labels": {
+            "pt": "Copiar chave",
+            "en": "Copy key",
+            "es": "Copiar clave"
+          },
+          "in": "RevealKeyDialog"
+        },
+        {
+          "id": "Profile.button:spa.components.RevealKeyDialog.close",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "RevealKeyDialog"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.information",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.information",
+          "labels": {
+            "pt": "Informa\xE7\xF5es",
+            "en": "Information",
+            "es": "Informaci\xF3n"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.connections",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.connections",
+          "labels": {
+            "pt": "Conex\xF5es",
+            "en": "Connections",
+            "es": "Conexiones"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.api",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.api",
+          "labels": {
+            "pt": "API",
+            "en": "API",
+            "es": "API"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.notifications",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.notifications",
+          "labels": {
+            "pt": "Notifica\xE7\xF5es",
+            "en": "Notifications",
+            "es": "Notificaciones"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.change_email",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.change_email",
+          "labels": {
+            "pt": "Trocar e-mail",
+            "en": "Change e-mail",
+            "es": "Cambiar correo"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.verify_another_whatsapp",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.verify_another_whatsapp",
+          "labels": {
+            "pt": "Verificar outro n\xFAmero",
+            "en": "Verify another number",
+            "es": "Verificar otro n\xFAmero"
+          }
+        },
+        {
+          "id": "Profile.submit:spa.pages.Profile.saving",
+          "kind": "submit",
+          "labelKey": "spa.pages.Profile.saving",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.cannot_unlink_last_login",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.cannot_unlink_last_login",
+          "labels": {
+            "pt": "Este \xE9 seu \xFAltimo login al\xE9m do WhatsApp. Vincule outro (Google, GitHub ou e-mail confirmado) antes de desvincular.",
+            "en": "This is your last sign-in besides WhatsApp. Link another (Google, GitHub or a confirmed e-mail) before unlinking.",
+            "es": "Este es tu \xFAltimo inicio de sesi\xF3n adem\xE1s de WhatsApp. Vincula otro (Google, GitHub o un correo confirmado) antes de desvincular."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.relink",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.relink",
+          "labels": {
+            "pt": "Re-vincular",
+            "en": "Relink",
+            "es": "Volver a vincular"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.cannot_unlink_last_login#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.cannot_unlink_last_login",
+          "labels": {
+            "pt": "Este \xE9 seu \xFAltimo login al\xE9m do WhatsApp. Vincule outro (Google, GitHub ou e-mail confirmado) antes de desvincular.",
+            "en": "This is your last sign-in besides WhatsApp. Link another (Google, GitHub or a confirmed e-mail) before unlinking.",
+            "es": "Este es tu \xFAltimo inicio de sesi\xF3n adem\xE1s de WhatsApp. Vincula otro (Google, GitHub o un correo confirmado) antes de desvincular."
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.relink#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.relink",
+          "labels": {
+            "pt": "Re-vincular",
+            "en": "Relink",
+            "es": "Volver a vincular"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.NotificationsTab.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.NotificationsTab.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.NotificationsTab.verify_whatsapp",
+          "kind": "button",
+          "labelKey": "spa.pages.NotificationsTab.verify_whatsapp",
+          "labels": {
+            "pt": "Verifique seu WhatsApp",
+            "en": "Verify your WhatsApp",
+            "es": "Verifica tu WhatsApp"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.NotificationsTab.locked_label",
+          "kind": "button",
+          "labelKey": "spa.pages.NotificationsTab.locked_label",
+          "labels": {
+            "pt": "Aviso essencial",
+            "en": "Essential notice",
+            "es": "Aviso esencial"
+          }
+        },
+        {
+          "id": "Profile.button:spa.pages.NotificationsTab.apply_all",
+          "kind": "button",
+          "labelKey": "spa.pages.NotificationsTab.apply_all",
+          "labels": {
+            "pt": "Aplicar a todos os meus workspaces",
+            "en": "Apply to all my workspaces",
+            "es": "Aplicar a todos mis workspaces"
+          },
+          "permission": "workspace:read"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.EmailResolver.error_invalid",
+          "messages": {
+            "pt": "E-mail inv\xE1lido.",
+            "en": "Invalid e-mail.",
+            "es": "Correo inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.EmailResolver.error_unchanged",
+          "messages": {
+            "pt": "Este j\xE1 \xE9 o e-mail da sua conta.",
+            "en": "This is already your account's e-mail.",
+            "es": "Este ya es el correo de tu cuenta."
+          }
+        },
+        {
+          "messageKey": "spa.components.RevealKeyDialog.copy_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar a chave",
+            "en": "Could not copy the key",
+            "es": "No se pudo copiar la clave"
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_invalid_number",
+          "messages": {
+            "pt": "N\xFAmero de telefone inv\xE1lido.",
+            "en": "Invalid phone number.",
+            "es": "N\xFAmero de tel\xE9fono inv\xE1lido."
+          }
+        },
+        {
+          "messageKey": "spa.components.VerifyPhoneDialog.error_number_in_use_mergeable",
+          "messages": {
+            "pt": "Este WhatsApp j\xE1 est\xE1 em outra conta. Voc\xEA pode juntar as duas abaixo.",
+            "en": "This WhatsApp is already on another account. You can merge the two below.",
+            "es": "Este WhatsApp ya est\xE1 en otra cuenta. Puedes unir las dos abajo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.NotificationsTab.load_error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar suas prefer\xEAncias de notifica\xE7\xE3o.",
+            "en": "Could not load your notification preferences.",
+            "es": "No se pudieron cargar tus preferencias de notificaci\xF3n."
+          }
+        },
+        {
+          "messageKey": "spa.pages.NotificationsTab.save_error",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel salvar a prefer\xEAncia.",
+            "en": "Could not save the preference.",
+            "es": "No se pudo guardar la preferencia."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Profile.failed_to_load_profile",
+          "messages": {
+            "pt": "Falha ao carregar perfil",
+            "en": "Failed to load profile",
+            "es": "Error al cargar el perfil"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Profile.failed_to_save_profile",
+          "messages": {
+            "pt": "Falha ao salvar perfil",
+            "en": "Failed to save profile",
+            "es": "No se pudo guardar el perfil"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Profile.failed_to_unlink_account",
+          "messages": {
+            "pt": "Falha ao desvincular conta",
+            "en": "Failed to unlink account",
+            "es": "Error al desvincular la cuenta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TemplateCreatePage",
+      "path": "/templates/new",
+      "authenticated": true,
+      "permission": "templates:manage",
+      "reach": {
+        "from": [
+          "TemplatesListPage"
+        ]
+      },
+      "dialogs": [
+        {
+          "id": "SubmitMetaModal",
+          "level": 1,
+          "titleKey": "spa.components.SubmitMetaModal.submit_to_meta",
+          "titles": {
+            "pt": "Enviar para Meta",
+            "en": "Submit to Meta",
+            "es": "Enviar a Meta"
+          }
+        },
+        {
+          "id": "TemplateAiGenerateModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateAiGenerateModal.generate_template_with_ai",
+          "titles": {
+            "pt": "Gerar Template com I.A.",
+            "en": "Generate Template with AI",
+            "es": "Generar plantilla con IA"
+          }
+        },
+        {
+          "id": "TemplateApiCurlModal",
+          "level": 1,
+          "titles": {
+            "pt": "Enviar este template pela API",
+            "en": "Send this template via the API",
+            "es": "Send this template via the API"
+          }
+        },
+        {
+          "id": "TemplateButtonsModal",
+          "level": 1
+        },
+        {
+          "id": "TemplateSubmitMetaPromptModal",
+          "level": 1,
+          "titleKey": "spa.pages.TemplateCreatePage.template_created",
+          "titles": {
+            "pt": "Template criado!",
+            "en": "Template created!",
+            "es": "\xA1Plantilla creada!"
+          }
+        },
+        {
+          "id": "TemplateTestModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateTestModal.send_test",
+          "titles": {
+            "pt": "Enviar Teste",
+            "en": "Send Test",
+            "es": "Enviar prueba"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "TemplateCreatePage.button:Recarregar",
+          "kind": "button",
+          "text": "Recarregar"
+        },
+        {
+          "id": "TemplateCreatePage.button:Try Again",
+          "kind": "button",
+          "text": "Try Again"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.SubmitMetaModal.submitting",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.submitting",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Submitting...",
+            "es": "Enviando..."
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.SubmitMetaModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateAiGenerateModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateAiGenerateModal.generate",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.generate",
+          "labels": {
+            "pt": "Gerar",
+            "en": "Generate",
+            "es": "Generar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateButtonForm.back",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.submit:spa.components.TemplateButtonForm.save_button",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateButtonForm.save_button",
+          "labels": {
+            "pt": "Salvar Bot\xE3o",
+            "en": "Save Button",
+            "es": "Guardar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:Flow",
+          "kind": "button",
+          "labels": {
+            "pt": "Flow",
+            "en": "Flow",
+            "es": "Flow"
+          },
+          "in": "TemplateButtonsModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorBottomBar.save",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.save",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorBottomBar.submit_to_meta",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.submit_to_meta",
+          "labels": {
+            "pt": "Enviar para Meta",
+            "en": "Submit to Meta",
+            "es": "Enviar a Meta"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorBottomBar.remove_buttons_to_send_a_test_with_video",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.remove_buttons_to_send_a_test_with_video",
+          "labels": {
+            "pt": "Remova os bot\xF5es para enviar teste com v\xEDdeo ou PDF.",
+            "en": "Remove buttons to send a test with video or PDF.",
+            "es": "Quita los botones para enviar una prueba con video o PDF."
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorBottomBar.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.remove_media",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_media",
+          "labels": {
+            "pt": "Remover m\xEDdia",
+            "en": "Remove media",
+            "es": "Quitar multimedia"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.image",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.image",
+          "labels": {
+            "pt": "Imagem",
+            "en": "Image",
+            "es": "Imagen"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.video",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.video",
+          "labels": {
+            "pt": "V\xEDdeo",
+            "en": "Video",
+            "es": "Video"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:PDF",
+          "kind": "button",
+          "text": "PDF"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.use_url",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.use_url",
+          "labels": {
+            "pt": "Enviar por URL",
+            "en": "Use URL",
+            "es": "Usar URL"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.upload",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.upload",
+          "labels": {
+            "pt": "Upload",
+            "en": "Upload",
+            "es": "Subir"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.clear",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.uploading",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.uploading#2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.uploading#3",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.generate_with_ai",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.generate_with_ai",
+          "labels": {
+            "pt": "Gerar com I.A.",
+            "en": "Generate with AI",
+            "es": "Generar con IA"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.remove",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove",
+          "labels": {
+            "pt": "Remover",
+            "en": "Remove",
+            "es": "Quitar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:Generate examples with AI",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerar exemplos com I.A.",
+            "en": "Generate examples with AI",
+            "es": "Generate examples with AI"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.add_button",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.add_button",
+          "labels": {
+            "pt": "Adicionar Bot\xE3o",
+            "en": "Add Button",
+            "es": "Agregar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.remove_order_details",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_order_details",
+          "labels": {
+            "pt": "Remover card de pedido",
+            "en": "Remove order card",
+            "es": "Quitar tarjeta de pedido"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.remove_list",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_list",
+          "labels": {
+            "pt": "Remover lista",
+            "en": "Remove list",
+            "es": "Quitar lista"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.remove_carousel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_carousel",
+          "labels": {
+            "pt": "Remover carrossel",
+            "en": "Remove carousel",
+            "es": "Quitar carrusel"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateEditorForm.add_carousel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.add_carousel",
+          "labels": {
+            "pt": "Adicionar carrossel",
+            "en": "Add carousel",
+            "es": "Agregar carrusel"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:Back",
+          "kind": "button",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:Save",
+          "kind": "button",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateButtonForm.back#2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateButtonForm.back#3",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.submit:spa.components.TemplateButtonForm.save_button#2",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateButtonForm.save_button",
+          "labels": {
+            "pt": "Salvar Bot\xE3o",
+            "en": "Save Button",
+            "es": "Guardar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateSubmitMetaPromptModal.yes",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateSubmitMetaPromptModal.yes",
+          "labels": {
+            "pt": "Sim",
+            "en": "Yes",
+            "es": "S\xED"
+          },
+          "in": "TemplateSubmitMetaPromptModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateSubmitMetaPromptModal.later",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateSubmitMetaPromptModal.later",
+          "labels": {
+            "pt": "Depois",
+            "en": "Later",
+            "es": "M\xE1s tarde"
+          },
+          "in": "TemplateSubmitMetaPromptModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateTestModal.copied_2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.copied_2",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateTestModal.send_another_test",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.send_another_test",
+          "labels": {
+            "pt": "Enviar outro teste",
+            "en": "Send another test",
+            "es": "Enviar otra prueba"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateCreatePage.submit:spa.components.TemplateTestModal.sending",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateTestModal.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "in": "TemplateTestModal",
+          "permission": "templates:manage"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.TemplateTestModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "TemplateCreatePage.button:View API cURL",
+          "kind": "button",
+          "labels": {
+            "pt": "Ver cURL da API",
+            "en": "View API cURL",
+            "es": "View API cURL"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para a imagem.",
+            "en": "Invalid URL. Use a direct http(s) link to the image.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a la imagen."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to_2",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para um .mp4.",
+            "en": "Invalid URL. Use a direct http(s) link to an .mp4 file.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a un archivo .mp4."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to_3",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para um .pdf.",
+            "en": "Invalid URL. Use a direct http(s) link to a .pdf file.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a un archivo .pdf."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_message",
+          "messages": {
+            "pt": "Falha ao enviar mensagem.",
+            "en": "Failed to send message.",
+            "es": "No se pudo enviar el mensaje."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_test_try_again",
+          "messages": {
+            "pt": "Falha ao enviar teste. Tente novamente.",
+            "en": "Failed to send test. Try again.",
+            "es": "No se pudo enviar la prueba. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.test_failed",
+          "messages": {
+            "pt": "Falha no teste",
+            "en": "Test failed",
+            "es": "Prueba fallida"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TemplateEditPage",
+      "path": "/templates/:id/edit",
+      "authenticated": true,
+      "permission": "templates:manage",
+      "params": [
+        "id"
+      ],
+      "reach": {
+        "from": [
+          "Logs",
+          "TemplatesListPage"
+        ]
+      },
+      "dialogs": [
+        {
+          "id": "SubmitMetaModal",
+          "level": 1,
+          "titleKey": "spa.components.SubmitMetaModal.submit_to_meta",
+          "titles": {
+            "pt": "Enviar para Meta",
+            "en": "Submit to Meta",
+            "es": "Enviar a Meta"
+          }
+        },
+        {
+          "id": "TemplateAiGenerateModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateAiGenerateModal.generate_template_with_ai",
+          "titles": {
+            "pt": "Gerar Template com I.A.",
+            "en": "Generate Template with AI",
+            "es": "Generar plantilla con IA"
+          }
+        },
+        {
+          "id": "TemplateApiCurlModal",
+          "level": 1,
+          "titles": {
+            "pt": "Enviar este template pela API",
+            "en": "Send this template via the API",
+            "es": "Send this template via the API"
+          }
+        },
+        {
+          "id": "TemplateButtonsModal",
+          "level": 1
+        },
+        {
+          "id": "TemplateSubmitMetaPromptModal",
+          "level": 1,
+          "titleKey": "spa.pages.TemplateEditPage.template_updated",
+          "titles": {
+            "pt": "Template atualizado!",
+            "en": "Template updated!",
+            "es": "\xA1Plantilla actualizada!"
+          }
+        },
+        {
+          "id": "TemplateTestModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateTestModal.send_test",
+          "titles": {
+            "pt": "Enviar Teste",
+            "en": "Send Test",
+            "es": "Enviar prueba"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "TemplateEditPage.button:Recarregar",
+          "kind": "button",
+          "text": "Recarregar"
+        },
+        {
+          "id": "TemplateEditPage.button:Try Again",
+          "kind": "button",
+          "text": "Try Again"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.SubmitMetaModal.submitting",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.submitting",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Submitting...",
+            "es": "Enviando..."
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.SubmitMetaModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateAiGenerateModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateAiGenerateModal.generate",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.generate",
+          "labels": {
+            "pt": "Gerar",
+            "en": "Generate",
+            "es": "Generar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateButtonForm.back",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateEditPage.submit:spa.components.TemplateButtonForm.save_button",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateButtonForm.save_button",
+          "labels": {
+            "pt": "Salvar Bot\xE3o",
+            "en": "Save Button",
+            "es": "Guardar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:Flow",
+          "kind": "button",
+          "labels": {
+            "pt": "Flow",
+            "en": "Flow",
+            "es": "Flow"
+          },
+          "in": "TemplateButtonsModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorBottomBar.save",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.save",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorBottomBar.submit_to_meta",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.submit_to_meta",
+          "labels": {
+            "pt": "Enviar para Meta",
+            "en": "Submit to Meta",
+            "es": "Enviar a Meta"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorBottomBar.remove_buttons_to_send_a_test_with_video",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.remove_buttons_to_send_a_test_with_video",
+          "labels": {
+            "pt": "Remova os bot\xF5es para enviar teste com v\xEDdeo ou PDF.",
+            "en": "Remove buttons to send a test with video or PDF.",
+            "es": "Quita los botones para enviar una prueba con video o PDF."
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorBottomBar.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorBottomBar.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.remove_media",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_media",
+          "labels": {
+            "pt": "Remover m\xEDdia",
+            "en": "Remove media",
+            "es": "Quitar multimedia"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.image",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.image",
+          "labels": {
+            "pt": "Imagem",
+            "en": "Image",
+            "es": "Imagen"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.video",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.video",
+          "labels": {
+            "pt": "V\xEDdeo",
+            "en": "Video",
+            "es": "Video"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:PDF",
+          "kind": "button",
+          "text": "PDF"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.use_url",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.use_url",
+          "labels": {
+            "pt": "Enviar por URL",
+            "en": "Use URL",
+            "es": "Usar URL"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.upload",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.upload",
+          "labels": {
+            "pt": "Upload",
+            "en": "Upload",
+            "es": "Subir"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.clear",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.uploading",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.uploading#2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.uploading#3",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.uploading",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Uploading...",
+            "es": "Subiendo..."
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.generate_with_ai",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.generate_with_ai",
+          "labels": {
+            "pt": "Gerar com I.A.",
+            "en": "Generate with AI",
+            "es": "Generar con IA"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.remove",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove",
+          "labels": {
+            "pt": "Remover",
+            "en": "Remove",
+            "es": "Quitar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:Generate examples with AI",
+          "kind": "button",
+          "labels": {
+            "pt": "Gerar exemplos com I.A.",
+            "en": "Generate examples with AI",
+            "es": "Generate examples with AI"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.add_button",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.add_button",
+          "labels": {
+            "pt": "Adicionar Bot\xE3o",
+            "en": "Add Button",
+            "es": "Agregar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.remove_order_details",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_order_details",
+          "labels": {
+            "pt": "Remover card de pedido",
+            "en": "Remove order card",
+            "es": "Quitar tarjeta de pedido"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.remove_list",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_list",
+          "labels": {
+            "pt": "Remover lista",
+            "en": "Remove list",
+            "es": "Quitar lista"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.remove_carousel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.remove_carousel",
+          "labels": {
+            "pt": "Remover carrossel",
+            "en": "Remove carousel",
+            "es": "Quitar carrusel"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateEditorForm.add_carousel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateEditorForm.add_carousel",
+          "labels": {
+            "pt": "Adicionar carrossel",
+            "en": "Add carousel",
+            "es": "Agregar carrusel"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:Back",
+          "kind": "button",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:Save",
+          "kind": "button",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateButtonForm.back#2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateButtonForm.back#3",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateButtonForm.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "TemplateEditPage.submit:spa.components.TemplateButtonForm.save_button#2",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateButtonForm.save_button",
+          "labels": {
+            "pt": "Salvar Bot\xE3o",
+            "en": "Save Button",
+            "es": "Guardar bot\xF3n"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateSubmitMetaPromptModal.yes",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateSubmitMetaPromptModal.yes",
+          "labels": {
+            "pt": "Sim",
+            "en": "Yes",
+            "es": "S\xED"
+          },
+          "in": "TemplateSubmitMetaPromptModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateSubmitMetaPromptModal.later",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateSubmitMetaPromptModal.later",
+          "labels": {
+            "pt": "Depois",
+            "en": "Later",
+            "es": "M\xE1s tarde"
+          },
+          "in": "TemplateSubmitMetaPromptModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateTestModal.copied_2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.copied_2",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateTestModal.send_another_test",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.send_another_test",
+          "labels": {
+            "pt": "Enviar outro teste",
+            "en": "Send another test",
+            "es": "Enviar otra prueba"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateEditPage.submit:spa.components.TemplateTestModal.sending",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateTestModal.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "in": "TemplateTestModal",
+          "permission": "templates:manage"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.TemplateTestModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "TemplateEditPage.button:View API cURL",
+          "kind": "button",
+          "labels": {
+            "pt": "Ver cURL da API",
+            "en": "View API cURL",
+            "es": "View API cURL"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para a imagem.",
+            "en": "Invalid URL. Use a direct http(s) link to the image.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a la imagen."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to_2",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para um .mp4.",
+            "en": "Invalid URL. Use a direct http(s) link to an .mp4 file.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a un archivo .mp4."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateEditorForm.invalid_url_use_a_direct_http_s_link_to_3",
+          "messages": {
+            "pt": "URL inv\xE1lida. Use um link http(s) direto para um .pdf.",
+            "en": "Invalid URL. Use a direct http(s) link to a .pdf file.",
+            "es": "URL inv\xE1lida. Usa un enlace http(s) directo a un archivo .pdf."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_message",
+          "messages": {
+            "pt": "Falha ao enviar mensagem.",
+            "en": "Failed to send message.",
+            "es": "No se pudo enviar el mensaje."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_test_try_again",
+          "messages": {
+            "pt": "Falha ao enviar teste. Tente novamente.",
+            "en": "Failed to send test. Try again.",
+            "es": "No se pudo enviar la prueba. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.test_failed",
+          "messages": {
+            "pt": "Falha no teste",
+            "en": "Test failed",
+            "es": "Prueba fallida"
+          }
+        }
+      ]
+    },
+    {
+      "id": "TemplatesListPage",
+      "path": "/templates",
+      "authenticated": true,
+      "permission": "templates:read",
+      "reach": {
+        "from": [
+          "Logs",
+          "TemplateCreatePage",
+          "TemplateEditPage"
+        ],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Templates",
+            "en": "Templates",
+            "es": "Templates"
+          },
+          "shortcut": "t"
+        }
+      },
+      "labels": {
+        "pt": "Templates",
+        "en": "Templates",
+        "es": "Templates"
+      },
+      "dialogs": [
+        {
+          "id": "DeleteConfirmModal",
+          "level": 1
+        },
+        {
+          "id": "SubmitMetaModal",
+          "level": 1,
+          "titleKey": "spa.components.SubmitMetaModal.submit_to_meta",
+          "titles": {
+            "pt": "Enviar para Meta",
+            "en": "Submit to Meta",
+            "es": "Enviar a Meta"
+          }
+        },
+        {
+          "id": "TemplateAiGenerateModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateAiGenerateModal.generate_template_with_ai",
+          "titles": {
+            "pt": "Gerar Template com I.A.",
+            "en": "Generate Template with AI",
+            "es": "Generar plantilla con IA"
+          }
+        },
+        {
+          "id": "TemplateInsightsModal",
+          "level": 1,
+          "titles": {
+            "pt": "Enviadas por dia",
+            "en": "Sent per day",
+            "es": "Enviadas por d\xEDa"
+          }
+        },
+        {
+          "id": "TemplateTestModal",
+          "level": 1,
+          "titleKey": "spa.components.TemplateTestModal.send_test",
+          "titles": {
+            "pt": "Enviar Teste",
+            "en": "Send Test",
+            "es": "Enviar prueba"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "TemplatesListPage.button:spa.components.DeleteConfirmModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.SubmitMetaModal.submitting",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.submitting",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Submitting...",
+            "es": "Enviando..."
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.SubmitMetaModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.SubmitMetaModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "SubmitMetaModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateAiGenerateModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateAiGenerateModal.generate",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateAiGenerateModal.generate",
+          "labels": {
+            "pt": "Gerar",
+            "en": "Generate",
+            "es": "Generar"
+          },
+          "in": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateFiltersBar.category",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateFiltersBar.category",
+          "labels": {
+            "pt": "Categoria:",
+            "en": "Category:",
+            "es": "Categor\xEDa:"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateFiltersBar.source",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateFiltersBar.source",
+          "labels": {
+            "pt": "Origem:",
+            "en": "Source:",
+            "es": "Origen:"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateFiltersBar.all_2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateFiltersBar.all_2",
+          "labels": {
+            "pt": "Todos",
+            "en": "All",
+            "es": "Todos"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:Try again",
+          "kind": "button",
+          "labels": {
+            "pt": "Tentar novamente",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "in": "TemplateInsightsModal"
+        },
+        {
+          "id": "TemplatesListPage.button:Template insights",
+          "kind": "button",
+          "labels": {
+            "pt": "Insights do template",
+            "en": "Template insights",
+            "es": "Template insights"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateListItem.test_template",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateListItem.test_template",
+          "labels": {
+            "pt": "Testar template",
+            "en": "Test template",
+            "es": "Probar plantilla"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateListItem.re_submit_for_meta_approval",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateListItem.re_submit_for_meta_approval",
+          "labels": {
+            "pt": "Re-enviar para aprova\xE7\xE3o na Meta",
+            "en": "Re-submit for Meta approval",
+            "es": "Reenviar para aprobaci\xF3n de Meta"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateListItem.delete_template_from_meta",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateListItem.delete_template_from_meta",
+          "labels": {
+            "pt": "Excluir template da Meta",
+            "en": "Delete template from Meta",
+            "es": "Eliminar plantilla de Meta"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateTestModal.copied_2",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.copied_2",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateTestModal.send_another_test",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.send_another_test",
+          "labels": {
+            "pt": "Enviar outro teste",
+            "en": "Send another test",
+            "es": "Enviar otra prueba"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplatesListPage.submit:spa.components.TemplateTestModal.sending",
+          "kind": "submit",
+          "labelKey": "spa.components.TemplateTestModal.sending",
+          "labels": {
+            "pt": "Enviando...",
+            "en": "Sending...",
+            "es": "Enviando..."
+          },
+          "in": "TemplateTestModal",
+          "permission": "templates:manage"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.TemplateTestModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.TemplateTestModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TemplateTestModal"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.WhatsAppMessagePreview.sheet_close",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppMessagePreview.sheet_close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "kind": "button",
+          "labelKey": "spa.components.WhatsAppTemplateVideoPreview.play_video",
+          "labels": {
+            "pt": "Reproduzir v\xEDdeo",
+            "en": "Play video",
+            "es": "Reproducir video"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.generate_with_ai",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.generate_with_ai",
+          "labels": {
+            "pt": "Gerar com I.A.",
+            "en": "Generate with AI",
+            "es": "Generar con IA"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.new_template",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.new_template",
+          "labels": {
+            "pt": "Novo Template",
+            "en": "New Template",
+            "es": "Nueva Plantilla"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.syncing",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.syncing",
+          "labels": {
+            "pt": "Sincronizando...",
+            "en": "Syncing...",
+            "es": "Sincronizando..."
+          },
+          "permission": "templates:manage"
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.deleting",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.deleting",
+          "labels": {
+            "pt": "Excluindo...",
+            "en": "Deleting...",
+            "es": "Eliminando..."
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.select_a_valid_template",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.select_a_valid_template",
+          "labels": {
+            "pt": "Selecione um template v\xE1lido.",
+            "en": "Select a valid template.",
+            "es": "Selecciona una plantilla v\xE1lida."
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.deselect_all",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.deselect_all",
+          "labels": {
+            "pt": "Desmarcar todos",
+            "en": "Deselect all",
+            "es": "Deseleccionar todo"
+          }
+        },
+        {
+          "id": "TemplatesListPage.button:spa.pages.TemplatesListPage.load_more",
+          "kind": "button",
+          "labelKey": "spa.pages.TemplatesListPage.load_more",
+          "labels": {
+            "pt": "Carregar mais",
+            "en": "Load more",
+            "es": "Cargar m\xE1s"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_message",
+          "messages": {
+            "pt": "Falha ao enviar mensagem.",
+            "en": "Failed to send message.",
+            "es": "No se pudo enviar el mensaje."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.failed_to_send_test_try_again",
+          "messages": {
+            "pt": "Falha ao enviar teste. Tente novamente.",
+            "en": "Failed to send test. Try again.",
+            "es": "No se pudo enviar la prueba. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.components.TemplateTestModal.test_failed",
+          "messages": {
+            "pt": "Falha no teste",
+            "en": "Test failed",
+            "es": "Prueba fallida"
+          }
+        },
+        {
+          "messageKey": "spa.pages.TemplatesListPage.failed_to_delete_template",
+          "messages": {
+            "pt": "Falha ao excluir template",
+            "en": "Failed to delete template",
+            "es": "Error al eliminar la plantilla"
+          }
+        },
+        {
+          "messageKey": "spa.pages.TemplatesListPage.failed_to_delete_template_from_meta",
+          "messages": {
+            "pt": "Falha ao excluir template da Meta",
+            "en": "Failed to delete template from Meta",
+            "es": "No se pudo eliminar la plantilla de Meta"
+          }
+        },
+        {
+          "messageKey": "spa.pages.TemplatesListPage.failed_to_load_templates",
+          "messages": {
+            "pt": "Falha ao carregar templates",
+            "en": "Failed to load templates",
+            "es": "No se pudieron cargar las plantillas"
+          }
+        },
+        {
+          "messageKey": "spa.pages.TemplatesListPage.failed_to_submit_check_if_template_is_el",
+          "messages": {
+            "pt": "Falha ao enviar. Verifique se o template \xE9 eleg\xEDvel.",
+            "en": "Failed to submit. Check if template is eligible.",
+            "es": "Error al enviar. Verifica si la plantilla es elegible."
+          }
+        },
+        {
+          "messageKey": "spa.pages.TemplatesListPage.failed_to_sync_from_meta",
+          "messages": {
+            "pt": "Falha ao sincronizar da Meta",
+            "en": "Failed to sync from Meta",
+            "es": "No se pudo sincronizar desde Meta"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Terms",
+      "path": "/terms",
+      "authenticated": false,
+      "reach": {
+        "from": [
+          "Login"
+        ]
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Terms.link:spa.pages.Terms.back",
+          "kind": "link",
+          "labelKey": "spa.pages.Terms.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          },
+          "to": "/login"
+        }
+      ],
+      "errors": []
+    },
+    {
+      "id": "Webhooks",
+      "path": "/webhooks",
+      "authenticated": true,
+      "permission": "webhooks:read",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "main",
+          "sectionLabels": {
+            "pt": "N\xFAmero selecionado",
+            "en": "Selected Number",
+            "es": "N\xFAmero seleccionado"
+          },
+          "labels": {
+            "pt": "Webhooks",
+            "en": "Webhooks",
+            "es": "Webhooks"
+          },
+          "shortcut": "w"
+        }
+      },
+      "labels": {
+        "pt": "Webhooks",
+        "en": "Webhooks",
+        "es": "Webhooks"
+      },
+      "dialogs": [
+        {
+          "id": "DeleteConfirmModal",
+          "level": 1
+        },
+        {
+          "id": "WebhookEventDetailModal",
+          "level": 2,
+          "parent": "WebhookLogDetailModal",
+          "titleKey": "spa.pages.Webhooks.event_details",
+          "titles": {
+            "pt": "Detalhes do Evento",
+            "en": "Event Details",
+            "es": "Detalles del Evento"
+          }
+        },
+        {
+          "id": "WebhookLogDetailModal",
+          "level": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "Webhooks.button:spa.components.DeleteConfirmModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "Webhooks.button:Replaying\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Reenviando\u2026",
+            "en": "Replaying\u2026",
+            "es": "Reenviando\u2026"
+          },
+          "in": "WebhookLogDetailModal",
+          "permission": "webhooks:manage"
+        },
+        {
+          "id": "Webhooks.button:Resume delivery",
+          "kind": "button",
+          "labels": {
+            "pt": "Retomar entrega",
+            "en": "Resume delivery",
+            "es": "Reanudar entrega"
+          },
+          "permission": "webhooks:manage",
+          "v1": [
+            "POST /v1/webhooks/[id]/reactivate"
+          ],
+          "mcp": [
+            "webhooks_reactivate"
+          ]
+        },
+        {
+          "id": "Webhooks.link:Paused-destination alerts go out by e-mail only",
+          "kind": "link",
+          "labels": {
+            "pt": "Avisos de destino pausado saem s\xF3 por e-mail",
+            "en": "Paused-destination alerts go out by e-mail only",
+            "es": "Los avisos de destino pausado salen solo por correo"
+          },
+          "to": "/profile"
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.load_failed_retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.load_failed_retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "id": "Webhooks.button:Docs",
+          "kind": "button",
+          "text": "Docs"
+        },
+        {
+          "id": "Webhooks.link:WebhookGuru",
+          "kind": "link",
+          "text": "WebhookGuru"
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.clear_filters",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.clear_filters",
+          "labels": {
+            "pt": "Limpar filtros",
+            "en": "Clear filters",
+            "es": "Limpiar filtros"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.yesterday_full_day",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.yesterday_full_day",
+          "labels": {
+            "pt": "Ontem (dia inteiro)",
+            "en": "Yesterday (full day)",
+            "es": "Ayer (d\xEDa completo)"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.today_full_day",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.today_full_day",
+          "labels": {
+            "pt": "Hoje (dia inteiro)",
+            "en": "Today (full day)",
+            "es": "Hoy (d\xEDa completo)"
+          }
+        },
+        {
+          "id": "Webhooks.submit:spa.pages.Webhooks.create_webhook",
+          "kind": "submit",
+          "labelKey": "spa.pages.Webhooks.create_webhook",
+          "labels": {
+            "pt": "Criar Webhook",
+            "en": "Create Webhook",
+            "es": "Crear webhook"
+          },
+          "permission": "webhooks:manage",
+          "v1": [
+            "POST /v1/webhooks"
+          ],
+          "mcp": [
+            "webhooks_create"
+          ]
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Webhooks.submit:spa.pages.Webhooks.save",
+          "kind": "submit",
+          "labelKey": "spa.pages.Webhooks.save",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          },
+          "permission": "webhooks:manage",
+          "v1": [
+            "PATCH /v1/webhooks/[id]"
+          ],
+          "mcp": [
+            "webhooks_update"
+          ]
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copied",
+          "labels": {
+            "pt": "Copiado!",
+            "en": "Copied!",
+            "es": "\xA1Copiado!"
+          },
+          "in": "WebhookEventDetailModal"
+        },
+        {
+          "id": "Webhooks.button:spa.pages.webhooks.WebhookFormFields.select_all",
+          "kind": "button",
+          "labelKey": "spa.pages.webhooks.WebhookFormFields.select_all",
+          "labels": {
+            "pt": "Selecionar todos",
+            "en": "Select all",
+            "es": "Seleccionar todo"
+          }
+        },
+        {
+          "id": "Webhooks.button:Edit webhook",
+          "kind": "button",
+          "labels": {
+            "pt": "Editar webhook",
+            "en": "Edit webhook",
+            "es": "Editar webhook"
+          }
+        },
+        {
+          "id": "Webhooks.button:Deactivate",
+          "kind": "button",
+          "labels": {
+            "pt": "Inativar",
+            "en": "Deactivate",
+            "es": "Desactivar"
+          }
+        },
+        {
+          "id": "Webhooks.button:Delete",
+          "kind": "button",
+          "labels": {
+            "pt": "Deletar",
+            "en": "Delete",
+            "es": "Eliminar"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.copy",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.signing_secret_done",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.signing_secret_done",
+          "labels": {
+            "pt": "Guardei",
+            "en": "Got it",
+            "es": "Lo guard\xE9"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.signing_secret_rotate",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.signing_secret_rotate",
+          "labels": {
+            "pt": "Gerar novo segredo",
+            "en": "Generate a new secret",
+            "es": "Generar un nuevo secreto"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_create_webhook",
+          "messages": {
+            "pt": "Falha ao criar webhook",
+            "en": "Failed to create webhook",
+            "es": "No se pudo crear el webhook"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_delete_webhook",
+          "messages": {
+            "pt": "Falha ao excluir webhook",
+            "en": "Failed to delete webhook",
+            "es": "No se pudo eliminar el webhook"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_load_events",
+          "messages": {
+            "pt": "Falha ao carregar eventos",
+            "en": "Failed to load events",
+            "es": "No se pudieron cargar los eventos"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_load_more_events",
+          "messages": {
+            "pt": "Falha ao carregar mais eventos",
+            "en": "Failed to load more events",
+            "es": "No se pudieron cargar m\xE1s eventos"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_toggle_webhook_status",
+          "messages": {
+            "pt": "Falha ao alterar status do webhook",
+            "en": "Failed to toggle webhook status",
+            "es": "Error al cambiar el estado del webhook"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.failed_to_update_webhook",
+          "messages": {
+            "pt": "Falha ao atualizar webhook",
+            "en": "Failed to update webhook",
+            "es": "No se pudo actualizar el webhook"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.load_failed_body",
+          "messages": {
+            "pt": "A busca falhou, ent\xE3o esta tela n\xE3o sabe quantos webhooks voc\xEA tem. Isto n\xE3o quer dizer que n\xE3o h\xE1 nenhum configurado \u2014 e criar um novo agora pode duplicar o que j\xE1 existe.",
+            "en": "The request failed, so this screen does not know how many webhooks you have. It does not mean none are configured \u2014 and creating one now may duplicate what is already there.",
+            "es": "La b\xFAsqueda fall\xF3, as\xED que esta pantalla no sabe cu\xE1ntos webhooks tienes. Esto no significa que no haya ninguno configurado, y crear uno ahora puede duplicar lo que ya existe."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.load_failed_forbidden",
+          "messages": {
+            "pt": "Este n\xFAmero ainda n\xE3o est\xE1 aprovado para produ\xE7\xE3o, ent\xE3o n\xE3o d\xE1 para listar os webhooks dele. Os webhooks dos outros n\xFAmeros seguem funcionando.",
+            "en": "This number is not approved for production yet, so its webhooks cannot be listed. Webhooks on your other numbers keep working.",
+            "es": "Este n\xFAmero todav\xEDa no est\xE1 aprobado para producci\xF3n, as\xED que no se pueden listar sus webhooks. Los webhooks de tus otros n\xFAmeros siguen funcionando."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.load_failed_retry",
+          "messages": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.load_failed_title",
+          "messages": {
+            "pt": "N\xE3o deu para carregar seus webhooks",
+            "en": "Could not load your webhooks",
+            "es": "No se pudieron cargar tus webhooks"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Webhooks.signing_secret_rotate_failed",
+          "messages": {
+            "pt": "Falha ao gerar o segredo",
+            "en": "Could not generate the secret",
+            "es": "No se pudo generar el secreto"
+          }
+        }
+      ]
+    },
+    {
+      "id": "WorkspaceApiKeys",
+      "path": "/workspace-api-keys",
+      "authenticated": true,
+      "permission": "apikeys:read",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.components.AppSidebar.workspace_api_keys",
+          "labels": {
+            "pt": "API Keys",
+            "en": "API Keys",
+            "es": "API Keys"
+          },
+          "shortcut": "v"
+        }
+      },
+      "labels": {
+        "pt": "API Keys",
+        "en": "API Keys",
+        "es": "API Keys"
+      },
+      "dialogs": [
+        {
+          "id": "NamedApiKeysPanel.dialog1",
+          "level": 1
+        },
+        {
+          "id": "NamedApiKeysPanel.dialog2",
+          "level": 1
+        },
+        {
+          "id": "PrimaryWorkspaceKeyCard.dialog1",
+          "level": 1
+        },
+        {
+          "id": "RevealKeyDialog",
+          "level": 1
+        }
+      ],
+      "actions": [
+        {
+          "id": "WorkspaceApiKeys.button:spa.components.PanicRevokeKeysButton.trigger_*",
+          "kind": "button",
+          "labelKeyPrefix": "spa.components.PanicRevokeKeysButton.trigger_",
+          "permission": "apikeys:rotate"
+        },
+        {
+          "id": "WorkspaceApiKeys.button:spa.components.PanicRevokeKeysButton.close",
+          "kind": "button",
+          "labelKey": "spa.components.PanicRevokeKeysButton.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "WorkspaceApiKeys.button:spa.components.PanicRevokeKeysButton.working",
+          "kind": "button",
+          "labelKey": "spa.components.PanicRevokeKeysButton.working",
+          "labels": {
+            "pt": "Revogando...",
+            "en": "Revoking...",
+            "es": "Revocando..."
+          },
+          "permission": "apikeys:rotate"
+        },
+        {
+          "id": "WorkspaceApiKeys.button:spa.components.RevealKeyDialog.copy",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.copy",
+          "labels": {
+            "pt": "Copiar chave",
+            "en": "Copy key",
+            "es": "Copiar clave"
+          },
+          "in": "RevealKeyDialog"
+        },
+        {
+          "id": "WorkspaceApiKeys.button:spa.components.RevealKeyDialog.close",
+          "kind": "button",
+          "labelKey": "spa.components.RevealKeyDialog.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "RevealKeyDialog"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.components.PanicRevokeKeysButton.failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel revogar as chaves.",
+            "en": "Could not revoke the keys.",
+            "es": "No se pudieron revocar las claves."
+          }
+        },
+        {
+          "messageKey": "spa.components.RevealKeyDialog.copy_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel copiar a chave",
+            "en": "Could not copy the key",
+            "es": "No se pudo copiar la clave"
+          }
+        }
+      ]
+    },
+    {
+      "id": "WorkspaceProfile",
+      "path": "/workspace-profile",
+      "authenticated": true,
+      "permission": "members:read",
+      "reach": {
+        "from": [],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labelKey": "spa.components.AppSidebar.profile",
+          "labels": {
+            "pt": "Perfil",
+            "en": "Profile",
+            "es": "Perfil"
+          },
+          "shortcut": "r"
+        }
+      },
+      "labels": {
+        "pt": "Perfil",
+        "en": "Profile",
+        "es": "Perfil"
+      },
+      "dialogs": [
+        {
+          "id": "MembersTab.criou_chave_s_de_api",
+          "level": 1,
+          "titleText": "criou chave(s) de API"
+        },
+        {
+          "id": "MembersTab.dialog1",
+          "level": 1
+        },
+        {
+          "id": "MembersTab.transferir_a_posse_para",
+          "level": 1,
+          "titleText": "Transferir a posse para ?"
+        },
+        {
+          "id": "NumberScopeDialog",
+          "level": 1,
+          "titleText": "N\xFAmeros que pode ver"
+        }
+      ],
+      "actions": [
+        {
+          "id": "WorkspaceProfile.button:spa.components.MetaProfilePreviewCard.share",
+          "kind": "button",
+          "labelKey": "spa.components.MetaProfilePreviewCard.share",
+          "labels": {
+            "pt": "Compartilhar",
+            "en": "Share",
+            "es": "Compartir"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.tab:General",
+          "kind": "tab",
+          "labels": {
+            "pt": "Geral",
+            "en": "General",
+            "es": "General"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.tab:spa.pages.Profile.branding",
+          "kind": "tab",
+          "labelKey": "spa.pages.Profile.branding",
+          "labels": {
+            "pt": "Marca",
+            "en": "Branding",
+            "es": "Marca"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.tab:Membros",
+          "kind": "tab",
+          "text": "Membros"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.BrandingTab.color_clear",
+          "kind": "button",
+          "labelKey": "spa.pages.BrandingTab.color_clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.BrandingTab.logo_upload",
+          "kind": "button",
+          "labelKey": "spa.pages.BrandingTab.logo_upload",
+          "labels": {
+            "pt": "Enviar logo",
+            "en": "Upload logo",
+            "es": "Subir logo"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.BrandingTab.logo_remove",
+          "kind": "button",
+          "labelKey": "spa.pages.BrandingTab.logo_remove",
+          "labels": {
+            "pt": "Remover",
+            "en": "Remove",
+            "es": "Quitar"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.submit:spa.pages.BrandingTab.saving",
+          "kind": "submit",
+          "labelKey": "spa.pages.BrandingTab.saving",
+          "labels": {
+            "pt": "Salvando...",
+            "en": "Saving...",
+            "es": "Guardando..."
+          },
+          "permission": "workspace:branding:manage",
+          "v1": [
+            "PUT /v1/branding"
+          ],
+          "mcp": [
+            "branding_upsert"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Open preview",
+          "kind": "button",
+          "labels": {
+            "pt": "Abrir preview",
+            "en": "Open preview",
+            "es": "Open preview"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.submit:Saving\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Saving\u2026"
+          },
+          "permission": "billing:manage",
+          "alsoRequires": [
+            "workspace:settings:update"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Copiar",
+          "kind": "button",
+          "text": "Copiar"
+        },
+        {
+          "id": "WorkspaceProfile.submit:Transferir",
+          "kind": "submit",
+          "text": "Transferir"
+        },
+        {
+          "id": "WorkspaceProfile.submit:Arquivar",
+          "kind": "submit",
+          "text": "Arquivar",
+          "permission": "workspace:archive",
+          "v1": [
+            "POST /v1/workspace/archive"
+          ],
+          "mcp": [
+            "workspace_archive"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Cancelar",
+          "kind": "button",
+          "text": "Cancelar",
+          "in": "MembersTab.dialog1"
+        },
+        {
+          "id": "WorkspaceProfile.button:Cancelar#2",
+          "kind": "button",
+          "text": "Cancelar",
+          "in": "MembersTab.transferir_a_posse_para"
+        },
+        {
+          "id": "WorkspaceProfile.button:Transferir a posse",
+          "kind": "button",
+          "text": "Transferir a posse",
+          "in": "MembersTab.transferir_a_posse_para",
+          "permission": "workspace:transfer_ownership",
+          "v1": [
+            "POST /v1/workspace/transfer-ownership"
+          ],
+          "mcp": [
+            "workspace_transfer_ownership"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Cancelar#3",
+          "kind": "button",
+          "text": "Cancelar",
+          "in": "MembersTab.criou_chave_s_de_api"
+        },
+        {
+          "id": "WorkspaceProfile.button:Manter as chaves (passam para mim)",
+          "kind": "button",
+          "text": "Manter as chaves (passam para mim)",
+          "in": "MembersTab.criou_chave_s_de_api",
+          "permission": "members:remove",
+          "v1": [
+            "DELETE /v1/workspace/members/[id]"
+          ],
+          "mcp": [
+            "workspace_members_remove"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Revogar as chaves e remover",
+          "kind": "button",
+          "text": "Revogar as chaves e remover",
+          "in": "MembersTab.criou_chave_s_de_api",
+          "permission": "members:remove",
+          "v1": [
+            "DELETE /v1/workspace/members/[id]"
+          ],
+          "mcp": [
+            "workspace_members_remove"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Reenviar",
+          "kind": "button",
+          "text": "Reenviar"
+        },
+        {
+          "id": "WorkspaceProfile.button:Marcar todos",
+          "kind": "button",
+          "text": "Marcar todos",
+          "in": "NumberScopeDialog"
+        },
+        {
+          "id": "WorkspaceProfile.button:Limpar",
+          "kind": "button",
+          "text": "Limpar",
+          "in": "NumberScopeDialog"
+        },
+        {
+          "id": "WorkspaceProfile.button:Cancelar#4",
+          "kind": "button",
+          "text": "Cancelar",
+          "in": "NumberScopeDialog"
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.BrandingTab.failed_to_load",
+          "messages": {
+            "pt": "Falha ao carregar a marca.",
+            "en": "Failed to load branding.",
+            "es": "No se pudo cargar la marca."
+          }
+        },
+        {
+          "messageKey": "spa.pages.BrandingTab.failed_to_save",
+          "messages": {
+            "pt": "Falha ao salvar a marca.",
+            "en": "Failed to save branding.",
+            "es": "No se pudo guardar la marca."
+          }
+        }
+      ]
+    },
+    {
+      "id": "WorkspaceWebhooks",
+      "path": "/workspace-webhooks",
+      "authenticated": true,
+      "permission": "phone_lines:webhooks",
+      "reach": {
+        "from": [
+          "PhoneLines"
+        ],
+        "nav": {
+          "section": "config",
+          "sectionLabels": {
+            "pt": "Workspace",
+            "en": "Workspace",
+            "es": "Workspace"
+          },
+          "labels": {
+            "pt": "Webhooks",
+            "en": "Webhooks",
+            "es": "Webhooks"
+          },
+          "shortcut": "o"
+        }
+      },
+      "labels": {
+        "pt": "Webhooks",
+        "en": "Webhooks",
+        "es": "Webhooks"
+      },
+      "dialogs": [
+        {
+          "id": "DeleteConfirmModal",
+          "level": 1
+        },
+        {
+          "id": "WebhookEventDetailModal",
+          "level": 1,
+          "titleKey": "spa.pages.Webhooks.event_details",
+          "titles": {
+            "pt": "Detalhes do Evento",
+            "en": "Event Details",
+            "es": "Detalles del Evento"
+          }
+        }
+      ],
+      "actions": [
+        {
+          "id": "WorkspaceWebhooks.button:spa.components.DeleteConfirmModal.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.PhoneLines.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.PhoneLines.retry#2",
+          "kind": "button",
+          "labelKey": "spa.pages.PhoneLines.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Reintentar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.submit:spa.pages.PhoneLines.webhook_create",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.webhook_create",
+          "labels": {
+            "pt": "Criar webhook",
+            "en": "Create webhook",
+            "es": "Crear webhook"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.submit:spa.pages.PhoneLines.webhook_save",
+          "kind": "submit",
+          "labelKey": "spa.pages.PhoneLines.webhook_save",
+          "labels": {
+            "pt": "Salvar altera\xE7\xF5es",
+            "en": "Save changes",
+            "es": "Guardar cambios"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copied",
+          "labels": {
+            "pt": "Copiado!",
+            "en": "Copied!",
+            "es": "\xA1Copiado!"
+          },
+          "in": "WebhookEventDetailModal"
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.webhooks.WebhookFormFields.select_all",
+          "kind": "button",
+          "labelKey": "spa.pages.webhooks.WebhookFormFields.select_all",
+          "labels": {
+            "pt": "Selecionar todos",
+            "en": "Select all",
+            "es": "Seleccionar todo"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:Edit webhook",
+          "kind": "button",
+          "labels": {
+            "pt": "Editar webhook",
+            "en": "Edit webhook",
+            "es": "Editar webhook"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:Deactivate",
+          "kind": "button",
+          "labels": {
+            "pt": "Inativar",
+            "en": "Deactivate",
+            "es": "Desactivar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:Delete",
+          "kind": "button",
+          "labels": {
+            "pt": "Deletar",
+            "en": "Delete",
+            "es": "Eliminar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.copy",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.signing_secret_done",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.signing_secret_done",
+          "labels": {
+            "pt": "Guardei",
+            "en": "Got it",
+            "es": "Lo guard\xE9"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.signing_secret_rotate",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.signing_secret_rotate",
+          "labels": {
+            "pt": "Gerar novo segredo",
+            "en": "Generate a new secret",
+            "es": "Generar un nuevo secreto"
+          }
+        }
+      ],
+      "errors": [
+        {
+          "messageKey": "spa.pages.PhoneLines.error_invalid_webhook",
+          "messages": {
+            "pt": "Webhook inv\xE1lido: use uma URL https e escolha ao menos um evento.",
+            "en": "Invalid webhook: use an https URL and pick at least one event.",
+            "es": "Webhook no v\xE1lido: usa una URL https y elige al menos un evento."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
+            "en": "Could not load. Try again.",
+            "es": "No se pudo cargar. Int\xE9ntalo de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.PhoneLines.stat_deliveries_failed",
+          "messages": {
+            "pt": "Falhas",
+            "en": "Failed",
+            "es": "Fallidas"
+          }
+        }
+      ]
+    }
+  ]
+}
+`;
+
+// packages/mcp-tools/dist/tools/dashboard.js
+var DASHBOARD_MAP_URL = "https://pilotstatus.com.br/.well-known/pilot-status-dashboard-map.json";
+var DASHBOARD_LANGUAGES = ["pt", "en", "es"];
+var DASHBOARD_MAP_DEFAULT_LIMIT = 5;
+var DASHBOARD_MAP_MAX_LIMIT = 20;
+var DASHBOARD_MAP_ITEMS_PER_SCREEN = 8;
+var cached = null;
+function dashboardMap() {
+  cached ??= JSON.parse(DASHBOARD_MAP_JSON);
+  return cached;
+}
+function normalizeText(text) {
+  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function pathMatches(pattern, path2) {
+  const p = pattern.split("/").filter(Boolean);
+  const a = path2.split("/").filter(Boolean);
+  return p.length === a.length && p.every((seg, i) => seg.startsWith(":") || seg === a[i]);
+}
+function findScreen(map, ref) {
+  const wanted = ref.trim();
+  const lower = wanted.toLowerCase();
+  const byId = map.screens.find((s) => s.id.toLowerCase() === lower);
+  if (byId)
+    return byId;
+  if (!wanted.startsWith("/"))
+    return null;
+  const path2 = wanted.split(/[?#]/)[0].replace(/(.)\/$/, "$1");
+  const redirect = map.redirects.find((r) => r.from === path2);
+  const target = redirect ? redirect.to : path2;
+  return map.screens.find((s) => s.path === target || s.altPaths?.some((p) => p.path === target)) ?? map.screens.find((s) => s.path && pathMatches(s.path, target) || s.altPaths?.some((p) => pathMatches(p.path, target))) ?? null;
+}
+function localize(value, language) {
+  if (!language)
+    return value;
+  const visit = (v) => {
+    if (Array.isArray(v))
+      return v.map(visit);
+    if (v && typeof v === "object") {
+      const keys = Object.keys(v);
+      if (keys.length === DASHBOARD_LANGUAGES.length && DASHBOARD_LANGUAGES.every((l) => keys.includes(l))) {
+        return v[language];
+      }
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, visit(x)]));
+    }
+    return v;
+  };
+  return visit(value);
+}
+function screenSummary(s) {
+  return {
+    id: s.id,
+    ...s.path ? { path: s.path } : {},
+    ...s.shell ? { shell: true } : {},
+    ...s.labels ? { labels: s.labels } : {},
+    ...s.permission ? { permission: s.permission } : {},
+    ...s.flags ? { flags: s.flags } : {},
+    ...s.reach.nav ? { nav: { section: s.reach.nav.section, shortcut: s.reach.nav.shortcut } } : {},
+    ...s.reach.from.length ? { reachedFrom: s.reach.from } : {},
+    actions: s.actions.length,
+    dialogs: s.dialogs.length,
+    errors: s.errors.length
+  };
+}
+function labelText(labels, language) {
+  if (!labels)
+    return "";
+  return language ? labels[language] : DASHBOARD_LANGUAGES.map((l) => labels[l]).join(" ");
+}
+function hits(tokens, haystack) {
+  const text = ` ${normalizeText(haystack)} `;
+  return tokens.filter((t) => text.includes(t)).length;
+}
+function searchMap(map, query, opts = {}) {
+  const tokens = [...new Set(normalizeText(query).split(" ").filter((t) => t.length >= 2))];
+  const limit = opts.limit ?? DASHBOARD_MAP_DEFAULT_LIMIT;
+  const screens = opts.screen ? [opts.screen] : map.screens;
+  const lang = opts.language;
+  const top = (items) => items.filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, DASHBOARD_MAP_ITEMS_PER_SCREEN);
+  const results = screens.map((s) => {
+    const own = hits(tokens, [s.id, s.path ?? "", labelText(s.labels, lang), labelText(s.reach.nav?.sectionLabels, lang)].join(" "));
+    const actions = top(s.actions.map((a) => ({ score: hits(tokens, [labelText(a.labels, lang), a.text ?? "", a.mcp?.join(" ") ?? ""].join(" ")), item: a })));
+    const dialogs = top(s.dialogs.map((d) => ({ score: hits(tokens, [labelText(d.titles, lang), d.titleText ?? ""].join(" ")), item: d })));
+    const errors = top(s.errors.map((e) => ({ score: hits(tokens, [labelText(e.messages, lang), e.messageKey].join(" ")), item: e })));
+    const best = Math.max(0, ...[...actions, ...dialogs, ...errors].map((x) => x.score));
+    return {
+      score: own + best,
+      screen: screenSummary(s),
+      actions: actions.map((x) => x.item),
+      dialogs: dialogs.map((x) => x.item),
+      errors: errors.map((x) => x.item)
+    };
+  }).filter((r) => r.score > 0).sort((a, b) => b.score - a.score || (a.screen.id < b.screen.id ? -1 : 1)).slice(0, limit);
+  return results;
+}
+var DASHBOARD_MAP_DESCRIPTION = `Map of the Pilot Status web dashboard for agents: every screen with its path and menu entry, the buttons, menus, tabs and dialogs on it (labels in Portuguese, English and Spanish), the permission each action needs, the error messages the screen shows, and \u2014 when one exists \u2014 the public API endpoint (\`v1\`) and MCP tool (\`mcp\`) that do the same thing. Call it when the user asks how or where to do something IN THE DASHBOARD, why a button is missing (permission), or what an on-screen error means; prefer the \`mcp\` tool it names when you can act directly. \`query\` searches by intent (e.g. "regenerate API key", "convidar membro"); \`screen\` (an id such as "Numbers" or a path such as "/workspace-profile") returns that screen whole, or narrows \`query\` to it; no arguments lists the screens. Same data as ${DASHBOARD_MAP_URL}. Read-only; calls no endpoint, so it needs no permission, key scope or number.`;
+var dashboardMapTool = defineTool({
+  name: "dashboard_map",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  noCredential: true,
+  description: DASHBOARD_MAP_DESCRIPTION,
+  inputSchema: {
+    query: external_exports.string().min(1).max(200).optional().describe('What the user wants to do or the error they see, in any of pt/en/es (e.g. "cancel phone line", "erro ao salvar webhook").'),
+    screen: external_exports.string().min(1).max(200).optional().describe('A screen id (e.g. "Numbers", "WorkspaceProfile") or a dashboard path (e.g. "/numbers"). Alone: the whole screen. With `query`: search only that screen.'),
+    language: external_exports.enum(DASHBOARD_LANGUAGES).optional().describe("Return labels and messages only in this language (pt, en or es) and match only them. Omit for all three."),
+    // Coerced: several MCP clients send every argument as a string.
+    limit: external_exports.coerce.number().int().min(1).max(DASHBOARD_MAP_MAX_LIMIT).optional().describe(`Screens to return for a query, 1\u2013${DASHBOARD_MAP_MAX_LIMIT} (default ${DASHBOARD_MAP_DEFAULT_LIMIT}).`)
+  },
+  handler: async (_client, args) => {
+    const map = dashboardMap();
+    const language = DASHBOARD_LANGUAGES.find((l) => l === args.language);
+    const query = typeof args.query === "string" ? args.query : void 0;
+    const ref = typeof args.screen === "string" ? args.screen : void 0;
+    const meta = { version: map.version, url: DASHBOARD_MAP_URL };
+    const screen = ref === void 0 ? void 0 : findScreen(map, ref);
+    if (screen === null) {
+      return {
+        ...meta,
+        found: false,
+        message: `No dashboard screen "${ref}". Use one of these ids (or a path they serve).`,
+        screens: map.screens.map((s) => s.id)
+      };
+    }
+    if (query !== void 0) {
+      const limit = typeof args.limit === "number" ? args.limit : void 0;
+      const results = searchMap(map, query, { screen, language, limit });
+      return {
+        ...meta,
+        query,
+        roles: map.roles,
+        ...map.equivalents ? { equivalents: map.equivalents } : {},
+        results: localize(results, language),
+        ...results.length ? {} : { message: "Nothing matched. Try other words, another language, or call without arguments to list the screens." }
+      };
+    }
+    if (screen)
+      return { ...meta, roles: map.roles, ...map.equivalents ? { equivalents: map.equivalents } : {}, screen: localize(screen, language) };
+    return {
+      ...meta,
+      about: map.about,
+      roles: map.roles,
+      ...map.equivalents ? { equivalents: map.equivalents } : {},
+      redirects: map.redirects,
+      screens: localize(map.screens.map(screenSummary), language)
+    };
+  }
+});
+var dashboardTools = [dashboardMapTool];
+
+// packages/mcp-tools/dist/tools/index.js
 var toolGroups = {
   messages: messageTools,
   stories: storyTools,
@@ -9871,11 +20927,12 @@ var toolGroups = {
   "phone-lines": phoneLineTools,
   "workspace-webhooks": workspaceWebhookTools,
   workspaces: workspacesTools,
-  docs: docsTools
+  docs: docsTools,
+  dashboard: dashboardTools
 };
 var tools = Object.values(toolGroups).flat();
 
-// ../mcp-tools/dist/agent-tools.js
+// packages/mcp-tools/dist/agent-tools.js
 var toolsByName = new Map(tools.map((t) => [t.name, t]));
 function toOpenAiFunctionTool(tool) {
   const parameters = zodToJsonSchema(external_exports.object(tool.inputSchema), {
@@ -9893,7 +20950,7 @@ function toOpenAiFunctionTool(tool) {
 }
 var chatTools2 = tools.map(toOpenAiFunctionTool);
 
-// ../mcp-tools/dist/agent-runtime.js
+// packages/mcp-tools/dist/agent-runtime.js
 function noCredentialToolNames(list) {
   const names = /* @__PURE__ */ new Set();
   for (const t of list)
@@ -9904,14 +20961,14 @@ function noCredentialToolNames(list) {
 var NO_CREDENTIAL_TOOL_NAMES = noCredentialToolNames(tools);
 var toolByName = new Map(tools.map((t) => [t.name, t]));
 
-// ../mcp-tools/dist/code-mode/declarations.js
+// packages/mcp-tools/dist/code-mode/declarations.js
 var numberSelectorSchema = external_exports.string().min(1).optional();
 
-// ../mcp-tools/dist/discovery/server-card.js
+// packages/mcp-tools/dist/discovery/server-card.js
 var MCP_PUBLIC_ORIGIN = "https://mcp.pilotstatus.com.br";
 var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 
-// src/catalog.ts
+// packages/skill-cli/src/catalog.ts
 var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
   "stories_send",
@@ -9940,10 +20997,10 @@ function findTool(catalog, name) {
   return catalog.find((e) => e.name === name);
 }
 
-// src/version.ts
-var CLI_VERSION = "0.4.1";
+// packages/skill-cli/src/version.ts
+var CLI_VERSION = "0.5.0";
 
-// src/http.ts
+// packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
   const forced = env.PILOT_STATUS_CLIENT_MODE;
   if (forced === "skill" || forced === "terminal") return forced;
@@ -9992,10 +21049,134 @@ function createCliFetch(opts = {}) {
   });
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/mask.ts
+var PHONE_RUN = /\+?\d{8,}/g;
+function maskPhonesInText(text) {
+  return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
+}
+function maskPhones(value) {
+  if (typeof value === "string") return maskPhonesInText(value);
+  if (Array.isArray(value)) return value.map(maskPhones);
+  if (value && typeof value === "object") {
+    return Object.fromEntries(
+      Object.entries(value).map(([k, v]) => [k, maskPhones(v)])
+    );
+  }
+  return value;
+}
+
+// packages/skill-cli/src/runner.ts
+var EXIT_OK = 0;
+var EXIT_ERROR = 1;
+var EXIT_USAGE = 2;
+var EXIT_CONFIRM = 3;
+var EXIT_AUTH = 4;
+function makeClient(cfg) {
+  return new ApiClient({
+    baseUrl: cfg.baseUrl,
+    apiKey: cfg.apiKey,
+    bearer: cfg.bearer,
+    numberId: cfg.numberId,
+    workspaceId: cfg.workspaceId,
+    fetchImpl: cfg.fetchImpl
+  });
+}
+function createDryRun(base) {
+  const run = {
+    stopped: null,
+    fetch: (async (input, init) => {
+      const method = (init?.method ?? "GET").toUpperCase();
+      if (method === "GET" || method === "HEAD") return base(input, init);
+      const url = new URL(String(input));
+      let body = init?.body ?? null;
+      if (typeof body === "string") {
+        try {
+          body = JSON.parse(body);
+        } catch {
+        }
+      }
+      run.stopped = { method, path: `${url.pathname}${url.search}`, body };
+      throw new Error("dry-run: stopped before the first write");
+    })
+  };
+  return run;
+}
+function parseArgs(entry, raw) {
+  const parsed = external_exports.object(entry.tool.inputSchema).strict().safeParse(raw);
+  if (!parsed.success) return { ok: false, error: parsed.error.flatten() };
+  return { ok: true, args: parsed.data };
+}
+function isConfirmationRequired(v) {
+  return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
+}
+var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
+var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
+function errorOutput(err) {
+  if (err instanceof ApiError) {
+    return {
+      exitCode: err.status === 401 ? 4 : EXIT_ERROR,
+      output: maskPhones({ error: err.message, status: err.status, code: err.code, details: err.details })
+    };
+  }
+  return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
+}
+async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
+  const parsed = parseArgs(entry, rawArgs);
+  if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
+  const args = parsed.args;
+  try {
+    if (entry.tool.requiresConfirmToken) {
+      const first = await entry.tool.handler(makeClient(cfg), args);
+      if (!isConfirmationRequired(first)) return { exitCode: EXIT_OK, output: first };
+      if (!yes) {
+        return {
+          exitCode: EXIT_CONFIRM,
+          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, next_step: CONFIRM_NEXT })
+        };
+      }
+      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
+    }
+    const waived = entry.confirmReason === "send" && allowSend;
+    if (entry.gated && !yes && !waived) {
+      const dry = createDryRun(cfg.fetchImpl);
+      try {
+        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
+      } catch (err) {
+        if (!dry.stopped) throw err;
+        return {
+          exitCode: EXIT_CONFIRM,
+          output: maskPhones({
+            status: "CONFIRMATION_REQUIRED",
+            tool: entry.name,
+            reason: entry.confirmReason,
+            request: dry.stopped,
+            next_step: entry.confirmReason === "send" ? CONFIRM_NEXT_SEND : CONFIRM_NEXT
+          })
+        };
+      }
+    }
+    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), args) };
+  } catch (err) {
+    return errorOutput(err);
+  }
+}
+async function runRaw(method, path2, body, cfg, yes) {
+  const m = method.toUpperCase();
+  if (!/^\/v1\//.test(path2)) return { exitCode: EXIT_USAGE, output: { error: "The path must start with /v1/" } };
+  if (m !== "GET" && !yes) {
+    return { exitCode: EXIT_CONFIRM, output: maskPhones({ status: "CONFIRMATION_REQUIRED", request: { method: m, path: path2, body }, next_step: CONFIRM_NEXT }) };
+  }
+  try {
+    return { exitCode: EXIT_OK, output: await makeClient(cfg).request(m, path2, body === void 0 ? {} : { body }) };
+  } catch (err) {
+    return errorOutput(err);
+  }
+}
+
+// packages/skill-cli/src/oauth.ts
 import { createServer } from "node:http";
 
-// src/pkce.ts
+// packages/skill-cli/src/pkce.ts
 import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
 function createPkcePair() {
   const verifier = randomBytes2(32).toString("base64url");
@@ -10008,7 +21189,7 @@ function createState() {
   return randomBytes2(16).toString("base64url");
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/oauth.ts
 var CLI_SCOPES = [
   "messages:send",
   "messages:read",
@@ -10212,131 +21393,7 @@ async function login(input, deps) {
   }
 }
 
-// src/mask.ts
-var PHONE_RUN = /\+?\d{8,}/g;
-function maskPhonesInText(text) {
-  return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
-}
-function maskPhones(value) {
-  if (typeof value === "string") return maskPhonesInText(value);
-  if (Array.isArray(value)) return value.map(maskPhones);
-  if (value && typeof value === "object") {
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, maskPhones(v)])
-    );
-  }
-  return value;
-}
-
-// src/runner.ts
-var EXIT_OK = 0;
-var EXIT_ERROR = 1;
-var EXIT_USAGE = 2;
-var EXIT_CONFIRM = 3;
-var EXIT_AUTH = 4;
-function makeClient(cfg) {
-  return new ApiClient({
-    baseUrl: cfg.baseUrl,
-    apiKey: cfg.apiKey,
-    bearer: cfg.bearer,
-    numberId: cfg.numberId,
-    workspaceId: cfg.workspaceId,
-    fetchImpl: cfg.fetchImpl
-  });
-}
-function createDryRun(base) {
-  const run = {
-    stopped: null,
-    fetch: (async (input, init) => {
-      const method = (init?.method ?? "GET").toUpperCase();
-      if (method === "GET" || method === "HEAD") return base(input, init);
-      const url = new URL(String(input));
-      let body = init?.body ?? null;
-      if (typeof body === "string") {
-        try {
-          body = JSON.parse(body);
-        } catch {
-        }
-      }
-      run.stopped = { method, path: `${url.pathname}${url.search}`, body };
-      throw new Error("dry-run: stopped before the first write");
-    })
-  };
-  return run;
-}
-function parseArgs(entry, raw) {
-  const parsed = external_exports.object(entry.tool.inputSchema).strict().safeParse(raw);
-  if (!parsed.success) return { ok: false, error: parsed.error.flatten() };
-  return { ok: true, args: parsed.data };
-}
-function isConfirmationRequired(v) {
-  return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
-}
-var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
-var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
-function errorOutput(err) {
-  if (err instanceof ApiError) {
-    return {
-      exitCode: err.status === 401 ? 4 : EXIT_ERROR,
-      output: maskPhones({ error: err.message, status: err.status, code: err.code, details: err.details })
-    };
-  }
-  return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
-}
-async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
-  const parsed = parseArgs(entry, rawArgs);
-  if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
-  const args = parsed.args;
-  try {
-    if (entry.tool.requiresConfirmToken) {
-      const first = await entry.tool.handler(makeClient(cfg), args);
-      if (!isConfirmationRequired(first)) return { exitCode: EXIT_OK, output: first };
-      if (!yes) {
-        return {
-          exitCode: EXIT_CONFIRM,
-          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, next_step: CONFIRM_NEXT })
-        };
-      }
-      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
-    }
-    const waived = entry.confirmReason === "send" && allowSend;
-    if (entry.gated && !yes && !waived) {
-      const dry = createDryRun(cfg.fetchImpl);
-      try {
-        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
-      } catch (err) {
-        if (!dry.stopped) throw err;
-        return {
-          exitCode: EXIT_CONFIRM,
-          output: maskPhones({
-            status: "CONFIRMATION_REQUIRED",
-            tool: entry.name,
-            reason: entry.confirmReason,
-            request: dry.stopped,
-            next_step: entry.confirmReason === "send" ? CONFIRM_NEXT_SEND : CONFIRM_NEXT
-          })
-        };
-      }
-    }
-    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), args) };
-  } catch (err) {
-    return errorOutput(err);
-  }
-}
-async function runRaw(method, path2, body, cfg, yes) {
-  const m = method.toUpperCase();
-  if (!/^\/v1\//.test(path2)) return { exitCode: EXIT_USAGE, output: { error: "The path must start with /v1/" } };
-  if (m !== "GET" && !yes) {
-    return { exitCode: EXIT_CONFIRM, output: maskPhones({ status: "CONFIRMATION_REQUIRED", request: { method: m, path: path2, body }, next_step: CONFIRM_NEXT }) };
-  }
-  try {
-    return { exitCode: EXIT_OK, output: await makeClient(cfg).request(m, path2, body === void 0 ? {} : { body }) };
-  } catch (err) {
-    return errorOutput(err);
-  }
-}
-
-// src/session.ts
+// packages/skill-cli/src/session.ts
 var DEFAULT_BASE_URL = "https://pilotstatus.com.br";
 var REFRESH_MARGIN_MS = 6e4;
 var AuthRequiredError = class extends Error {
@@ -10405,16 +21462,204 @@ var Session = class {
   }
 };
 
-// src/cli.ts
+// packages/skill-cli/src/chat-login.ts
+var CHAT_LOGIN_PATHS = {
+  start: "/v1/auth/chat-login/start",
+  verify: "/v1/auth/chat-login/verify",
+  keys: "/v1/auth/chat-login/keys",
+  renew: "/v1/auth/chat-login/renew"
+};
+async function post(deps, baseUrl, path2, body, apiKey) {
+  const fetchImpl = createCliFetch({ base: deps.fetchImpl, env: deps.env });
+  const headers = { accept: "application/json" };
+  if (body !== void 0) headers["content-type"] = "application/json";
+  if (apiKey) headers["x-api-key"] = apiKey;
+  try {
+    const res = await fetchImpl(`${baseUrl}${path2}`, { method: "POST", headers, body: body === void 0 ? void 0 : JSON.stringify(body) });
+    const text = await res.text();
+    let parsed = null;
+    try {
+      parsed = text ? JSON.parse(text) : null;
+    } catch {
+      parsed = text;
+    }
+    if (res.ok) return { exitCode: EXIT_OK, output: parsed };
+    const err = parsed && typeof parsed === "object" ? parsed : { error: parsed };
+    return { exitCode: res.status === 401 ? EXIT_AUTH : EXIT_ERROR, output: maskPhones({ ...err, status: res.status }) };
+  } catch (err) {
+    return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
+  }
+}
+async function ask(deps, question) {
+  deps.say(question);
+  const line = await deps.askPaste();
+  return line === null ? null : line.trim();
+}
+function profileSlug(name, id) {
+  const slug = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return slug || id;
+}
+function profileNameFor(store2, key, explicit) {
+  if (explicit) return explicit;
+  const profiles = store2.load().profiles;
+  const held = Object.entries(profiles).find(([, p]) => p.kind === "api_key" && p.workspaceId === key.workspace.id);
+  if (held) return held[0];
+  const base = profileSlug(key.workspace.name, key.workspace.id);
+  return profiles[base] ? `${base}-${key.workspace.id}` : base;
+}
+function storeKeys(deps, baseUrl, keys, explicit) {
+  const stored = keys.map((key, i) => {
+    const name = profileNameFor(deps.store, key, keys.length === 1 ? explicit : void 0);
+    const profile = {
+      kind: "api_key",
+      baseUrl,
+      apiKey: key.apiKey,
+      workspaceName: key.workspace.name,
+      source: "chat_login",
+      workspaceId: key.workspace.id,
+      keyId: key.keyId,
+      expiresAt: key.expiresAt
+    };
+    deps.store.putProfile(name, profile, i === 0);
+    return { profile: name, workspace: key.workspace.name, workspaceId: key.workspace.id, expiresAt: key.expiresAt };
+  });
+  return { exitCode: EXIT_OK, output: { kind: "chat_login", profiles: stored, default: stored[0].profile, storage: deps.store.backendName } };
+}
+function expiresInDays(flags) {
+  const raw = flagString(flags, "expires-in-days");
+  return raw === void 0 ? void 0 : Number(raw);
+}
+function pickWorkspaces(answer, workspaces) {
+  const a = answer.trim().toLowerCase();
+  if (a === "all" || a === "*") return workspaces.map((w) => w.id);
+  const ids = /* @__PURE__ */ new Set();
+  for (const part of a.split(/[\s,]+/).filter(Boolean)) {
+    const n = Number(part);
+    const byIndex = Number.isInteger(n) ? workspaces[n - 1] : void 0;
+    const byId = workspaces.find((w) => w.id.toLowerCase() === part);
+    const hit = byIndex ?? byId;
+    if (!hit) return null;
+    ids.add(hit.id);
+  }
+  return ids.size ? [...ids] : null;
+}
+async function selectAndMint(deps, baseUrl, selectionToken, workspaces, flags) {
+  let ids = null;
+  const flag = flagString(flags, "workspace");
+  if (flag) {
+    ids = flag === "all" && workspaces ? workspaces.map((w) => w.id) : flag.split(",").map((s) => s.trim()).filter(Boolean);
+  } else if (workspaces) {
+    deps.say("You are ADMIN or OWNER in several workspaces. One profile is stored per workspace you pick:");
+    workspaces.forEach((w, i) => deps.say(`  ${i + 1}. ${w.name} (${w.role}) [${w.id}]`));
+    const answer = await ask(deps, "Which ones? Numbers separated by commas, or `all`:");
+    if (answer !== null) {
+      ids = pickWorkspaces(answer, workspaces);
+      if (!ids) return { exitCode: EXIT_USAGE, output: { error: "None of the listed workspaces was picked", workspaces } };
+    }
+  }
+  if (!ids || ids.length === 0) {
+    return {
+      exitCode: EXIT_OK,
+      output: {
+        status: "WORKSPACE_SELECTION_REQUIRED",
+        selectionToken,
+        workspaces: workspaces ?? [],
+        next_step: "Ask the user which workspaces to use, then run: pilot-status login --code --selection-token <token> --workspace <id1,id2>. The token is single-use and short-lived."
+      }
+    };
+  }
+  const days = expiresInDays(flags);
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.keys, { selectionToken, workspaceIds: ids, ...days !== void 0 ? { expiresInDays: days } : {} });
+  if (r.exitCode !== EXIT_OK) return r;
+  return storeKeys(deps, baseUrl, r.output.keys, flagString(flags, "profile"));
+}
+async function cmdChatLogin(deps, flags) {
+  const baseUrl = (flagString(flags, "base-url") ?? baseUrlFrom(deps.env)).replace(/\/+$/, "");
+  const selectionToken = flagString(flags, "selection-token");
+  if (selectionToken) return selectAndMint(deps, baseUrl, selectionToken, void 0, flags);
+  let loginId = flagString(flags, "login-id");
+  if (!loginId) {
+    const identifier = flagString(flags, "identifier") ?? await ask(deps, "Your WhatsApp number (international format, e.g. +5511999999999) or e-mail:");
+    if (!identifier) {
+      return { exitCode: EXIT_USAGE, output: { error: "Pass --identifier <whatsapp number or e-mail> (no terminal to ask on)" } };
+    }
+    const lang = flagString(flags, "lang");
+    const started = await post(deps, baseUrl, CHAT_LOGIN_PATHS.start, {
+      identifier,
+      client: flagString(flags, "client") ?? "pilot-status CLI",
+      ...lang ? { lang } : {}
+    });
+    if (started.exitCode !== EXIT_OK) return started;
+    const body = started.output;
+    loginId = body.loginId;
+    const code2 = await ask(deps, `A 6-digit code was sent by ${body.channel === "email" ? "e-mail" : "WhatsApp"}. Type it here:`);
+    if (code2 === null) {
+      return {
+        exitCode: EXIT_OK,
+        output: {
+          status: "CODE_SENT",
+          ...body,
+          next_step: "Ask the user for the code, then run: echo <code> | pilot-status login --code --login-id <loginId>"
+        }
+      };
+    }
+    return verify(deps, baseUrl, loginId, code2, flags);
+  }
+  const typed = typeof flags.code === "string" ? flags.code : (await deps.readStdin()).trim() || await ask(deps, "Code:");
+  if (!typed) return { exitCode: EXIT_USAGE, output: { error: "Pipe the code on stdin: echo <code> | pilot-status login --code --login-id <id>" } };
+  return verify(deps, baseUrl, loginId, typed, flags);
+}
+async function verify(deps, baseUrl, loginId, code2, flags) {
+  const days = expiresInDays(flags);
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.verify, { loginId, code: code2, ...days !== void 0 ? { expiresInDays: days } : {} });
+  if (r.exitCode !== EXIT_OK) return r;
+  const body = r.output;
+  if (body.keys) return storeKeys(deps, baseUrl, body.keys, flagString(flags, "profile"));
+  return selectAndMint(deps, baseUrl, body.selectionToken, body.workspaces, flags);
+}
+async function cmdChatRenew(deps, flags) {
+  const explicit = flagString(flags, "profile");
+  const profiles = Object.entries(deps.store.load().profiles).filter(
+    ([name, p]) => p.kind === "api_key" && p.source === "chat_login" && (!explicit || name === explicit)
+  );
+  if (profiles.length === 0) {
+    return { exitCode: EXIT_USAGE, output: { error: explicit ? `"${explicit}" is not a chat-login profile` : "No chat-login profile. Run `pilot-status login --code`." } };
+  }
+  const renewed = [];
+  let exitCode = EXIT_OK;
+  for (const [name, p] of profiles) {
+    const profile = p;
+    const r = await post(deps, profile.baseUrl, CHAT_LOGIN_PATHS.renew, void 0, profile.apiKey);
+    if (r.exitCode !== EXIT_OK) {
+      exitCode = r.exitCode;
+      renewed.push({ profile: name, renewed: false, error: r.output });
+      continue;
+    }
+    const body = r.output;
+    deps.store.putProfile(name, { ...profile, keyId: body.keyId, expiresAt: body.expiresAt });
+    renewed.push({ profile: name, renewed: true, expiresAt: body.expiresAt });
+  }
+  return { exitCode, output: { profiles: renewed } };
+}
+
+// packages/skill-cli/src/cli.ts
 var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from the terminal or an AI agent.
 
 Auth
   pilot-status login [--profile <name>] [--no-browser]   OAuth login in the browser (one profile per workspace)
   pilot-status login --api-key [--profile <name>]        store an API key read from stdin
-  pilot-status logout [--profile <name>]                 revoke and forget a profile
+  pilot-status login --code [--identifier <phone|e-mail>] [--workspace <ids|all>] [--expires-in-days <1-90>]
+        login by chat, no browser: a 6-digit code goes to your WhatsApp or e-mail; one profile
+        per workspace (ADMIN or OWNER only). Without a terminal, run it in steps: --identifier
+        prints { loginId }; then echo <code> | login --code --login-id <id>; several
+        workspaces: login --code --selection-token <t> --workspace <ids>
+  pilot-status login --renew [--profile <name>]          renew chat-login keys (+30 days, max 90 from creation)
+  pilot-status logout [--profile <name>]                 forget a profile (browser logins are also revoked;
+        revoke an API or chat-login key in the dashboard)
   pilot-status whoami                                    the workspace the current credential acts on
   pilot-status profiles                                  list profiles (alias: workspaces)
   pilot-status use <profile>                             make a profile the default
+  pilot-status <command> --help | -h                     print this help; never runs the command
   PILOT_STATUS_API_KEY=ps_...                            overrides any profile (CI, servers)
 
 API
@@ -10490,6 +21735,8 @@ async function workspaceName(cfg) {
 async function cmdLogin(deps, flags) {
   const name = flagString(flags, "profile") ?? "default";
   const baseUrl = (flagString(flags, "base-url") ?? baseUrlFrom(deps.env)).replace(/\/+$/, "");
+  if (flags.code !== void 0) return cmdChatLogin(deps, flags);
+  if (flags.renew === true) return cmdChatRenew(deps, flags);
   if (flags["api-key"]) {
     const apiKey = (await deps.readStdin()).trim();
     if (!apiKey) return { exitCode: EXIT_USAGE, output: { error: "Pipe the API key on stdin: pilot-status login --api-key < key.txt" } };
@@ -10531,7 +21778,7 @@ async function cmdLogout(deps, flags) {
       profile: name,
       removed: true,
       revoked,
-      note: profile.kind === "oauth" ? "An access token already issued stays valid for at most 1 hour." : "Revoke the API key in the dashboard if it leaked."
+      note: profile.kind === "oauth" ? "An access token already issued stays valid for at most 1 hour." : "Forgotten on this machine only: the API key still works until it expires or you revoke it in the dashboard."
     }
   };
 }
@@ -10671,6 +21918,10 @@ async function cmdWebhooks(deps, catalog, cfg, rest, flags) {
 }
 async function runCli(argv, deps) {
   const { positionals, flags } = parseArgv(argv);
+  if (flags.help !== void 0) {
+    deps.out(HELP);
+    return EXIT_OK;
+  }
   const pretty = flags.pretty === true;
   const [command, ...rest] = positionals;
   const catalog = buildCatalog();
@@ -10681,7 +21932,7 @@ async function runCli(argv, deps) {
       case void 0:
       case "help":
         deps.out(HELP);
-        return command === "help" || flags.help === true ? EXIT_OK : EXIT_USAGE;
+        return command === "help" ? EXIT_OK : EXIT_USAGE;
       case "version":
         deps.out(CLI_VERSION);
         return EXIT_OK;
@@ -10771,7 +22022,7 @@ async function runCli(argv, deps) {
   return result.exitCode;
 }
 
-// src/main.ts
+// packages/skill-cli/src/main.ts
 function openBrowser(url) {
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open";
   const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
