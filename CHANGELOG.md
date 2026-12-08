@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1
+
+- The QR pairing code is described correctly: 8 characters, letters and digits (it said 8 digits).
+- The dashboard map (`dashboard_map`) is up to date.
+
 ## 0.6.0
 
 - `login --code` now creates the account too: without one it prints `SIGNUP_REQUIRED`, then

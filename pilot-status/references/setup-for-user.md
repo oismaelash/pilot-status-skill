@@ -59,7 +59,7 @@ Say: *"Done. From now on I can read and send messages on your number."*
 
 - **QR number:** first ask the human: *"On your WhatsApp, open Linked devices > Link a
   device > Link with phone number instead, and tell me when you're ready."* Only after they
-  say they're ready, run `numbers_pairing_code` and relay the 8-digit `pairingCode` at
+  say they're ready, run `numbers_pairing_code` and relay the 8-character `pairingCode` at
   once with the seconds left (`expiresInSeconds`): *"Type this code: XXXX-XXXX (valid for
   N more seconds)."* Never ask for a new code while they are typing one: each new code
   invalidates the previous. (`numbers_connect` also returns the code and its expiry.)

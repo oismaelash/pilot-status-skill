@@ -7289,7 +7289,7 @@ var numbersConnect = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Get the QR code and the 8-digit pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode, pairingCodeExpiresAt, qrcodeExpiresAt, expiresInSeconds, refreshAfter }: `pairingCodeExpiresAt` is when the code dies, `qrcodeExpiresAt` when the current QR image rotates, `expiresInSeconds` the seconds left (server clock) and `refreshAfter` when to ask for a new code. While a code is still valid, calling again returns the SAME code and expiry. Prefer the pairingCode in a chat; scanning the QR also works when the user can see it on another screen. " + PAIRING_CODE_GUIDANCE + " Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.",
+  description: "Get the QR code and the 8-character pairing code to connect a QR number via GET /v1/numbers/{id}/connect. Returns { qrcodeBase64, pairingCode, pairingCodeExpiresAt, qrcodeExpiresAt, expiresInSeconds, refreshAfter }: `pairingCodeExpiresAt` is when the code dies, `qrcodeExpiresAt` when the current QR image rotates, `expiresInSeconds` the seconds left (server clock) and `refreshAfter` when to ask for a new code. While a code is still valid, calling again returns the SAME code and expiry. Prefer the pairingCode in a chat; scanning the QR also works when the user can see it on another screen. " + PAIRING_CODE_GUIDANCE + " Returns 409 if the number is already connected (state OPEN). Not for official (Meta) numbers: use numbers_remote_pairing.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id")
   },
@@ -7303,7 +7303,7 @@ var numbersPairingCode = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Issue a fresh 8-digit pairing code for a QR number via POST /v1/numbers/{id}/pairing-code (no body). Returns { pairingCode, pairingCodeExpiresAt, expiresInSeconds, refreshAfter, previousCodeInvalidated }: `pairingCodeExpiresAt` is when the code dies, `expiresInSeconds` the seconds left (server clock), `refreshAfter` when to ask for a new one. Each new code invalidates the previous one and sends a push to the phone. " + PAIRING_CODE_GUIDANCE + " Errors: 404 unknown number; 409 (state OPEN) already connected; 422 NUMBER_WITHOUT_PHONE; 502 PAIRING_CODE_UNAVAILABLE; 503 PAIRING_CODE_IN_PROGRESS (another request is issuing a code \u2014 retry in a few seconds). Not for official (Meta) numbers: use numbers_remote_pairing.",
+  description: "Issue a fresh 8-character pairing code for a QR number via POST /v1/numbers/{id}/pairing-code (no body). Returns { pairingCode, pairingCodeExpiresAt, expiresInSeconds, refreshAfter, previousCodeInvalidated }: `pairingCodeExpiresAt` is when the code dies, `expiresInSeconds` the seconds left (server clock), `refreshAfter` when to ask for a new one. Each new code invalidates the previous one and sends a push to the phone. " + PAIRING_CODE_GUIDANCE + " Errors: 404 unknown number; 409 (state OPEN) already connected; 422 NUMBER_WITHOUT_PHONE; 502 PAIRING_CODE_UNAVAILABLE; 503 PAIRING_CODE_IN_PROGRESS (another request is issuing a code \u2014 retry in a few seconds). Not for official (Meta) numbers: use numbers_remote_pairing.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id")
   },
@@ -7317,7 +7317,7 @@ var numbersRemotePairing = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-digit pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + "\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).",
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + "\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).",
   inputSchema: {
     provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
     metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
@@ -9857,7 +9857,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "52557e95b5dbc7ae",
+  "version": "fbc76fa36a5566dc",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -14219,6 +14219,15 @@ var DASHBOARD_MAP_JSON = `{
           "level": 1
         },
         {
+          "id": "DeletedNumberDialog",
+          "level": 1,
+          "titles": {
+            "pt": "Este n\xFAmero foi exclu\xEDdo h\xE1 pouco tempo",
+            "en": "This number was recently deleted",
+            "es": "Este n\xFAmero se elimin\xF3 hace poco"
+          }
+        },
+        {
           "id": "MetaRecoverPhoneDialog",
           "level": 1,
           "titles": {
@@ -14576,6 +14585,26 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Eliminar permanentemente"
           },
           "permission": "numbers:purge"
+        },
+        {
+          "id": "Numbers.button:Use another number",
+          "kind": "button",
+          "labels": {
+            "pt": "Usar outro n\xFAmero",
+            "en": "Use another number",
+            "es": "Usar otro n\xFAmero"
+          },
+          "in": "DeletedNumberDialog"
+        },
+        {
+          "id": "Numbers.button:Restore number",
+          "kind": "button",
+          "labels": {
+            "pt": "Restaurar n\xFAmero",
+            "en": "Restore number",
+            "es": "Restaurar n\xFAmero"
+          },
+          "in": "DeletedNumberDialog"
         },
         {
           "id": "Numbers.button:Register again",
@@ -21004,7 +21033,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.6.0";
+var CLI_VERSION = "0.6.1";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
