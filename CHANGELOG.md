@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.6.0
+
+- `login --code` now creates the account too: without one it prints `SIGNUP_REQUIRED`, then
+  `--signup-token <t> --contact <e-mail or WhatsApp>` and a second code finish it (`--ref` and
+  `--utm-source/medium/campaign` are optional). The answers carry the Terms sentence to show.
+- An e-mail login of an account with no confirmed WhatsApp prints `WHATSAPP_REQUIRED` and finishes
+  with the same `--signup-token` steps.
+- `heard-from <option> [--detail <text>]`: how the user heard about Pilot Status (optional, once).
+- The Skill logs in by chat first, even for an agent with a browser.
+- `login --code --agent-name <name>`: an agent passes its own name, shown to the user in the
+  message with the code (`--client` still works). Names posing as Pilot Status, a support team,
+  WhatsApp, Meta or Facebook are refused.
+- Commands refuse an invalid id before calling the API.
+
 ## 0.5.0
 
 - **Login by chat**, for agents and machines with no browser: `pilot-status login --code` sends a

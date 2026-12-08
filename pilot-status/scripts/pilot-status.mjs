@@ -5657,6 +5657,9 @@ function missingWorkspaceError(apiKey, workspaceId, path2) {
 }
 function buildUrl(baseUrl, path2, query) {
   const normalizedPath = path2.startsWith("/") ? path2 : `/${path2}`;
+  if (normalizedPath.split("/").some((segment) => /^(\.|%2e){1,2}$/i.test(segment))) {
+    throw new Error(`Invalid id in the path ${normalizedPath}`);
+  }
   const url = new URL(`${baseUrl}${normalizedPath}`);
   if (query) {
     for (const [key, value] of Object.entries(query)) {
@@ -9251,7 +9254,10 @@ var activationAudio = defineTool({
 var LINES_PATH = "/v1/phone-lines";
 var lineIdField = external_exports.string().min(1).describe("Phone line id (from phone_lines_list)");
 var activationIdField = external_exports.string().min(1).describe("Activation (code request) id");
+var NOT_LINE_IDS = /* @__PURE__ */ new Set(["activations", "available", "verification"]);
 function linePath(id, suffix = "") {
+  if (NOT_LINE_IDS.has(String(id).toLowerCase()))
+    throw new Error(`${String(id)} is not a phone line id`);
   return `${LINES_PATH}/${encodeURIComponent(String(id))}${suffix}`;
 }
 var LINES_NOTE = " Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).";
@@ -20998,7 +21004,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.5.0";
+var CLI_VERSION = "0.6.0";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
@@ -21467,7 +21473,10 @@ var CHAT_LOGIN_PATHS = {
   start: "/v1/auth/chat-login/start",
   verify: "/v1/auth/chat-login/verify",
   keys: "/v1/auth/chat-login/keys",
-  renew: "/v1/auth/chat-login/renew"
+  renew: "/v1/auth/chat-login/renew",
+  signupContact: "/v1/auth/chat-login/signup/contact",
+  signupComplete: "/v1/auth/chat-login/signup/complete",
+  heardFrom: "/v1/auth/chat-login/heard-from"
 };
 async function post(deps, baseUrl, path2, body, apiKey) {
   const fetchImpl = createCliFetch({ base: deps.fetchImpl, env: deps.env });
@@ -21485,7 +21494,7 @@ async function post(deps, baseUrl, path2, body, apiKey) {
     }
     if (res.ok) return { exitCode: EXIT_OK, output: parsed };
     const err = parsed && typeof parsed === "object" ? parsed : { error: parsed };
-    return { exitCode: res.status === 401 ? EXIT_AUTH : EXIT_ERROR, output: maskPhones({ ...err, status: res.status }) };
+    return { exitCode: res.status === 401 ? EXIT_AUTH : EXIT_ERROR, output: { ...maskPhones({ ...err, status: res.status }), ...typeof err.signupToken === "string" ? { signupToken: err.signupToken } : {} } };
   } catch (err) {
     return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
   }
@@ -21564,7 +21573,7 @@ async function selectAndMint(deps, baseUrl, selectionToken, workspaces, flags) {
         status: "WORKSPACE_SELECTION_REQUIRED",
         selectionToken,
         workspaces: workspaces ?? [],
-        next_step: "Ask the user which workspaces to use, then run: pilot-status login --code --selection-token <token> --workspace <id1,id2>. The token is single-use and short-lived."
+        next_step: "Ask the user which workspaces to use, then run: pilot-status login --code --selection-token <token> --workspace <id1,id2>. The token is single-use and valid for 10 minutes; no need to hurry the person."
       }
     };
   }
@@ -21577,6 +21586,8 @@ async function cmdChatLogin(deps, flags) {
   const baseUrl = (flagString(flags, "base-url") ?? baseUrlFrom(deps.env)).replace(/\/+$/, "");
   const selectionToken = flagString(flags, "selection-token");
   if (selectionToken) return selectAndMint(deps, baseUrl, selectionToken, void 0, flags);
+  const signupToken = flagString(flags, "signup-token");
+  if (signupToken) return signupStep(deps, baseUrl, signupToken, flags);
   let loginId = flagString(flags, "login-id");
   if (!loginId) {
     const identifier = flagString(flags, "identifier") ?? await ask(deps, "Your WhatsApp number (international format, e.g. +5511999999999) or e-mail:");
@@ -21586,20 +21597,21 @@ async function cmdChatLogin(deps, flags) {
     const lang = flagString(flags, "lang");
     const started = await post(deps, baseUrl, CHAT_LOGIN_PATHS.start, {
       identifier,
-      client: flagString(flags, "client") ?? "pilot-status CLI",
+      client: flagString(flags, "agent-name") ?? flagString(flags, "client") ?? "pilot-status CLI",
       ...lang ? { lang } : {}
     });
     if (started.exitCode !== EXIT_OK) return started;
     const body = started.output;
     loginId = body.loginId;
-    const code2 = await ask(deps, `A 6-digit code was sent by ${body.channel === "email" ? "e-mail" : "WhatsApp"}. Type it here:`);
+    if (body.terms) deps.say(body.terms.notice);
+    const code2 = await ask(deps, `A 6-digit code was sent by ${channelName(body.channel)}. Type it here:`);
     if (code2 === null) {
       return {
         exitCode: EXIT_OK,
         output: {
           status: "CODE_SENT",
           ...body,
-          next_step: "Ask the user for the code, then run: echo <code> | pilot-status login --code --login-id <loginId>"
+          next_step: `${showNotice(body.terms)}${howToGetCode(body.channel)} Then run: echo <code> | pilot-status login --code --login-id <loginId>. The code is valid for 10 minutes; no need to hurry the person.`
         }
       };
     }
@@ -21612,10 +21624,101 @@ async function cmdChatLogin(deps, flags) {
 async function verify(deps, baseUrl, loginId, code2, flags) {
   const days = expiresInDays(flags);
   const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.verify, { loginId, code: code2, ...days !== void 0 ? { expiresInDays: days } : {} });
-  if (r.exitCode !== EXIT_OK) return r;
+  if (r.exitCode !== EXIT_OK) {
+    const refused = r.output;
+    if (refused.code === "CHAT_LOGIN_SIGNUP_REQUIRED" || refused.code === "CHAT_LOGIN_WHATSAPP_REQUIRED") return signUp(deps, baseUrl, r.output, flags);
+    return r;
+  }
+  return keysOrSelection(deps, baseUrl, r, flags);
+}
+async function keysOrSelection(deps, baseUrl, r, flags) {
   const body = r.output;
   if (body.keys) return storeKeys(deps, baseUrl, body.keys, flagString(flags, "profile"));
   return selectAndMint(deps, baseUrl, body.selectionToken, body.workspaces, flags);
+}
+var channelName = (channel) => channel === "email" ? "e-mail" : "WhatsApp";
+function showNotice(terms) {
+  return terms ? `First show the user this sentence: "${terms.notice}" (send termsUrl and privacyUrl only if they ask). ` : "";
+}
+function howToGetCode(channel) {
+  return channel === "email" ? 'Only if the user has connected their mailbox to you AND said yes to "Do you want to sign in to Pilot Status with your e-mail <address>?", read the code in the Pilot Status e-mail yourself and tell them: "I took the code from your connected e-mail". That yes is their consent: never request or read a code without it. If they said no or did not answer, log in with their WhatsApp number instead. With no connected mailbox, ask the user for the code.' : "Ask the user to type the code they got on WhatsApp: never read it yourself, even if you can read their WhatsApp.";
+}
+async function signUp(deps, baseUrl, required, flags) {
+  const { signupToken, secondContact, terms } = required;
+  if (terms) deps.say(terms.notice);
+  const missing = required.code === "CHAT_LOGIN_WHATSAPP_REQUIRED" ? { status: "WHATSAPP_REQUIRED", ask: "Your account has no confirmed WhatsApp: confirm it to log in.", why: "the user's account has no confirmed WhatsApp, which the login requires" } : { status: "SIGNUP_REQUIRED", ask: "There is no account yet: one more step creates it.", why: "the user has no account yet" };
+  const what = secondContact === "email" ? "e-mail" : "WhatsApp number (international format)";
+  const contact = flagString(flags, "contact") ?? await ask(deps, `${missing.ask} Your ${what}:`);
+  if (!contact) {
+    return {
+      exitCode: EXIT_OK,
+      output: {
+        ...required,
+        status: missing.status,
+        next_step: `The code was right, but ${missing.why}. ${showNotice(terms)}Ask for their ${what}, then run: pilot-status login --code --signup-token <signupToken> --contact <contact>. The token is valid for 30 minutes.`
+      }
+    };
+  }
+  const sent = await sendContact(deps, baseUrl, signupToken, contact);
+  if (sent.exitCode !== EXIT_OK) return sent;
+  const { channel } = sent.output;
+  const code2 = await ask(deps, `A 6-digit code was sent by ${channelName(channel)}. Type it here:`);
+  return code2 === null ? sent : finishSignup(deps, baseUrl, signupToken, code2, flags);
+}
+async function signupStep(deps, baseUrl, signupToken, flags) {
+  const contact = flagString(flags, "contact");
+  if (contact) return sendContact(deps, baseUrl, signupToken, contact);
+  const typed = typeof flags.code === "string" ? flags.code : (await deps.readStdin()).trim() || await ask(deps, "Code:");
+  if (!typed) return { exitCode: EXIT_USAGE, output: { error: "Pipe the code on stdin: echo <code> | pilot-status login --code --signup-token <token>; or pass --contact to send one" } };
+  return finishSignup(deps, baseUrl, signupToken, typed, flags);
+}
+async function sendContact(deps, baseUrl, signupToken, contact) {
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.signupContact, { signupToken, contact });
+  if (r.exitCode !== EXIT_OK) return withSignupHelp(r, signupToken);
+  const body = r.output;
+  return {
+    exitCode: EXIT_OK,
+    output: {
+      status: "CONTACT_CODE_SENT",
+      ...body,
+      signupToken,
+      next_step: `${howToGetCode(body.channel)} Then run: echo <code> | pilot-status login --code --signup-token <signupToken>. No need to hurry the person.${body.channel === "whatsapp" ? ` If it does not arrive, send it again (pilot-status login --code --signup-token ${signupToken} --contact <number>, 3 sends at most); failing that, the user can confirm their WhatsApp in the dashboard (https://pilotstatus.com.br) and log in again.` : ""}`
+    }
+  };
+}
+var ATTRIBUTION_FLAGS = { ref: "ref", "utm-source": "utm_source", "utm-medium": "utm_medium", "utm-campaign": "utm_campaign" };
+async function finishSignup(deps, baseUrl, signupToken, code2, flags) {
+  const days = expiresInDays(flags);
+  const attribution = Object.fromEntries(
+    Object.entries(ATTRIBUTION_FLAGS).flatMap(([flag, field]) => {
+      const value = flagString(flags, flag);
+      return value === void 0 ? [] : [[field, value]];
+    })
+  );
+  const r = await post(deps, baseUrl, CHAT_LOGIN_PATHS.signupComplete, {
+    signupToken,
+    code: code2,
+    ...Object.keys(attribution).length ? { attribution } : {},
+    ...days !== void 0 ? { expiresInDays: days } : {}
+  });
+  if (r.exitCode !== EXIT_OK) return withSignupHelp(r, signupToken);
+  return keysOrSelection(deps, baseUrl, r, flags);
+}
+function withSignupHelp(r, signupToken) {
+  const next = {
+    CHAT_LOGIN_CODE_INVALID: "Ask the user to check the code, then run: echo <code> | pilot-status login --code --signup-token <signupToken>",
+    CHAT_LOGIN_CONTACT_INVALID: "Ask the user for their other contact, then run: pilot-status login --code --signup-token <signupToken> --contact <contact>",
+    CHAT_LOGIN_CONTACT_REQUIRED: "Run: pilot-status login --code --signup-token <signupToken> --contact <contact>",
+    CHAT_LOGIN_CONTACT_IN_USE: "That contact belongs to another account. Ask the user: use another contact (pilot-status login --code --signup-token <signupToken> --contact <other contact>), log in with that one instead (pilot-status login --code --identifier <contact>), or, if both accounts are theirs, join them in the dashboard?"
+  };
+  const { code: code2, help } = r.output;
+  const step = help ? `${code2 === "WHATSAPP_LOGIN_NOT_ON_WHATSAPP" ? "Ask the user for another number (pilot-status login --code --signup-token <signupToken> --contact <number>). " : ""}If the user cannot get the WhatsApp code, tell them they can confirm their WhatsApp in the dashboard (https://pilotstatus.com.br) and log in again; if the code does not arrive there either, the support button on that screen helps.` : next[String(code2)];
+  return step ? { ...r, output: { ...r.output, signupToken, next_step: step } } : r;
+}
+async function cmdHeardFrom(cfg, option, flags) {
+  if (!option) return { exitCode: EXIT_USAGE, output: { error: "Usage: pilot-status heard-from <option> [--detail <text>]" } };
+  const detail = flagString(flags, "detail");
+  return runRaw("POST", CHAT_LOGIN_PATHS.heardFrom, { heardFrom: option, ...detail !== void 0 ? { heardFromDetail: detail } : {} }, await cfg(), true);
 }
 async function cmdChatRenew(deps, flags) {
   const explicit = flagString(flags, "profile");
@@ -21648,12 +21751,19 @@ var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from 
 Auth
   pilot-status login [--profile <name>] [--no-browser]   OAuth login in the browser (one profile per workspace)
   pilot-status login --api-key [--profile <name>]        store an API key read from stdin
-  pilot-status login --code [--identifier <phone|e-mail>] [--workspace <ids|all>] [--expires-in-days <1-90>]
+  pilot-status login --code [--identifier <phone|e-mail>] [--agent-name <name>]
+        [--workspace <ids|all>] [--expires-in-days <1-90>]
         login by chat, no browser: a 6-digit code goes to your WhatsApp or e-mail; one profile
         per workspace (ADMIN or OWNER only). Without a terminal, run it in steps: --identifier
         prints { loginId }; then echo <code> | login --code --login-id <id>; several
         workspaces: login --code --selection-token <t> --workspace <ids>
+        --agent-name <name>  an agent passes its own name (e.g. "Claude Code"), shown to the user
+        no account yet: login --code --signup-token <t> --contact <the other contact>, then
+        echo <code> | login --code --signup-token <t> [--ref <slug>] [--utm-source <s>]
+        [--utm-medium <m>] [--utm-campaign <c>]
   pilot-status login --renew [--profile <name>]          renew chat-login keys (+30 days, max 90 from creation)
+  pilot-status heard-from <option> [--detail <text>]     how the user heard about Pilot Status (optional, once):
+        ai_assistant, search, youtube, social, blog, discord, whatsapp_group, referral, ad, other
   pilot-status logout [--profile <name>]                 forget a profile (browser logins are also revoked;
         revoke an API or chat-login key in the dashboard)
   pilot-status whoami                                    the workspace the current credential acts on
@@ -22008,6 +22118,9 @@ async function runCli(argv, deps) {
         break;
       case "numbers":
         result = await cmdNumbers(catalog, () => clientConfig(deps, session, flags), rest, flags);
+        break;
+      case "heard-from":
+        result = await cmdHeardFrom(() => clientConfig(deps, session, flags), rest[0], flags);
         break;
       case "webhooks":
         result = await cmdWebhooks(deps, catalog, () => clientConfig(deps, session, flags), rest, flags);
