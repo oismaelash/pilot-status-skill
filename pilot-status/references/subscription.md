@@ -6,7 +6,7 @@ Commands of the `subscription` group. Run each with `pilot-status run <name> --j
 
 read-only
 
-Preview the cost of buying N extra WhatsApp number(s) via GET /v1/subscription/extra-numbers. Tenant-scoped API key required.
+Preview the cost of buying N extra WhatsApp number(s) via GET /v1/subscription/extra-numbers. It prices BUYING an extra slot and ignores the free slots the plan still has, so it is NOT the price of the next number: that is workspace_whoami `plan.nextNumber`. Tenant-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

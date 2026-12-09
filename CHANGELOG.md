@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.7.0
+
+- Read one conversation: `messages_history` takes `contact`, `groupId` or `conversationId` (only one), and
+  `messages_group` takes `groupId`. Messages with media carry a `media.url` that opens without a key, and
+  `sizeBytes`; treat the link as private.
+- `workspace_whoami` returns the `state` of each number (`OPEN`, `PARTIAL`, `DISCONNECTED`, `SHADOWBAN`)
+  and, for a whole-workspace credential that may read billing, `plan`: slots, the cost of the
+  next number, the message limit and what blocks sending.
+- Pairing code: agents are told to send it alone in its own message, easy to copy.
+- New command `messages_delete`: delete a message for everyone on WhatsApp (QR numbers only, up to 48
+  hours after sending). It cannot be undone and needs `--yes`. The key needs the permission to delete
+  messages, which is off by default.
+- Before creating a number, agents tell the person what it costs, from `workspace_whoami` `plan.nextNumber`
+  (an estimate, charged when the number first connects).
+- An answer that is not JSON (for example an error page in front of the API) is reported as
+  `Unexpected answer (HTTP <status>)` instead of being shown raw.
+
 ## 0.6.1
 
 - The QR pairing code is described correctly: 8 characters, letters and digits (it said 8 digits).
