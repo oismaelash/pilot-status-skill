@@ -1,14 +1,33 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
+
+### Added
 
 - `group_participants_add` / `_remove` / `_promote` / `_demote` may return, besides `affected`,
   `participants: [{ number, status }]`: the per-number outcome (`added`, `invite_required`, `not_found`,
   `already_member`, `removed`, `not_member`, `promoted`, `demoted`, `failed`). QR numbers only; omitted on
   official numbers.
+- `messages_send` takes `mentions` (group sends only): a list of participantIds or phones, max 50,
+  on a plain text or direct media send. Write `@<digits>` in the text where the mention should show.
+  Not available on official numbers.
+- `phone_lines_purchase` takes `acceptTerms`: `true` records that the user accepted the Phone Lines terms of use
+  (section 13 of https://pilotstatus.com.br/terms#linhas-telefonicas) with the purchase; omit it to buy as
+  before. `false` is refused (`TERMS_NOT_ACCEPTED`, nothing bought). A purchase still being confirmed answers
+  `PURCHASE_CONFIRMING`: do not buy it again.
+
+### Changed
+
+- `chatwoot_history_replay` imports the last 180 days by default (90 and 30 still work) and also accepts QR
+  numbers where the feature is enabled.
+- `groups_create` documents `504 GROUP_CREATE_TIMEOUT` (the group may exist: list before retrying), and the
+  participant commands document `409 PARTICIPANT_NOT_IN_GROUP`.
 
 ## 0.7.0
 
+- Wallet top-ups and the `wallet.topup_paid` webhook report `provider: "PIX"` for a Pix
+  (was `"PAGUE_DEV"`); `method` is unchanged. Provider errors on QR numbers no longer include the raw
+  engine body (`details.body` is `null`); official numbers keep Meta's error body.
 - Read one conversation: `messages_history` takes `contact`, `groupId` or `conversationId` (only one), and
   `messages_group` takes `groupId`. Messages with media carry a `media.url` that opens without a key, and
   `sizeBytes`; treat the link as private.
