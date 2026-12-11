@@ -45,7 +45,7 @@ Leave a WhatsApp group (close it, for a Meta group) via DELETE /v1/groups/{group
 
 write · **needs --yes after the user confirms**
 
-Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
+Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -56,7 +56,7 @@ Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants.
 
 write · **needs --yes after the user confirms**
 
-Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
+Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -67,7 +67,7 @@ Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/partic
 
 write
 
-Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
+Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -78,7 +78,7 @@ Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/
 
 write · **needs --yes after the user confirms**
 
-Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.
+Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

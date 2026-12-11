@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- `group_participants_add` / `_remove` / `_promote` / `_demote` may return, besides `affected`,
+  `participants: [{ number, status }]`: the per-number outcome (`added`, `invite_required`, `not_found`,
+  `already_member`, `removed`, `not_member`, `promoted`, `demoted`, `failed`). QR numbers only; omitted on
+  official numbers.
+
 ## 0.7.0
 
 - Read one conversation: `messages_history` takes `contact`, `groupId` or `conversationId` (only one), and

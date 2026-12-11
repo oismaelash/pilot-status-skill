@@ -6786,7 +6786,7 @@ var groupParticipantsAdd = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6803,7 +6803,7 @@ var groupParticipantsRemove = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6820,7 +6820,7 @@ var groupParticipantsPromote = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6837,7 +6837,7 @@ var groupParticipantsDemote = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. Number-scoped API key required.",
+  description: "Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
