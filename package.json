@@ -1,0 +1,33 @@
+{
+  "name": "@pilot-status/cli",
+  "version": "0.8.1",
+  "description": "Pilot Status CLI: the Pilot Status WhatsApp public API from the terminal or an AI agent.",
+  "keywords": [
+    "pilot-status",
+    "whatsapp",
+    "cli",
+    "agent-skill"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/oismaelash/pilot-status-skill#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oismaelash/pilot-status-skill.git"
+  },
+  "bugs": {
+    "url": "https://github.com/oismaelash/pilot-status-skill/issues"
+  },
+  "bin": {
+    "pilot-status": "pilot-status/scripts/pilot-status.mjs"
+  },
+  "files": [
+    "pilot-status/scripts/pilot-status.mjs",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

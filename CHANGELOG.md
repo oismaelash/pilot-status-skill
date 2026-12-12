@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.8.1
+
+### Added
+
+- Install with npm: `@pilot-status/cli`. `npm i -g @pilot-status/cli` gives the `pilot-status` command;
+  `npx @pilot-status/cli login` runs it without installing. It is the same single-file CLI as the Skill ZIP
+  (same version, same commands, no dependencies).
+
 ## 0.8.0
 
 ### Added
