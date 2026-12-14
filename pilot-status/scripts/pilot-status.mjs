@@ -5509,7 +5509,7 @@ var zodToJsonSchema = (schema, options) => {
 };
 
 // src/argv.ts
-var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew"]);
+var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew", "wallet"]);
 function parseArgv(argv) {
   const positionals = [];
   const flags = {};
@@ -5970,7 +5970,7 @@ var messagesSend = defineTool({
       longitude: external_exports.number().min(-180).max(180),
       name: external_exports.string().min(1).max(1e3).optional(),
       address: external_exports.string().min(1).max(1e3).optional()
-    }).optional().describe("Send a location pin. Mutually exclusive with templateId, text, media, buttons, list, carousel, flow, header, footer, caption, replyToMessageId and contacts."),
+    }).optional().describe("Send a location pin. Mutually exclusive with templateId, text, media, buttons, list, carousel, flow, header, footer, caption, replyToMessageId, mentions and contacts."),
     contacts: external_exports.array(external_exports.union([
       external_exports.object({
         name: external_exports.object({
@@ -5998,6 +5998,7 @@ var messagesSend = defineTool({
     marketingOptions: external_exports.object({ aiRewriteEnabled: zBool.optional() }).optional(),
     markRead: zBool.optional().describe("Meta Cloud API numbers only: whether this send shows the 'typing' indicator AND marks the contact's last inbound message read (blue ticks). The two are inseparable \u2014 the Cloud API only allows typing as part of a read receipt. Defaults to the number's `markReadOnSend` setting (true). Pass false so a human still sees the chat unread after an AI reply (and do not call messages_typing, which also marks read). No effect on unofficial numbers: sending never marks read there; read-on-arrival is the number's `readMessages` setting."),
     replyToMessageId: external_exports.string().min(1).optional().describe("Reply quoting a message: our message id, its correlationId, or the WhatsApp message id (e.g. the id from a message.received / message.group webhook). Works in groups too: send with groupId and the quote shows the original author of the quoted message."),
+    mentions: external_exports.array(external_exports.string().min(1)).min(1).max(50).optional().describe("Mention group members (groups only: needs groupId). Each item is a participantId (the id group webhooks and messages_group return) or a phone (digits or E.164); duplicates are removed, max 50. Only on a plain text send or a direct media send; works with replyToMessageId. The text is sent as-is: write @<digits> where the mention should show; a mentioned person without it is still notified. Not supported on official numbers (422 MENTIONS_NOT_SUPPORTED_OFFICIAL) nor on QR numbers that cannot mention (422 MENTIONS_NOT_SUPPORTED_PROVIDER); 422 MENTIONS_NOT_AVAILABLE_YET while not enabled."),
     idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Within 24 h, retrying with the SAME key and the same body returns the first accepted response without sending again; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED; while the first call still runs it is 409 IDEMPOTENCY_KEY_IN_USE. Derive it from what makes the send unique (e.g. order id + recipient) so a re-run never duplicates.")
   },
   handler: async (client, args) => {
@@ -6203,7 +6204,7 @@ var messagesDelete = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Delete a message for everyone on WhatsApp via POST /v1/messages/{id}/delete. Cannot be undone: confirm with the user first. QR numbers only. Works on this number's own messages and, in a group where it is an admin, on other people's. Up to 48 hours after sending. A 200 means WhatsApp accepted it; each recipient's app decides, so never promise it vanished everywhere. Deleting again is safe and returns the same answer. `id` as in messages_react. Number-scoped API key with messages:delete (off by default). Returns { id, status: \"deleted\", deletedAt }. Errors: 404 MESSAGE_NOT_FOUND; 409 MESSAGE_NOT_SENT, NUMBER_DISCONNECTED; 403 NOT_GROUP_ADMIN (not an admin, or no longer in the group), MISSING_SCOPE; 422 CANNOT_DELETE_CONTACT_MESSAGE, DELETE_WINDOW_EXPIRED, DELETE_NOT_SUPPORTED_OFFICIAL, DELETE_NOT_SUPPORTED_MESSAGE (reaction, channel post, story), DELETE_CHAT_UNKNOWN, PROVIDER_NOT_SUPPORTED, PROVIDER_REJECTED_DELETE; 502 DELETE_NOT_CONFIRMED (no answer in time: safe to call again); 503 GROUP_INFO_UNAVAILABLE.",
+  description: `Delete a message for everyone on WhatsApp via POST /v1/messages/{id}/delete. Cannot be undone: confirm with the user first. QR numbers only. Works on this number's own messages and, in a group where it is an admin, on other people's. Up to 48 hours after sending. A 200 means WhatsApp accepted it; each recipient's app decides, so never promise it vanished everywhere. Deleting again is safe and returns the same answer. \`id\` as in messages_react. Number-scoped API key with messages:delete, or, when connected by OAuth, the "Delete messages for everyone" permission ticked at connect (off by default; 403 MISSING_SCOPE without it: ask the user to reconnect and tick it). Returns { id, status: "deleted", deletedAt }. Errors: 404 MESSAGE_NOT_FOUND; 409 MESSAGE_NOT_SENT, NUMBER_DISCONNECTED; 403 NOT_GROUP_ADMIN (not an admin, or no longer in the group), MISSING_SCOPE; 422 CANNOT_DELETE_CONTACT_MESSAGE, DELETE_WINDOW_EXPIRED, DELETE_NOT_SUPPORTED_OFFICIAL, DELETE_NOT_SUPPORTED_MESSAGE (reaction, channel post, story), DELETE_CHAT_UNKNOWN, PROVIDER_NOT_SUPPORTED, PROVIDER_REJECTED_DELETE; 502 DELETE_NOT_CONFIRMED (no answer in time: safe to call again); 503 GROUP_INFO_UNAVAILABLE.`,
   inputSchema: {
     id: external_exports.string().min(1).describe("Message to delete: internal id, correlationId, or WhatsApp id (wamid)"),
     idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header; same rules as messages_send.")
@@ -6757,7 +6758,7 @@ var groupsCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a WhatsApp group via POST /v1/groups. Provide a subject and optional initial participants (E.164 digits). Works for unofficial numbers and Meta Cloud API numbers (approved Official Business Account); Meta numbers that are not OBA / do not have groups enabled return 400 META_GROUPS_NOT_ELIGIBLE. Number-scoped API key required.",
+  description: "Create a WhatsApp group via POST /v1/groups. Provide a subject and optional initial participants (E.164 digits). Works for unofficial numbers and Meta Cloud API numbers (approved Official Business Account); Meta numbers that are not OBA / do not have groups enabled return 400 META_GROUPS_NOT_ELIGIBLE. 504 GROUP_CREATE_TIMEOUT: WhatsApp did not confirm in time and the group MAY exist; call groups_list before retrying (a blind retry can create a duplicate). Number-scoped API key required.",
   inputSchema: {
     subject: external_exports.string().min(1).describe("Group subject / name"),
     participants: participantsParam.optional()
@@ -6778,6 +6779,7 @@ var groupInfo = defineTool({
   },
   handler: (client, args) => client.get(groupPath(args.groupId))
 });
+var PARTICIPANTS_RESULT_NOTE = "Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). ";
 var groupParticipantsAdd = defineTool({
   name: "group_participants_add",
   annotations: {
@@ -6786,7 +6788,7 @@ var groupParticipantsAdd = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
+  description: "Add participants to a WhatsApp group via POST /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. 409 PARTICIPANT_NOT_IN_GROUP: a participant is not in the group. " + PARTICIPANTS_RESULT_NOTE + "Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6803,7 +6805,7 @@ var groupParticipantsRemove = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
+  description: "Remove participants from a WhatsApp group via DELETE /v1/groups/{groupId}/participants. Works for unofficial and Meta Cloud API numbers. 409 PARTICIPANT_NOT_IN_GROUP: a participant is not in the group. " + PARTICIPANTS_RESULT_NOTE + "Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6820,7 +6822,7 @@ var groupParticipantsPromote = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
+  description: "Promote participants to admin in a WhatsApp group via POST /v1/groups/{groupId}/participants/promote. Works for unofficial and Meta Cloud API numbers. 409 PARTICIPANT_NOT_IN_GROUP: a participant is not in the group. " + PARTICIPANTS_RESULT_NOTE + "Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -6837,7 +6839,7 @@ var groupParticipantsDemote = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. Returns { affected: [{ wa_id }], participants?: [{ number, status }] }. `participants` (per-number outcome) is present only on QR numbers whose engine reports it, omitted on official numbers. status: added | invite_required (privacy blocked a direct add; WhatsApp sent an invite) | not_found (not on WhatsApp) | already_member | removed | not_member (skipped) | promoted | demoted | failed (WhatsApp refused). Number-scoped API key required.",
+  description: "Demote admins to regular participants in a WhatsApp group via POST /v1/groups/{groupId}/participants/demote. Works for unofficial and Meta Cloud API numbers. 409 PARTICIPANT_NOT_IN_GROUP: a participant is not in the group. " + PARTICIPANTS_RESULT_NOTE + "Number-scoped API key required.",
   inputSchema: {
     groupId: groupIdParam,
     participants: participantsParam
@@ -7027,12 +7029,54 @@ function confirmTokenError(reason) {
     code: `CONFIRM_TOKEN_${reason}`
   });
 }
+function serverConfirmation(err) {
+  if (!(err instanceof ApiError) || err.status !== 409 || err.code !== "CONFIRMATION_REQUIRED")
+    return null;
+  const body = err.body ?? {};
+  if (typeof body.confirmToken !== "string" || body.confirmToken.length === 0)
+    return null;
+  const ttl = typeof body.expiresInSeconds === "number" ? body.expiresInSeconds : CONFIRM_TOKEN_TTL_SECONDS;
+  return { preview: body.preview, token: body.confirmToken, expiresInSeconds: ttl };
+}
+function defineServerConfirmedTool(spec, inputSchema) {
+  return {
+    name: spec.name,
+    description: spec.description + PROTOCOL_NOTE,
+    annotations: spec.annotations,
+    inputSchema,
+    requiresConfirmToken: true,
+    handler: async (client, args) => {
+      const { [CONFIRM_TOKEN_ARG]: token, ...callArgs } = args;
+      if (typeof token === "string" && token.length > 0) {
+        return spec.call(client, callArgs, token);
+      }
+      try {
+        return await spec.call(client, callArgs, void 0);
+      } catch (err) {
+        const asked = serverConfirmation(err);
+        if (!asked)
+          throw err;
+        const answer = {
+          status: "CONFIRMATION_REQUIRED",
+          preview: asked.preview,
+          confirmation_text: spec.confirmationText(asked.preview),
+          confirm_token: asked.token,
+          expires_at: new Date(Date.now() + asked.expiresInSeconds * 1e3).toISOString(),
+          next_step: `Nothing was changed. Show confirmation_text to the user VERBATIM. Only if they explicitly say yes, call ${spec.name} again with the same arguments plus confirm_token.`
+        };
+        return answer;
+      }
+    }
+  };
+}
 var PROTOCOL_NOTE = " CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` \u2014 nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.";
 function defineConfirmedTool(spec) {
   const inputSchema = {
     ...spec.inputSchema,
     [CONFIRM_TOKEN_ARG]: external_exports.string().min(1).optional().describe("Omit on the first call (returns a preview + token). On the second call, pass the confirm_token from the preview \u2014 only after the user explicitly confirmed.")
   };
+  if ("serverIssuedToken" in spec)
+    return defineServerConfirmedTool(spec, inputSchema);
   return {
     name: spec.name,
     description: spec.description + PROTOCOL_NOTE,
@@ -8124,11 +8168,133 @@ var extraNumbersCancelScheduled = defineTool({
   inputSchema: {},
   handler: (client) => client.delete("/v1/subscription/extra-numbers/schedule")
 });
+var planOptions = defineTool({
+  name: "subscription_plan_options",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "List the plans the workspace can switch to and whether its WALLET can pay each one, via GET /v1/subscription/plan-options. Answers `{ currency, walletBalance, currentPlan, currentInterval, currentPeriodEnd, scheduledChange: { plan, interval, effectiveAt } | null, options: [{ plan, interval, price, walletCanPay, blockedBy }] }` (`scheduledChange` = a lower plan scheduled for the end of the period; cancel it with subscription_plan_cancel_downgrade); money is a string with 2 decimals. `blockedBy` says why an option cannot be paid from the wallet (FEATURE_DISABLED, INSUFFICIENT_FUNDS, WALLET_CURRENCY_MISMATCH, DOWNGRADE_NOT_ALLOWED, SAME_PLAN). Read it before subscription_plan_subscribe. Needs `billing:read`; 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED. Tenant-scoped API key required.",
+  inputSchema: {},
+  handler: (client) => client.get("/v1/subscription/plan-options")
+});
+function line(label, value) {
+  return value === void 0 || value === null || value === "" ? null : `${label}: ${String(value)}`;
+}
+function planSubscribeConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  const currency = typeof p.currency === "string" ? ` ${p.currency}` : "";
+  const money = (v) => v === void 0 || v === null ? void 0 : `${String(v)}${currency}`;
+  return [
+    "Subscribe to a plan paying from the WALLET \u2014 this moves money now.",
+    line("Plan", p.plan),
+    line("Interval", p.interval),
+    line("Amount", money(p.amount)),
+    line("Paid with", p.paidWith),
+    line("Wallet balance now", money(p.walletBalance)),
+    line("Wallet balance after", money(p.walletBalanceAfter)),
+    line("Period", p.periodStart && p.periodEnd ? `${String(p.periodStart)} \u2192 ${String(p.periodEnd)}` : void 0),
+    line("Daily agent spend limit left today", money(p.spendLimitRemainingToday)),
+    "Reply YES to pay, or anything else to cancel."
+  ].filter((l) => l !== null).join("\n");
+}
+var planSubscribe = defineConfirmedTool({
+  name: "subscription_plan_subscribe",
+  annotations: {
+    title: "Subscribe to a plan (pays from the wallet)",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: '\u{1F4B3} BILLING \u2014 MOVES MONEY FROM THE WALLET. Subscribe the workspace to a plan (or upgrade it) paying from the wallet balance, via POST /v1/subscription/plan with body { plan, interval, method: "wallet", confirmToken? }. The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview (amount, balance before and after, period, daily spend limit left) as `confirmation_text`. Show that text to the user VERBATIM. NEVER call the confirm step without the user\'s explicit OK; never confirm on your own. Card data must NEVER pass through the agent: to pay by card or top up the wallet, only hand the user a hosted link (billing_checkout). Answers 200 `{ plan, interval, paidWith, amountPaid, currency, walletBalanceAfter, currentPeriodEnd, idempotentReplay }` \u2014 idempotentReplay:true means the same confirmed purchase already ran: nothing was charged again. ALWAYS show the user the preview (amount, currency, wallet balance after, period start/end, spend limit remaining) BEFORE sending the token; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 402 INSUFFICIENT_FUNDS (`missing`, `currency`); 403 PERMISSION_DENIED | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | FEATURE_DISABLED | NUMBER_SCOPE_NOT_ALLOWED | WALLET_SPEND_LIMIT_REACHED (daily cap per key; `remaining`, `currency`) | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 WALLET_CURRENCY_MISMATCH (`walletCurrency`, `planCurrency`) | DOWNGRADE_NOT_ALLOWED (`scheduleSupported: false`, `availableAt: period_end`) | SAME_PLAN | CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH (send exactly the preview\'s arguments); 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED (`details.fields`) | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 503 CONFIRMATION_STORE_UNAVAILABLE | TRY_AGAIN (another purchase with this key is running) \u2014 nothing charged; retry later. Read subscription_plan_options first. Needs `billing:plan:pay_wallet` (OWNER, ADMIN). Tenant-scoped API key required.',
+  inputSchema: {
+    plan: external_exports.enum(["STARTER", "BASIC", "PREMIUM", "ENTERPRISE"]).describe("Target plan"),
+    interval: external_exports.enum(["month", "year"]).describe("Billing interval"),
+    method: external_exports.enum(["wallet"]).describe('Payment method; only "wallet" for now')
+  },
+  serverIssuedToken: true,
+  call: (client, args, confirmToken) => client.post("/v1/subscription/plan", {
+    body: {
+      plan: args.plan,
+      interval: args.interval,
+      method: args.method,
+      ...confirmToken ? { confirmToken } : {}
+    }
+  }),
+  confirmationText: planSubscribeConfirmationText
+});
+function scheduleDowngradeConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  return [
+    "Schedule a LOWER plan for the end of the paid period. Nothing is charged now.",
+    line("Current plan", p.currentPlan),
+    line("New plan", p.plan),
+    line("Interval", p.interval),
+    line("Takes effect at", p.effectiveAt),
+    line("Charged now", p.chargedNow),
+    "Reply YES to schedule it, or anything else to cancel."
+  ].filter((l) => l !== null).join("\n");
+}
+function cancelScheduledChangeConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  const sc = p.scheduledChange && typeof p.scheduledChange === "object" ? p.scheduledChange : {};
+  return [
+    "Cancel the scheduled plan change: the current plan keeps renewing.",
+    line("Current plan", p.currentPlan),
+    line("Scheduled plan (cancelled)", sc.plan),
+    line("Interval", sc.interval),
+    line("Was due at", sc.effectiveAt),
+    "Reply YES to cancel the change, or anything else to keep it."
+  ].filter((l) => l !== null).join("\n");
+}
+var DOWNGRADE_COMMON = 'The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | NUMBER_SCOPE_NOT_ALLOWED | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required.';
+var planScheduleDowngrade = defineConfirmedTool({
+  name: "subscription_plan_schedule_downgrade",
+  annotations: {
+    title: "Schedule a plan downgrade (end of the paid period)",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "\u{1F4B3} BILLING \u2014 changes the plan at the end of the paid period. Schedules a LOWER plan via POST /v1/subscription/plan/downgrade with body { plan, interval, confirmToken? }; nothing is charged now, and upgrades use subscription_plan_subscribe. The preview shows the current plan, the new plan, interval, `effectiveAt` and `chargedNow` (0.00). Answers 200 `{ scheduled: true, plan, interval, effectiveAt }`. 409 NOT_A_DOWNGRADE (not lower than the current plan, or no paid period) | NUMBER_LIMIT_EXCEEDED (`currentNumberCount`, `maxNumbers`: disconnect numbers first). " + DOWNGRADE_COMMON,
+  inputSchema: {
+    plan: external_exports.enum(["STARTER", "BASIC", "PREMIUM", "ENTERPRISE"]).describe("Target (lower) plan"),
+    interval: external_exports.enum(["month", "year"]).describe("Billing interval of the new plan")
+  },
+  serverIssuedToken: true,
+  call: (client, args, confirmToken) => client.post("/v1/subscription/plan/downgrade", {
+    body: { plan: args.plan, interval: args.interval, ...confirmToken ? { confirmToken } : {} }
+  }),
+  confirmationText: scheduleDowngradeConfirmationText
+});
+var planCancelDowngrade = defineConfirmedTool({
+  name: "subscription_plan_cancel_downgrade",
+  annotations: {
+    title: "Cancel the scheduled plan change",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "\u{1F4B3} BILLING \u2014 cancels the plan change scheduled for the end of the paid period, so the current plan keeps renewing. DELETE /v1/subscription/plan/downgrade with body { confirmToken? }. The preview shows the scheduled change it would cancel. Answers 200 `{ scheduledChange: null }`; 404 NO_SCHEDULED_CHANGE when nothing is scheduled. " + DOWNGRADE_COMMON,
+  inputSchema: {},
+  serverIssuedToken: true,
+  call: (client, _args, confirmToken) => client.delete("/v1/subscription/plan/downgrade", { body: confirmToken ? { confirmToken } : {} }),
+  confirmationText: cancelScheduledChangeConfirmationText
+});
 var subscriptionTools = [
   extraNumbersGet,
   extraNumbersAdd,
   extraNumbersRemove,
-  extraNumbersCancelScheduled
+  extraNumbersCancelScheduled,
+  planOptions,
+  planSubscribe,
+  planScheduleDowngrade,
+  planCancelDowngrade
 ];
 
 // ../mcp-tools/dist/tools/media.js
@@ -8215,17 +8381,27 @@ var billingCheckout = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Start a payment via POST /v1/billing/checkout. purpose 'wallet_topup' (requires `amount`, in the account currency) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` \u2014 give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } \u2014 show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER." + UTC_NOTE,
+  description: "Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent` is REQUIRED (what the money is for: 'phone_line', 'plan', 'extra_number' or 'credits'; ask the user if unsure, never guess): missing \u2192 400 INTENT_REQUIRED, another value \u2192 400 INTENT_INVALID. 'add_card' buys nothing, so `intent` is optional there (a value that is sent is still validated). purpose 'wallet_topup' (requires `amount`, in the account currency) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` \u2014 give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } \u2014 show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER." + UTC_NOTE,
   inputSchema: {
-    purpose: external_exports.enum(["wallet_topup", "add_card"]).describe("What the payment is for"),
+    purpose: external_exports.enum(["wallet_topup", "add_card"]).describe("Payment kind: top up the wallet, or save a card"),
+    intent: external_exports.enum(["phone_line", "plan", "extra_number", "credits"]).optional().describe("What the money is for (phone line, plan, extra number, or messaging credits). REQUIRED when purpose is 'wallet_topup'; optional on 'add_card'"),
     amount: external_exports.number().positive().optional().describe("Amount to add to the wallet, in the account currency (required for wallet_topup)"),
     method: external_exports.enum(["card", "pix"]).optional().describe("wallet_topup only: 'card' (default, hosted checkout URL) or 'pix' (BRL only, returns a Pix copy-and-paste code and QR image)"),
     successUrl: external_exports.string().url().optional().describe("Card checkouts only: where to redirect the user after success (optional)"),
     cancelUrl: external_exports.string().url().optional().describe("Card checkouts only: where to redirect the user if they cancel (optional)")
   },
-  handler: (client, args) => client.post("/v1/billing/checkout", {
-    body: presentFields(args, ["purpose", "amount", "method", "successUrl", "cancelUrl"])
-  })
+  handler: async (client, args) => {
+    if (args.purpose !== "add_card" && args.intent === void 0) {
+      throw new ApiError({
+        message: "intent is required: phone_line, plan, extra_number or credits. | intent \xE9 obrigat\xF3rio: phone_line, plan, extra_number ou credits.",
+        status: 400,
+        code: "INTENT_REQUIRED"
+      });
+    }
+    return client.post("/v1/billing/checkout", {
+      body: presentFields(args, ["purpose", "intent", "amount", "method", "successUrl", "cancelUrl"])
+    });
+  }
 });
 var billingTopupsGet = defineTool({
   name: "billing_topups_get",
@@ -8763,10 +8939,10 @@ var chatwootHistoryReplay = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Start (or resume) a replay of this number's already-stored WhatsApp history into its connected Chatwoot inbox \u2014 POST /v1/chatwoot/history-sync. Only for Meta COEXISTENCE numbers with Chatwoot connected on the API channel. Messages are posted oldest-first with the original date/time prefixed into the body (Chatwoot does not accept backdated timestamps). Idempotent: re-running only re-posts messages that never landed. Returns the run state." + UTC_NOTE,
+  description: "Start (or resume) a replay of this number's already-stored WhatsApp history into its connected Chatwoot inbox \u2014 POST /v1/chatwoot/history-sync. For official COEXISTENCE numbers, and for QR numbers where it is enabled (API channel only; 422 otherwise). Messages are posted oldest-first with the original date/time prefixed into the body (Chatwoot does not accept backdated timestamps). Idempotent: re-running only re-posts messages that never landed. Returns the run state." + UTC_NOTE,
   inputSchema: {
-    windowDays: external_exports.union([external_exports.literal(30), external_exports.literal(90)]).optional().describe("How far back to import, in days: 30 (default) or 90"),
-    markRead: zBool.optional().describe("Resolve + mark-read each touched conversation when done to quell the notification burst (default true)")
+    windowDays: external_exports.union([external_exports.literal(30), external_exports.literal(90), external_exports.literal(180)]).optional().describe("How far back to import, in days: 180 (default), 90 or 30"),
+    markRead: zBool.optional().describe("Mark read and resolve the touched conversations when done, to quell the notification burst; on a QR number only the conversations this run opened are resolved (default true)")
   },
   handler: (client, args) => client.post("/v1/chatwoot/history-sync", {
     body: {
@@ -9315,10 +9491,11 @@ var landlineField = external_exports.string().regex(/^55[1-9][0-9][0-9]{8}$/, "E
 var linesPurchase = defineConfirmedTool({
   name: "phone_lines_purchase",
   annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-  description: "\u{1F4B3} BUY 1 to 10 phone lines via POST /v1/phone-lines \u2014 this CHARGES MONEY: each number is a monthly subscription charged now (wallet first, then the saved card). Numbers must come from phone_lines_available. Each number is bought on its own: answer 200 `{ results: [{ number, ok, lineId | code, error }] }` \u2014 read EVERY item, one may fail while others are charged. Per-item money codes: PAYMENT_FAILED, PAYMENT_PROVIDER_ERROR (the card MAY have been charged \u2014 list lines before retrying), PURCHASE_NOT_COMPLETED (refunded to the wallet), REQUEST_ALREADY_PROCESSED (this idempotency key already ran for that number). A 400/403 means nothing was attempted (403 VERIFICATION_REQUIRED / VERIFICATION_REJECTED: run phone_lines_verification_* first). `idempotencyKey` is sent as the Idempotency-Key header; reuse the SAME value to retry safely after a timeout (a fresh UUID is generated when omitted). The preview reads phone_lines_available for each area code to show the price. Requires `phone_lines:purchase` (OWNER only)." + LINES_NOTE,
+  description: "\u{1F4B3} BUY 1 to 10 phone lines via POST /v1/phone-lines \u2014 this CHARGES MONEY: each number is a monthly subscription charged now (wallet first, then the saved card). Numbers must come from phone_lines_available. Each number is bought on its own: answer 200 `{ results: [{ number, ok, lineId | code, error }] }` \u2014 read EVERY item, one may fail while others are charged. Per-item money codes: PAYMENT_FAILED, PAYMENT_PROVIDER_ERROR (the card MAY have been charged \u2014 list lines before retrying), PURCHASE_NOT_COMPLETED (refunded to the wallet), PURCHASE_CONFIRMING (charged and still being confirmed: do NOT buy it again; in up to about 20 minutes it is in phone_lines_list or the amount is back in the wallet), REQUEST_ALREADY_PROCESSED (this idempotency key already ran for that number). A 400/403 means nothing was attempted (403 VERIFICATION_REQUIRED / VERIFICATION_REJECTED: run phone_lines_verification_* first). `idempotencyKey` is sent as the Idempotency-Key header; reuse the SAME value to retry safely after a timeout (a fresh UUID is generated when omitted). The preview reads phone_lines_available for each area code to show the price. Requires `phone_lines:purchase` (OWNER only)." + LINES_NOTE,
   inputSchema: {
     numbers: external_exports.array(landlineField).min(1).max(10).describe("1 to 10 numbers to buy, no duplicates"),
-    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Idempotency-Key header; reuse it on a retry so nothing is bought twice")
+    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Idempotency-Key header; reuse it on a retry so nothing is bought twice"),
+    acceptTerms: external_exports.boolean().optional().describe("true records that the user accepted the Phone Lines terms of use (section 13 of https://pilotstatus.com.br/terms#linhas-telefonicas) with this purchase. Omit it to buy without recording an acceptance; false is refused (400 TERMS_NOT_ACCEPTED, nothing bought). Only send true after the user has actually accepted the terms")
   },
   preview: async (client, args) => {
     const numbers = Array.isArray(args.numbers) ? args.numbers : [];
@@ -9345,7 +9522,7 @@ var linesPurchase = defineConfirmedTool({
     };
   },
   execute: (client, args) => client.post(LINES_PATH, {
-    body: { numbers: args.numbers },
+    body: typeof args.acceptTerms === "boolean" ? { numbers: args.numbers, acceptTerms: args.acceptTerms } : { numbers: args.numbers },
     headers: {
       "Idempotency-Key": typeof args.idempotencyKey === "string" ? args.idempotencyKey : randomUUID()
     }
@@ -9881,7 +10058,7 @@ var embedTools = [embedSessionsCreate];
 // ../mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "8ab2e895ad8d30a0",
+  "version": "cbfea35dd583409e",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11246,6 +11423,15 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "AppLayout.button:Hide for now",
+          "kind": "button",
+          "labels": {
+            "pt": "Ocultar por agora",
+            "en": "Hide for now",
+            "es": "Ocultar por ahora"
+          }
+        },
+        {
           "id": "AppLayout.menu:spa.components.WorkspaceSwitcher.create",
           "kind": "menu",
           "labelKey": "spa.components.WorkspaceSwitcher.create",
@@ -12419,28 +12605,6 @@ var DASHBOARD_MAP_JSON = `{
           "mcp": [
             "chatwoot_history_replay"
           ]
-        },
-        {
-          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.window30",
-          "kind": "button",
-          "labelKey": "spa.pages.Chatwoot.historySync.window30",
-          "labels": {
-            "pt": "30 dias",
-            "en": "30 days",
-            "es": "30 d\xEDas"
-          },
-          "in": "HistorySyncCard.confirmTitle"
-        },
-        {
-          "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.window90",
-          "kind": "button",
-          "labelKey": "spa.pages.Chatwoot.historySync.window90",
-          "labels": {
-            "pt": "90 dias",
-            "en": "90 days",
-            "es": "90 d\xEDas"
-          },
-          "in": "HistorySyncCard.confirmTitle"
         },
         {
           "id": "Chatwoot.button:spa.pages.Chatwoot.historySync.cancel",
@@ -13705,6 +13869,15 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "Logs.button:Filters",
+          "kind": "button",
+          "labels": {
+            "pt": "Filtros",
+            "en": "Filters",
+            "es": "Filtros"
+          }
+        },
+        {
           "id": "Logs.button:Filter by direction",
           "kind": "button",
           "labels": {
@@ -14318,6 +14491,15 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "MetaFinishFailedDialog",
+          "level": 1,
+          "titles": {
+            "pt": "N\xE3o deu para concluir pelo celular",
+            "en": "We could not finish on the phone",
+            "es": "No se pudo concluir desde el celular"
+          }
+        },
+        {
           "id": "MetaRecoverPhoneDialog",
           "level": 1,
           "titles": {
@@ -14362,6 +14544,27 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
+          "id": "Numbers.button:spa.components.DeleteConfirmModal.close",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "Numbers.submit:Delete",
+          "kind": "submit",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
           "id": "Numbers.button:spa.components.DeleteConfirmModal.cancel",
           "kind": "button",
           "labelKey": "spa.components.DeleteConfirmModal.cancel",
@@ -14380,6 +14583,15 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Compartilhar",
             "en": "Share",
             "es": "Compartir"
+          }
+        },
+        {
+          "id": "Numbers.button:Copied",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
           }
         },
         {
@@ -14428,6 +14640,16 @@ var DASHBOARD_MAP_JSON = `{
             "es": "L\xEDneas telef\xF3nicas"
           },
           "to": "/linhas"
+        },
+        {
+          "id": "Numbers.button:Confirm with a quick Facebook login to activate the number here.",
+          "kind": "button",
+          "labels": {
+            "pt": "Confirme com um login r\xE1pido do Facebook para ativar o n\xFAmero aqui.",
+            "en": "Confirm with a quick Facebook login to activate the number here.",
+            "es": "Confirma con un inicio de sesi\xF3n r\xE1pido de Facebook para activar el n\xFAmero aqu\xED."
+          },
+          "permission": "numbers:connect"
         },
         {
           "id": "Numbers.button:If you already finished connecting in the Facebook window, sync to activate the number here.",
@@ -14754,6 +14976,37 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "Numbers.button:Finish on a computer",
+          "kind": "button",
+          "labels": {
+            "pt": "Concluir no computador",
+            "en": "Finish on a computer",
+            "es": "Concluir en una computadora"
+          },
+          "in": "MetaFinishFailedDialog"
+        },
+        {
+          "id": "Numbers.button:Finishing\u2026",
+          "kind": "button",
+          "labels": {
+            "pt": "Concluindo\u2026",
+            "en": "Finishing\u2026",
+            "es": "Concluyendo\u2026"
+          },
+          "in": "MetaFinishFailedDialog",
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "MetaFinishFailedDialog"
+        },
+        {
           "id": "Numbers.button:Cancel#2",
           "kind": "button",
           "labels": {
@@ -14992,17 +15245,6 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
-          "id": "Numbers.button:spa.pages.Numbers.copy",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.copy",
-          "labels": {
-            "pt": "Copiar",
-            "en": "Copy",
-            "es": "Copiar"
           },
           "in": "NumbersConnectWizard"
         },
@@ -15909,6 +16151,27 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
+          "id": "PhoneLineDetail.button:spa.components.DeleteConfirmModal.close",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "PhoneLineDetail.submit:Delete",
+          "kind": "submit",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
           "id": "PhoneLineDetail.button:spa.components.DeleteConfirmModal.cancel",
           "kind": "button",
           "labelKey": "spa.components.DeleteConfirmModal.cancel",
@@ -16367,6 +16630,17 @@ var DASHBOARD_MAP_JSON = `{
           "to": "/linhas"
         },
         {
+          "id": "PhoneLinePurchase.link:spa.pages.PhoneLines.confirm_terms_accept_link",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.confirm_terms_accept_link",
+          "labels": {
+            "pt": "Termos de uso das Linhas Telef\xF4nicas",
+            "en": "Phone Lines Terms of Use",
+            "es": "T\xE9rminos de uso de las L\xEDneas Telef\xF3nicas"
+          },
+          "to": "/terms"
+        },
+        {
           "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.back",
           "kind": "button",
           "labelKey": "spa.pages.PhoneLines.back",
@@ -16812,6 +17086,16 @@ var DASHBOARD_MAP_JSON = `{
           "to": "/linhas/comprar"
         },
         {
+          "id": "PhoneLines.link:spa.pages.PhoneLines.empty_landing_link",
+          "kind": "link",
+          "labelKey": "spa.pages.PhoneLines.empty_landing_link",
+          "labels": {
+            "pt": "Conhe\xE7a as linhas: como funcionam e o que vem com cada uma",
+            "en": "Learn about phone lines: how they work and what comes with each one",
+            "es": "Conoce las l\xEDneas: c\xF3mo funcionan y qu\xE9 incluye cada una"
+          }
+        },
+        {
           "id": "PhoneLines.link:spa.pages.PhoneLines.webhooks_link",
           "kind": "link",
           "labelKey": "spa.pages.PhoneLines.webhooks_link",
@@ -17161,6 +17445,16 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "billing:manage"
         },
         {
+          "id": "Plans.button:spa.pages.Plans.wallet_add_credits",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.wallet_add_credits",
+          "labels": {
+            "pt": "Adicionar cr\xE9ditos",
+            "en": "Add credits",
+            "es": "Agregar cr\xE9ditos"
+          }
+        },
+        {
           "id": "Plans.button:spa.pages.Plans.status_past_due",
           "kind": "button",
           "labelKey": "spa.pages.Plans.status_past_due",
@@ -17210,7 +17504,10 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Credit card",
             "es": "Tarjeta de cr\xE9dito"
           },
-          "permission": "billing:manage",
+          "permission": "billing:plan:pay_wallet",
+          "alsoRequires": [
+            "billing:manage"
+          ],
           "v1": [
             "POST /v1/billing/checkout"
           ],
@@ -17222,7 +17519,10 @@ var DASHBOARD_MAP_JSON = `{
           "id": "Plans.button:PIX",
           "kind": "button",
           "text": "PIX",
-          "permission": "billing:manage",
+          "permission": "billing:plan:pay_wallet",
+          "alsoRequires": [
+            "billing:manage"
+          ],
           "v1": [
             "POST /v1/billing/checkout"
           ],
@@ -17321,7 +17621,10 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Confirm",
             "es": "Confirmar"
           },
-          "permission": "billing:manage"
+          "permission": "billing:plan:pay_wallet",
+          "alsoRequires": [
+            "billing:manage"
+          ]
         },
         {
           "id": "Plans.button:spa.pages.Plans.back#2",
@@ -17410,6 +17713,57 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Falar com o suporte",
             "en": "Talk to support",
             "es": "Hablar con soporte"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.scheduled_change_cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.scheduled_change_cancel",
+          "labels": {
+            "pt": "Cancelar agendamento",
+            "en": "Cancel scheduled change",
+            "es": "Cancelar cambio programado"
+          },
+          "permission": "billing:manage"
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.wallet_paying",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.wallet_paying",
+          "labels": {
+            "pt": "Pagando\u2026",
+            "en": "Paying\u2026",
+            "es": "Pagando\u2026"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.wallet_add_credits#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.wallet_add_credits",
+          "labels": {
+            "pt": "Adicionar cr\xE9ditos",
+            "en": "Add credits",
+            "es": "Agregar cr\xE9ditos"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.wallet_pay_card",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.wallet_pay_card",
+          "labels": {
+            "pt": "Pagar com cart\xE3o",
+            "en": "Pay by card",
+            "es": "Pagar con tarjeta"
+          }
+        },
+        {
+          "id": "Plans.button:spa.pages.Plans.wallet_pay_pix",
+          "kind": "button",
+          "labelKey": "spa.pages.Plans.wallet_pay_pix",
+          "labels": {
+            "pt": "Pagar com Pix",
+            "en": "Pay by Pix",
+            "es": "Pagar con Pix"
           }
         },
         {
@@ -17861,6 +18215,11 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [],
       "actions": [
+        {
+          "id": "Privacy.link:spa.pages.Terms.*",
+          "kind": "link",
+          "labelKeyPrefix": "spa.pages.Terms."
+        },
         {
           "id": "Privacy.link:spa.pages.Privacy.back",
           "kind": "link",
@@ -19527,6 +19886,27 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
+          "id": "TemplatesListPage.button:spa.components.DeleteConfirmModal.close",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "TemplatesListPage.submit:Delete",
+          "kind": "submit",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
           "id": "TemplatesListPage.button:spa.components.DeleteConfirmModal.cancel",
           "kind": "button",
           "labelKey": "spa.components.DeleteConfirmModal.cancel",
@@ -19879,11 +20259,17 @@ var DASHBOARD_MAP_JSON = `{
       "authenticated": false,
       "reach": {
         "from": [
-          "Login"
+          "Login",
+          "PhoneLinePurchase"
         ]
       },
       "dialogs": [],
       "actions": [
+        {
+          "id": "Terms.link:spa.pages.Terms.*",
+          "kind": "link",
+          "labelKeyPrefix": "spa.pages.Terms."
+        },
         {
           "id": "Terms.link:spa.pages.Terms.back",
           "kind": "link",
@@ -19947,6 +20333,27 @@ var DASHBOARD_MAP_JSON = `{
         }
       ],
       "actions": [
+        {
+          "id": "Webhooks.button:spa.components.DeleteConfirmModal.close",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "Webhooks.submit:Delete",
+          "kind": "submit",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          },
+          "in": "DeleteConfirmModal"
+        },
         {
           "id": "Webhooks.button:spa.components.DeleteConfirmModal.cancel",
           "kind": "button",
@@ -20707,6 +21114,27 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
+          "id": "WorkspaceWebhooks.button:spa.components.DeleteConfirmModal.close",
+          "kind": "button",
+          "labelKey": "spa.components.DeleteConfirmModal.close",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
+          "id": "WorkspaceWebhooks.submit:Delete",
+          "kind": "submit",
+          "labels": {
+            "pt": "Excluir",
+            "en": "Delete",
+            "es": "Eliminar"
+          },
+          "in": "DeleteConfirmModal"
+        },
+        {
           "id": "WorkspaceWebhooks.button:spa.components.DeleteConfirmModal.cancel",
           "kind": "button",
           "labelKey": "spa.components.DeleteConfirmModal.cancel",
@@ -21140,7 +21568,7 @@ function findTool(catalog, name) {
 }
 
 // src/version.ts
-var CLI_VERSION = "0.7.0";
+var CLI_VERSION = "0.9.0";
 
 // src/http.ts
 function clientMode(env = process.env) {
@@ -21273,7 +21701,14 @@ async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
       if (!yes) {
         return {
           exitCode: EXIT_CONFIRM,
-          output: maskPhones({ status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, next_step: CONFIRM_NEXT })
+          output: maskPhones({
+            status: "CONFIRMATION_REQUIRED",
+            tool: entry.name,
+            preview: first.preview,
+            // Server-issued confirmations carry the text to show the user verbatim.
+            ..."confirmation_text" in first ? { confirmation_text: first.confirmation_text } : {},
+            next_step: CONFIRM_NEXT
+          })
         };
       }
       return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
@@ -21517,9 +21952,9 @@ async function login(input, deps) {
       deps.say("Open this URL in a browser, log in and approve access:");
       deps.say(url);
       deps.say("Then paste here the full URL the browser ended on (it may show an error page; that is fine):");
-      const pasted = deps.askPaste().then((line) => {
-        if (line === null) throw new OAuthError("No terminal to paste into. Use `pilot-status login --api-key`.", "no_tty");
-        return line;
+      const pasted = deps.askPaste().then((line2) => {
+        if (line2 === null) throw new OAuthError("No terminal to paste into. Use `pilot-status login --api-key`.", "no_tty");
+        return line2;
       });
       redirect = await Promise.race([receiver.waitForRedirect, pasted]);
     }
@@ -21637,8 +22072,8 @@ async function post(deps, baseUrl, path2, body, apiKey) {
 }
 async function ask(deps, question) {
   deps.say(question);
-  const line = await deps.askPaste();
-  return line === null ? null : line.trim();
+  const line2 = await deps.askPaste();
+  return line2 === null ? null : line2.trim();
 }
 function profileSlug(name, id) {
   const slug = name.normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
@@ -21936,6 +22371,17 @@ Shortcuts (same tools as \`run\`)
         --from). Events delivered later are skipped. Needs --yes after the user confirms.
         e.g. everything that failed between 10:00 and 12:00 (UTC):
         pilot-status webhooks redeliver wh_1 --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z
+  pilot-status plan options                              plans the workspace can switch to, and whether the
+        wallet can pay each (subscription_plan_options)
+  pilot-status plan subscribe <plan> --interval month|year --wallet [--yes]
+        subscribe/upgrade paying from the WALLET (subscription_plan_subscribe): MOVES MONEY.
+        Shows the server's preview and asks y/N in a terminal; without a terminal it prints
+        the preview and exits 3. --yes pays without asking, only within the key's daily cap.
+  pilot-status plan downgrade <plan> --interval month|year [--yes]
+        schedule a LOWER plan for the end of the paid period, nothing charged now
+        (subscription_plan_schedule_downgrade). Same preview + y/N / --yes confirmation.
+  pilot-status plan cancel-downgrade [--yes]
+        cancel the scheduled plan change (subscription_plan_cancel_downgrade). Same confirmation.
 
 Destructive or paid actions, and SENDS to third parties (messages, templates, stories,
 groups, calls), print a PREVIEW and exit 3 without changing anything.
@@ -22162,6 +22608,66 @@ async function cmdWebhooks(deps, catalog, cfg, rest, flags) {
   const args = logId !== void 0 ? { id, logId } : definedOnly({ id, from, to, event });
   return runTool(findTool(catalog, "webhooks_redeliver"), args, await cfg(), flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
 }
+var PLAN_USAGE = "Usage: pilot-status plan options | pilot-status plan subscribe <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year --wallet [--yes] | pilot-status plan downgrade <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year [--yes] | pilot-status plan cancel-downgrade [--yes]";
+var PLAN_CONFIRM_NEXT = "Nothing was paid. Show confirmation_text to the user VERBATIM. Only after they explicitly say yes, run the SAME command again with --yes (it pays only within the key's daily wallet cap).";
+var PLAN_CHANGE_CONFIRM_NEXT = "Nothing was changed. Show confirmation_text to the user VERBATIM. Only after they explicitly say yes, run the SAME command again with --yes.";
+async function confirmServerTool(deps, entry, args, config, yes, texts) {
+  if (yes) return runTool(entry, args, config, true);
+  try {
+    const first = await entry.tool.handler(makeClient(config), args);
+    if (first.status !== "CONFIRMATION_REQUIRED") return { exitCode: EXIT_OK, output: first };
+    const text = String(first.confirmation_text);
+    deps.say(`${text}
+${texts.question} [y/N]`);
+    const answer = await deps.askPaste();
+    if (answer === null) {
+      return {
+        exitCode: EXIT_CONFIRM,
+        output: { status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, confirmation_text: text, next_step: texts.next }
+      };
+    }
+    if (!/^\s*(y|yes)\s*$/i.test(answer)) {
+      return { exitCode: EXIT_CONFIRM, output: { status: "CANCELLED", message: texts.cancelled } };
+    }
+    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(config), { ...args, confirm_token: first.confirm_token }) };
+  } catch (err) {
+    return errorOutput(err);
+  }
+}
+async function cmdPlan(deps, catalog, cfg, rest, flags) {
+  const [sub, plan] = rest;
+  const yes = flags.yes === true;
+  if (sub === "options") return runTool(findTool(catalog, "subscription_plan_options"), {}, await cfg(), false);
+  if (sub === "cancel-downgrade") {
+    return confirmServerTool(deps, findTool(catalog, "subscription_plan_cancel_downgrade"), {}, await cfg(), yes, {
+      question: "Cancel the scheduled plan change?",
+      cancelled: "Nothing was changed.",
+      next: PLAN_CHANGE_CONFIRM_NEXT
+    });
+  }
+  if (sub !== "subscribe" && sub !== "downgrade" || !plan) return { exitCode: EXIT_USAGE, output: { error: PLAN_USAGE } };
+  if (sub === "downgrade") {
+    const entry2 = findTool(catalog, "subscription_plan_schedule_downgrade");
+    const parsed2 = parseArgs(entry2, { plan: plan.toUpperCase(), interval: flagString(flags, "interval") });
+    if (!parsed2.ok) return { exitCode: EXIT_USAGE, output: { error: PLAN_USAGE, issues: parsed2.error } };
+    return confirmServerTool(deps, entry2, parsed2.args, await cfg(), yes, {
+      question: "Schedule this downgrade?",
+      cancelled: "Nothing was changed.",
+      next: PLAN_CHANGE_CONFIRM_NEXT
+    });
+  }
+  if (flags.wallet !== true) {
+    return { exitCode: EXIT_USAGE, output: { error: "Only --wallet is supported; card data never goes through the CLI. " + PLAN_USAGE } };
+  }
+  const entry = findTool(catalog, "subscription_plan_subscribe");
+  const parsed = parseArgs(entry, { plan: plan.toUpperCase(), interval: flagString(flags, "interval"), method: "wallet" });
+  if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: PLAN_USAGE, issues: parsed.error } };
+  return confirmServerTool(deps, entry, parsed.args, await cfg(), yes, {
+    question: "Pay now?",
+    cancelled: "Nothing was paid.",
+    next: PLAN_CONFIRM_NEXT
+  });
+}
 async function runCli(argv, deps) {
   const { positionals, flags } = parseArgv(argv);
   if (flags.help !== void 0) {
@@ -22258,6 +22764,9 @@ async function runCli(argv, deps) {
       case "heard-from":
         result = await cmdHeardFrom(() => clientConfig(deps, session, flags), rest[0], flags);
         break;
+      case "plan":
+        result = await cmdPlan(deps, catalog, () => clientConfig(deps, session, flags), rest, flags);
+        break;
       case "webhooks":
         result = await cmdWebhooks(deps, catalog, () => clientConfig(deps, session, flags), rest, flags);
         break;
@@ -22292,7 +22801,7 @@ async function readStdin() {
 function askPaste() {
   if (!process.stdin.isTTY) return Promise.resolve(null);
   const rl = createInterface({ input: process.stdin, output: process.stderr });
-  return new Promise((resolve) => rl.question("> ", (line) => (rl.close(), resolve(line))));
+  return new Promise((resolve) => rl.question("> ", (line2) => (rl.close(), resolve(line2))));
 }
 var code = await runCli(process.argv.slice(2), {
   env: process.env,
@@ -22302,7 +22811,7 @@ var code = await runCli(process.argv.slice(2), {
   readStdin,
   askPaste,
   openBrowser,
-  say: (line) => process.stderr.write(`${line}
+  say: (line2) => process.stderr.write(`${line2}
 `),
   out: (text) => process.stdout.write(`${text}
 `)

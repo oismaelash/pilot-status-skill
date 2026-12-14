@@ -64,12 +64,12 @@ Dry-run Chatwoot credentials for the WhatsApp number via POST /v1/chatwoot/test 
 
 write
 
-Start (or resume) a replay of this number's already-stored WhatsApp history into its connected Chatwoot inbox — POST /v1/chatwoot/history-sync. Only for Meta COEXISTENCE numbers with Chatwoot connected on the API channel. Messages are posted oldest-first with the original date/time prefixed into the body (Chatwoot does not accept backdated timestamps). Idempotent: re-running only re-posts messages that never landed. Returns the run state. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Start (or resume) a replay of this number's already-stored WhatsApp history into its connected Chatwoot inbox — POST /v1/chatwoot/history-sync. For official COEXISTENCE numbers, and for QR numbers where it is enabled (API channel only; 422 otherwise). Messages are posted oldest-first with the original date/time prefixed into the body (Chatwoot does not accept backdated timestamps). Idempotent: re-running only re-posts messages that never landed. Returns the run state. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
-| `windowDays` | 30 \| 90 | no | How far back to import, in days: 30 (default) or 90 |
-| `markRead` | boolean \| "true" \| "false" \| "1" \| "0" | no | Resolve + mark-read each touched conversation when done to quell the notification burst (default true) |
+| `windowDays` | 30 \| 90 \| 180 | no | How far back to import, in days: 180 (default), 90 or 30 |
+| `markRead` | boolean \| "true" \| "false" \| "1" \| "0" | no | Mark read and resolve the touched conversations when done, to quell the notification burst; on a QR number only the conversations this run opened are resolved (default true) |
 
 ## `chatwoot_history_replay_get`
 

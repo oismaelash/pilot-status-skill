@@ -16,9 +16,23 @@ numbers, templates, webhooks, media, calls, flows, workspaces and billing.
 
 Requires Node.js 18 or newer. No dependencies: the CLI is a single file.
 
-## Install the Skill
+## Install the CLI (npm)
 
-Download `pilot-status-skill.zip` from the [latest release](../../releases/latest).
+```bash
+npm i -g @pilot-status/cli        # installs the `pilot-status` command
+pilot-status login                # opens the browser
+
+npx @pilot-status/cli login       # or run it without installing
+npx @pilot-status/cli tools --group messages
+```
+
+The npm package `@pilot-status/cli` is the same single file as the Skill ZIP below, with the same
+version. Everywhere this README writes `node pilot-status/scripts/pilot-status.mjs`, `pilot-status`
+(or `npx @pilot-status/cli`) does the same.
+
+## Install the Skill (ZIP)
+
+Download `pilot-status-skill.zip` from the [latest release](https://github.com/oismaelash/pilot-status-skill/releases/latest).
 
 - **Claude Code**: unzip into `~/.claude/skills/` (you get `~/.claude/skills/pilot-status/SKILL.md`).
 - **Claude Desktop / claude.ai**: Settings → Capabilities → Skills → upload the ZIP (code execution must be on).

@@ -1,14 +1,80 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
+
+⚠️ Breaking: `intent` is now required on checkout (except purpose "add_card").
+**Migration:** add `"intent"` to every `run billing_checkout` top-up, e.g. `--json '{"purpose":"wallet_topup","intent":"credits","amount":100}'`.
+
+### Breaking
+
+- **`intent` is required on billing checkout** (released as a minor version; this entry is the notice). `pilot-status run billing_checkout` with
+  `purpose: "wallet_topup"` now needs an `intent` argument (`phone_line|plan|extra_number|credits`, what the money is
+  for; no default): without it the command fails with `INTENT_REQUIRED` before calling the API, and an unknown value
+  is refused as "Invalid arguments" (exit 2). `add_card` buys nothing and keeps it optional. The API answers 400
+  `INTENT_REQUIRED` / `INTENT_INVALID` from the deploy on (no deprecation window). **Migration:** add the intent to
+  every top-up, e.g.
+  `pilot-status run billing_checkout --json '{"purpose":"wallet_topup","intent":"credits","amount":100}' --yes`.
+
+### Added
+
+- `pilot-status plan downgrade <plan> --interval month|year` (`subscription_plan_schedule_downgrade`) schedules a
+  lower plan for the end of the paid period (nothing charged now), and `pilot-status plan cancel-downgrade`
+  (`subscription_plan_cancel_downgrade`) cancels it. Same server-confirmed flow as `plan subscribe`: the preview is
+  shown verbatim and a terminal asks y/N; without a terminal it prints the preview and exits 3; `--yes` confirms.
+- Errors of `POST /v1/subscription/plan`: 409 `WALLET_CURRENCY_MISMATCH` carries `walletCurrency` (or `null`) and
+  `planCurrency`; 409 `DOWNGRADE_NOT_ALLOWED` carries `scheduleSupported: false` and `availableAt: "period_end"`; 429
+  `RATE_LIMITED` is bilingual with `retryAfterSeconds` and a `Retry-After` header (this POST is never retried
+  automatically); 503 `TRY_AGAIN` means another purchase with the same key is in progress and nothing was charged.
+- Scheduling or cancelling a downgrade is also a sensitive (destructive) operation: a key whose destructive-operations
+  policy is `blocked` gets 403 `DESTRUCTIVE_OPERATIONS_BLOCKED` on `POST` / `DELETE /v1/subscription/plan/downgrade`
+  (nothing changes). Allow destructive operations on that key to let it schedule or cancel a downgrade.
+- Buying a plan counts as a sensitive (destructive) operation: an API key whose destructive-operations policy is
+  `blocked` cannot call `POST /v1/subscription/plan` (403 `DESTRUCTIVE_OPERATIONS_BLOCKED`, nothing is charged). Allow destructive
+  operations on that key to let it buy a plan.
+- `pilot-status plan options` (`subscription_plan_options`): the plans the workspace can switch to and
+  whether the wallet can pay each one.
+- `pilot-status plan subscribe <plan> --interval month|year --wallet` (`subscription_plan_subscribe`):
+  subscribe or upgrade paying from the wallet. It MOVES MONEY: the server answers a preview first; in a
+  terminal the CLI shows it and asks y/N, without a terminal it prints `confirmation_text` and exits 3.
+  `--yes` pays without asking, only within the key's daily wallet cap. Card data never goes through the
+  CLI. The skill text tells agents to show the preview verbatim and never move money without an explicit OK.
+
+## 0.8.1
+
+### Added
+
+- Install with npm: `@pilot-status/cli`. `npm i -g @pilot-status/cli` gives the `pilot-status` command;
+  `npx @pilot-status/cli login` runs it without installing. It is the same single-file CLI as the Skill ZIP
+  (same version, same commands, no dependencies).
+
+## 0.8.0
+
+### Added
 
 - `group_participants_add` / `_remove` / `_promote` / `_demote` may return, besides `affected`,
   `participants: [{ number, status }]`: the per-number outcome (`added`, `invite_required`, `not_found`,
   `already_member`, `removed`, `not_member`, `promoted`, `demoted`, `failed`). QR numbers only; omitted on
   official numbers.
+- `messages_send` takes `mentions` (group sends only): a list of participantIds or phones, max 50,
+  on a plain text or direct media send. Write `@<digits>` in the text where the mention should show.
+  Not available on official numbers.
+- `phone_lines_purchase` takes `acceptTerms`: `true` records that the user accepted the Phone Lines terms of use
+  (section 13 of https://pilotstatus.com.br/terms#linhas-telefonicas) with the purchase; omit it to buy as
+  before. `false` is refused (`TERMS_NOT_ACCEPTED`, nothing bought). A purchase still being confirmed answers
+  `PURCHASE_CONFIRMING`: do not buy it again.
+
+### Changed
+
+- `chatwoot_history_replay` imports the last 180 days by default (90 and 30 still work) and also accepts QR
+  numbers where the feature is enabled.
+- `groups_create` documents `504 GROUP_CREATE_TIMEOUT` (the group may exist: list before retrying), and the
+  participant commands document `409 PARTICIPANT_NOT_IN_GROUP`.
 
 ## 0.7.0
 
+- Wallet top-ups and the `wallet.topup_paid` webhook report `provider: "PIX"` for a Pix
+  (was `"PAGUE_DEV"`); `method` is unchanged. Provider errors on QR numbers no longer include the raw
+  engine body (`details.body` is `null`); official numbers keep Meta's error body.
 - Read one conversation: `messages_history` takes `contact`, `groupId` or `conversationId` (only one), and
   `messages_group` takes `groupId`. Messages with media carry a `media.url` that opens without a key, and
   `sizeBytes`; treat the link as private.

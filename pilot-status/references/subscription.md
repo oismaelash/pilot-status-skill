@@ -40,3 +40,42 @@ write · **needs --yes after the user confirms**
 Cancel a previously scheduled paid extra-number capacity reduction via DELETE /v1/subscription/extra-numbers/schedule. The next cycle then keeps the current paid capacity. No-op if nothing is scheduled. Tenant-scoped API key required.
 
 No arguments.
+
+## `subscription_plan_options`
+
+read-only
+
+List the plans the workspace can switch to and whether its WALLET can pay each one, via GET /v1/subscription/plan-options. Answers `{ currency, walletBalance, currentPlan, currentInterval, currentPeriodEnd, scheduledChange: { plan, interval, effectiveAt } \| null, options: [{ plan, interval, price, walletCanPay, blockedBy }] }` (`scheduledChange` = a lower plan scheduled for the end of the period; cancel it with subscription_plan_cancel_downgrade); money is a string with 2 decimals. `blockedBy` says why an option cannot be paid from the wallet (FEATURE_DISABLED, INSUFFICIENT_FUNDS, WALLET_CURRENCY_MISMATCH, DOWNGRADE_NOT_ALLOWED, SAME_PLAN). Read it before subscription_plan_subscribe. Needs `billing:read`; 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. Tenant-scoped API key required.
+
+No arguments.
+
+## `subscription_plan_subscribe`
+
+write · **needs --yes after the user confirms**
+
+💳 BILLING — MOVES MONEY FROM THE WALLET. Subscribe the workspace to a plan (or upgrade it) paying from the wallet balance, via POST /v1/subscription/plan with body { plan, interval, method: "wallet", confirmToken? }. The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server's preview (amount, balance before and after, period, daily spend limit left) as `confirmation_text`. Show that text to the user VERBATIM. NEVER call the confirm step without the user's explicit OK; never confirm on your own. Card data must NEVER pass through the agent: to pay by card or top up the wallet, only hand the user a hosted link (billing_checkout). Answers 200 `{ plan, interval, paidWith, amountPaid, currency, walletBalanceAfter, currentPeriodEnd, idempotentReplay }` — idempotentReplay:true means the same confirmed purchase already ran: nothing was charged again. ALWAYS show the user the preview (amount, currency, wallet balance after, period start/end, spend limit remaining) BEFORE sending the token; never pass a token on the first call. Errors (`error` is "English \| Português"): 402 INSUFFICIENT_FUNDS (`missing`, `currency`); 403 PERMISSION_DENIED \| BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) \| FEATURE_DISABLED \| NUMBER_SCOPE_NOT_ALLOWED \| WALLET_SPEND_LIMIT_REACHED (daily cap per key; `remaining`, `currency`) \| CONFIRMATION_TOKEN_INVALID \| DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 WALLET_CURRENCY_MISMATCH (`walletCurrency`, `planCurrency`) \| DOWNGRADE_NOT_ALLOWED (`scheduleSupported: false`, `availableAt: period_end`) \| SAME_PLAN \| CONFIRMATION_TOKEN_USED \| CONFIRMATION_TOKEN_MISMATCH (send exactly the preview's arguments); 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED (`details.fields`) \| UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 503 CONFIRMATION_STORE_UNAVAILABLE \| TRY_AGAIN (another purchase with this key is running) — nothing charged; retry later. Read subscription_plan_options first. Needs `billing:plan:pay_wallet` (OWNER, ADMIN). Tenant-scoped API key required. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `plan` | "STARTER" \| "BASIC" \| "PREMIUM" \| "ENTERPRISE" | yes | Target plan |
+| `interval` | "month" \| "year" | yes | Billing interval |
+| `method` | "wallet" | yes | Payment method; only "wallet" for now |
+
+## `subscription_plan_schedule_downgrade`
+
+write · **needs --yes after the user confirms**
+
+💳 BILLING — changes the plan at the end of the paid period. Schedules a LOWER plan via POST /v1/subscription/plan/downgrade with body { plan, interval, confirmToken? }; nothing is charged now, and upgrades use subscription_plan_subscribe. The preview shows the current plan, the new plan, interval, `effectiveAt` and `chargedNow` (0.00). Answers 200 `{ scheduled: true, plan, interval, effectiveAt }`. 409 NOT_A_DOWNGRADE (not lower than the current plan, or no paid period) \| NUMBER_LIMIT_EXCEEDED (`currentNumberCount`, `maxNumbers`: disconnect numbers first). The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server's preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English \| Português"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) \| BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) \| NUMBER_SCOPE_NOT_ALLOWED \| CONFIRMATION_TOKEN_INVALID \| DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED \| CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED \| UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `plan` | "STARTER" \| "BASIC" \| "PREMIUM" \| "ENTERPRISE" | yes | Target (lower) plan |
+| `interval` | "month" \| "year" | yes | Billing interval of the new plan |
+
+## `subscription_plan_cancel_downgrade`
+
+write · **needs --yes after the user confirms**
+
+💳 BILLING — cancels the plan change scheduled for the end of the paid period, so the current plan keeps renewing. DELETE /v1/subscription/plan/downgrade with body { confirmToken? }. The preview shows the scheduled change it would cancel. Answers 200 `{ scheduledChange: null }`; 404 NO_SCHEDULED_CHANGE when nothing is scheduled. The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server's preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English \| Português"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) \| BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) \| NUMBER_SCOPE_NOT_ALLOWED \| CONFIRMATION_TOKEN_INVALID \| DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED \| CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED \| UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+No arguments.
