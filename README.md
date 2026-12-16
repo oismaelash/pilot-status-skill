@@ -50,6 +50,16 @@ node pilot-status/scripts/pilot-status.mjs describe <command>
 node pilot-status/scripts/pilot-status.mjs run <command> --json '{"...": "..."}'
 ```
 
+### Read one conversation (`messages_history`)
+
+```bash
+# One of groupId, contact (phone) or conversationId — never more than one
+node pilot-status/scripts/pilot-status.mjs messages history --group-id 123@g.us
+node pilot-status/scripts/pilot-status.mjs messages history --contact 5511999999999 --from 2026-11-01T00:00:00Z
+node pilot-status/scripts/pilot-status.mjs run messages_history --json '{"groupId":"123@g.us"}'
+node pilot-status/scripts/pilot-status.mjs describe messages_history
+```
+
 ### Webhook delivery history and redelivery
 
 ```bash
@@ -74,6 +84,27 @@ from a later `--from`). Events delivered successfully later are skipped. The ans
 `{ queued, skipped: { alreadyDelivered, noPayload }, truncated }`; a paused destination
 answers `409 WEBHOOK_PAUSED` (reactivate it first).
 
+### Billing and plans
+
+```bash
+# Hosted payment link to top up the wallet: intent says what the money is for
+# (phone_line, plan, extra_number or credits). Nothing is charged until a person pays.
+node pilot-status/scripts/pilot-status.mjs run billing_checkout \
+  --json '{"purpose":"wallet_topup","intent":"credits","amount":100}'
+
+# Plans the workspace can switch to, and whether the wallet can pay each
+node pilot-status/scripts/pilot-status.mjs plan options
+# Schedule a lower plan for the end of the paid period (nothing charged now): preview first, exit 3
+node pilot-status/scripts/pilot-status.mjs plan downgrade STARTER --interval month
+# ...then, after confirming, the same command with --yes
+node pilot-status/scripts/pilot-status.mjs plan downgrade STARTER --interval month --yes
+# Cancel the scheduled change
+node pilot-status/scripts/pilot-status.mjs plan cancel-downgrade --yes
+```
+
+If a downgrade or its cancellation answers `429 RATE_LIMITED` (too many requests), wait the
+seconds shown (`retryAfterSeconds`) and run the same command again.
+
 Several workspaces: `login --profile <name>` once per workspace, then `--profile <name>` or
 `use <name>`. No browser on the machine: `login --no-browser` and paste back the final URL.
 
@@ -92,6 +123,7 @@ Exit codes: `0` ok · `1` API error · `2` usage · `3` confirmation required ·
 ## Documentation
 
 - Public API: <https://docs.pilotstatus.com.br>
+- Docs for agents (llms.txt): <https://docs.pilotstatus.com.br/llms.txt>
 - Every command and its arguments: `references/` in the Skill, or `pilot-status describe <command>`.
 
 ## License

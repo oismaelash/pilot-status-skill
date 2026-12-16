@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.1
+
+### Added
+
+- `pilot-status messages history` shortcut to read one conversation (`messages_history`): `--contact`,
+  `--group-id`, `--conversation`, `--from`, `--to`, `--page`, `--page-size` and `--number`. Shown in
+  `--help` and the README alongside the `run messages_history --json '{"groupId":"123@g.us"}'` example.
+- `Docs for agents: https://docs.pilotstatus.com.br/llms.txt` in `--help`, the Skill text and the README.
+- The CLI warns on stderr when the installed version is outdated; the registry check is cached and runs
+  at most once a day. Set `PILOT_STATUS_NO_UPDATE_CHECK=1` to opt out.
+- `catalogFingerprint` (sha256 of the bundled tool catalog) in the published npm package metadata.
+
 ## 0.9.0
 
 ⚠️ Breaking: `intent` is now required on checkout (except purpose "add_card").

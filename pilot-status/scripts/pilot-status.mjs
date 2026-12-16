@@ -6,11 +6,11 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// src/main.ts
+// packages/skill-cli/src/main.ts
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 
-// src/credentials.ts
+// packages/skill-cli/src/credentials.ts
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -180,10 +180,10 @@ async function withLock(dir, fn, opts = {}) {
   }
 }
 
-// src/cli.ts
+// packages/skill-cli/src/cli.ts
 import { readFileSync as readFileSync3 } from "node:fs";
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Options.js
+// node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -217,7 +217,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/Refs.js
+// node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -238,7 +238,7 @@ var getRefs = (options) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -254,7 +254,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -264,7 +264,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// ../../node_modules/zod/v3/external.js
+// node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -376,7 +376,7 @@ __export(external_exports, {
   void: () => voidType
 });
 
-// ../../node_modules/zod/v3/helpers/util.js
+// node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -510,7 +510,7 @@ var getParsedType = (data) => {
   }
 };
 
-// ../../node_modules/zod/v3/ZodError.js
+// node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -628,7 +628,7 @@ ZodError.create = (issues) => {
   return error;
 };
 
-// ../../node_modules/zod/v3/locales/en.js
+// node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
   let message;
   switch (issue.code) {
@@ -731,7 +731,7 @@ var errorMap = (issue, _ctx) => {
 };
 var en_default = errorMap;
 
-// ../../node_modules/zod/v3/errors.js
+// node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -740,7 +740,7 @@ function getErrorMap() {
   return overrideErrorMap;
 }
 
-// ../../node_modules/zod/v3/helpers/parseUtil.js
+// node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path2, errorMaps, issueData } = params;
   const fullPath = [...path2, ...issueData.path || []];
@@ -850,14 +850,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// ../../node_modules/zod/v3/helpers/errorUtil.js
+// node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// ../../node_modules/zod/v3/types.js
+// node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path2, key) {
     this._cachedPath = [];
@@ -4305,7 +4305,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -4321,7 +4321,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -4345,7 +4345,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -4391,24 +4391,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -4467,7 +4467,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -4475,12 +4475,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -4488,7 +4488,7 @@ function parseEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -4530,7 +4530,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType = typeof def.value;
   if (parsedType !== "bigint" && parsedType !== "number" && parsedType !== "boolean" && parsedType !== "string") {
@@ -4550,7 +4550,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -4875,7 +4875,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -4927,7 +4927,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -4952,7 +4952,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -4966,7 +4966,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -4976,7 +4976,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -4986,7 +4986,7 @@ function parseNullDef(refs) {
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -5054,7 +5054,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -5086,7 +5086,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -5135,7 +5135,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -5205,7 +5205,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -5224,7 +5224,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -5244,12 +5244,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -5269,7 +5269,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -5297,24 +5297,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -5390,7 +5390,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -5446,7 +5446,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// ../../node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -5508,7 +5508,7 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// src/argv.ts
+// packages/skill-cli/src/argv.ts
 var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew", "wallet"]);
 function parseArgv(argv) {
   const positionals = [];
@@ -5552,7 +5552,7 @@ function flagString(flags, name) {
   return typeof v === "string" ? v : void 0;
 }
 
-// ../mcp-tools/dist/lib/api-client.js
+// packages/mcp-tools/dist/lib/api-client.js
 import { createHash } from "node:crypto";
 import { readFileSync as readFileSync2 } from "node:fs";
 function readPackageVersion() {
@@ -5616,6 +5616,13 @@ var ApiError = class extends Error {
    * without telling us. Print it, do not branch on its internals.
    */
   validationErrors;
+  /**
+   * Seconds to wait before trying again, on a 429: the `Retry-After` header, falling
+   * back to the body's `retryAfterSeconds`; `null` when neither came. Emitted by
+   * {@link toJSON} so the caller (model or CLI) can say how long to wait instead of
+   * retrying blind. Writes are never auto-retried: a replayed write is a duplicate.
+   */
+  retryAfterSeconds;
   constructor(args) {
     super(args.message);
     this.name = "ApiError";
@@ -5625,6 +5632,7 @@ var ApiError = class extends Error {
     this.body = args.body;
     const list = args.body?.validationErrors;
     this.validationErrors = Array.isArray(list) ? list : null;
+    this.retryAfterSeconds = args.retryAfterSeconds ?? null;
   }
   /**
    * The payload the model reads. ⛔ Anything omitted here is lost to the model,
@@ -5638,10 +5646,22 @@ var ApiError = class extends Error {
       status: this.status,
       ...this.code ? { code: this.code } : {},
       ...this.validationErrors !== null ? { validationErrors: this.validationErrors } : {},
-      ...this.details !== void 0 ? { details: this.details } : {}
+      ...this.details !== void 0 ? { details: this.details } : {},
+      ...this.retryAfterSeconds !== null ? { retryAfterSeconds: this.retryAfterSeconds } : {}
     };
   }
 };
+function retryAfterSecondsOf(header, body) {
+  const fromBody = body && typeof body === "object" ? body.retryAfterSeconds : void 0;
+  for (const raw of [header, fromBody]) {
+    if (raw === null || raw === void 0 || raw === "")
+      continue;
+    const n = Number(raw);
+    if (Number.isFinite(n) && n > 0)
+      return Math.ceil(n);
+  }
+  return null;
+}
 var ACCOUNT_KEY_PREFIX = "ps_account_";
 var ACCOUNT_LEVEL_PATH = /^\/?v1\/workspaces(?:[/?]|$)/;
 function missingWorkspaceError(apiKey, workspaceId, path2) {
@@ -5812,7 +5832,8 @@ var ApiClient = class _ApiClient {
       status: res.status,
       code: typeof bodyObj?.code === "string" ? bodyObj.code : void 0,
       details: bodyObj?.details,
-      body: parsed
+      body: parsed,
+      retryAfterSeconds: res.status === 429 ? retryAfterSecondsOf(res.headers.get("retry-after"), bodyObj) : null
     });
   }
   async request(method, path2, options = {}) {
@@ -5865,7 +5886,7 @@ var ApiClient = class _ApiClient {
   }
 };
 
-// ../mcp-tools/dist/tools/types.js
+// packages/mcp-tools/dist/tools/types.js
 function defineTool(def) {
   return def;
 }
@@ -5881,7 +5902,7 @@ function pickQuery(args, keys) {
 }
 var zBool = external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false", "1", "0"])]).transform((v) => v === true || v === "true" || v === "1");
 
-// ../mcp-tools/dist/tools/shared.js
+// packages/mcp-tools/dist/tools/shared.js
 var isoDateTime = external_exports.string().describe("ISO-8601 date-time, e.g. 2026-06-27T00:00:00Z");
 var UTC_NOTE = " All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.";
 var paginationShape = {
@@ -5895,7 +5916,7 @@ var dateRangeShape = {
 var OAUTH_SECRET_OWNER_NOTE = " OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER \u2014 tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). A classic ps_ API key is not affected by this rule.";
 var OAUTH_SECRET_AUDIT_NOTE = " AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE.";
 
-// ../mcp-tools/dist/tools/messages.js
+// packages/mcp-tools/dist/tools/messages.js
 var AUDIO_DATA_URI_REFUSED_CODE = "MCP_AUDIO_URL_REQUIRED";
 var AUDIO_MEDIA_TYPES = /* @__PURE__ */ new Set(["audio", "voice"]);
 function assertAudioMediaIsUrl(args) {
@@ -6339,7 +6360,7 @@ var messageTools = [
   serviceWindowGet
 ];
 
-// ../mcp-tools/dist/tools/stories.js
+// packages/mcp-tools/dist/tools/stories.js
 var STORY_FONTS = [
   "system",
   "system_text",
@@ -6410,7 +6431,7 @@ var storyDelete = defineTool({
 });
 var storyTools = [storiesSend, storyGet, storyDelete];
 
-// ../mcp-tools/dist/tools/conversations.js
+// packages/mcp-tools/dist/tools/conversations.js
 var conversationsList = defineTool({
   name: "conversations_list",
   annotations: {
@@ -6430,7 +6451,7 @@ var conversationsList = defineTool({
 });
 var conversationTools = [conversationsList];
 
-// ../mcp-tools/dist/tools/referrals.js
+// packages/mcp-tools/dist/tools/referrals.js
 var AD_NAMES_NOTE = " Ad NAMES: rows also carry `adName`, `adsetName`, `campaignName`, `adsetId`, `campaignId` and `namesResolvedAt`, resolved from Meta's Marketing API and cached \u2014 nested inside `referral` on referrals_list, top-level on each `ads[]` entry of referrals_summary, so a name read at the wrong level looks absent when it is not. When a name is FILLED, use it \u2014 name the campaign in your answer instead of the raw id. When it is null, never invent or guess a campaign name: refer to the ad by `sourceId`, or by the `headline`/`sourceUrl` Meta sends with the click. `namesResolvedAt` is what tells you WHY a name is missing, and its three states need different answers: (a) null = we NEVER RESOLVED this ad \u2014 normally the advertiser has not shared their ad account with Pilot Status yet (or the click just arrived); the fix is for them to add the Pilot Status business PORTFOLIO as a partner with `ads_read` ('view performance') on that ad account in Meta Business Manager, after which the names fill in on their own; (b) set WITH names = resolved, and those names are a SNAPSHOT taken at that instant; (c) set WITHOUT names = we DID ask and Meta returned nothing \u2014 the ad was DELETED, or the grant is still missing or was revoked; do not report this as 'not resolved yet' and do not promise it will resolve, say the ad is unreachable and suggest checking whether it still exists. `sourceId` remains the OPAQUE but STABLE identity of the ad: names are EDITABLE in Meta and can differ between two calls, so never group, key or match ads by name, and never treat a renamed campaign as a new one.";
 var referralsList = defineTool({
   name: "referrals_list",
@@ -6476,7 +6497,7 @@ var referralsSummary = defineTool({
 });
 var referralTools = [referralsList, referralsSummary];
 
-// ../mcp-tools/dist/tools/leads.js
+// packages/mcp-tools/dist/tools/leads.js
 var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
 var leadsList = defineTool({
   name: "leads_list",
@@ -6523,7 +6544,7 @@ var leadsGet = defineTool({
 });
 var leadTools = [leadsList, leadsGet];
 
-// ../mcp-tools/dist/tools/ads.js
+// packages/mcp-tools/dist/tools/ads.js
 var CONFIG_AUTH_NOTE = " Needs the `integrations:manage` permission (workspace ADMIN or OWNER) \u2014 ANALYST and AGENT are refused.";
 var WRITE_NOTE = " This is a WRITE: it changes the workspace's configuration.";
 var LEAD_SCOPE_NOTE = " Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace.";
@@ -6732,7 +6753,7 @@ var adsTools = [
   leadFormsUpdate
 ];
 
-// ../mcp-tools/dist/tools/groups.js
+// packages/mcp-tools/dist/tools/groups.js
 var groupIdParam = external_exports.string().min(1).describe("WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks.");
 var participantsParam = external_exports.array(external_exports.string().min(1)).min(1).describe("WhatsApp participants as phone numbers in E.164 digits");
 function groupPath(groupId, suffix = "") {
@@ -6923,7 +6944,7 @@ var groupTools = [
   newslettersList
 ];
 
-// ../mcp-tools/dist/lib/confirm-token.js
+// packages/mcp-tools/dist/lib/confirm-token.js
 import { createHash as createHash2, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 var CONFIRM_TOKEN_ARG = "confirm_token";
 var CONFIRM_TOKEN_TTL_SECONDS = 300;
@@ -7112,7 +7133,7 @@ function defineConfirmedTool(spec) {
   };
 }
 
-// ../mcp-tools/dist/tools/numbers.js
+// packages/mcp-tools/dist/tools/numbers.js
 var PAIRING_CODE_DELIVERY = "send the instructions and the validity first, then the code ALONE in a separate message with nothing else in it, so the person can copy it; if you can send only one message, put the code alone on the last line, in a code block.";
 var PAIRING_CODE_GUIDANCE = "Before requesting a pairing code, ask the person to open WhatsApp \u2192 Linked devices \u2192 Link a device \u2192 Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately, with the seconds left (expiresInSeconds): " + PAIRING_CODE_DELIVERY + " Never request a new code while the person is typing one \u2014 each new code invalidates the previous.";
 var numbersList = defineTool({
@@ -7480,7 +7501,7 @@ var numberTools = [
   numbersSettingsUpdate
 ];
 
-// ../mcp-tools/dist/tools/templates.js
+// packages/mcp-tools/dist/tools/templates.js
 var examplesField = external_exports.record(external_exports.string()).describe('Required. Example values keyed by variable name \u2014 one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example.');
 var BODY_MATRIX = "Template body \u2014 plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT \u2014 media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template \u2014 PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable.";
 var templatesList = defineTool({
@@ -7617,7 +7638,7 @@ var templateTools = [
   templatesDelete
 ];
 
-// ../mcp-tools/dist/tools/flows.js
+// packages/mcp-tools/dist/tools/flows.js
 var FLOW_CATEGORIES = [
   "SIGN_UP",
   "SIGN_IN",
@@ -7929,7 +7950,7 @@ var flowTools = [
   flowsMetaSync
 ];
 
-// ../mcp-tools/dist/tools/branding.js
+// packages/mcp-tools/dist/tools/branding.js
 var hexColor2 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
 var httpsUrl = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
 var brandingGet = defineTool({
@@ -7967,7 +7988,7 @@ var brandingUpsert = defineTool({
 });
 var brandingTools = [brandingGet, brandingUpsert];
 
-// ../mcp-tools/dist/tools/analytics.js
+// packages/mcp-tools/dist/tools/analytics.js
 var analyticsDashboard = defineTool({
   name: "analytics_dashboard",
   annotations: {
@@ -7987,7 +8008,7 @@ var analyticsDashboard = defineTool({
 });
 var analyticsTools = [analyticsDashboard];
 
-// ../mcp-tools/dist/tools/api-keys.js
+// packages/mcp-tools/dist/tools/api-keys.js
 var ZERO_DOWNTIME_NOTE = " The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke).";
 var NUMBER_ZERO_DOWNTIME_NOTE = " The previous default key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke the old one (number_api_key_revoke) or regenerate the default.";
 var apiKeysList = defineTool({
@@ -8110,7 +8131,7 @@ var apiKeyTools = [
   numberApiKeyRevoke
 ];
 
-// ../mcp-tools/dist/tools/subscription.js
+// packages/mcp-tools/dist/tools/subscription.js
 var extraNumbersGet = defineTool({
   name: "subscription_extra_numbers_get",
   annotations: {
@@ -8250,7 +8271,7 @@ function cancelScheduledChangeConfirmationText(preview) {
     "Reply YES to cancel the change, or anything else to keep it."
   ].filter((l) => l !== null).join("\n");
 }
-var DOWNGRADE_COMMON = 'The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | NUMBER_SCOPE_NOT_ALLOWED | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required.';
+var DOWNGRADE_COMMON = 'The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | NUMBER_SCOPE_NOT_ALLOWED | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required.';
 var planScheduleDowngrade = defineConfirmedTool({
   name: "subscription_plan_schedule_downgrade",
   annotations: {
@@ -8297,7 +8318,7 @@ var subscriptionTools = [
   planCancelDowngrade
 ];
 
-// ../mcp-tools/dist/tools/media.js
+// packages/mcp-tools/dist/tools/media.js
 var MCP_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 var MCP_UPLOAD_TOO_LARGE_CODE = "MEDIA_TOO_LARGE";
 function decodedBase64Length(data) {
@@ -8364,7 +8385,7 @@ var mediaUpload = defineTool({
 });
 var mediaTools = [mediaGet, mediaUpload];
 
-// ../mcp-tools/dist/tools/billing.js
+// packages/mcp-tools/dist/tools/billing.js
 function presentFields(args, keys) {
   const body = {};
   for (const key of keys) {
@@ -8419,7 +8440,7 @@ var billingTopupsGet = defineTool({
 });
 var billingTools = [billingCheckout, billingTopupsGet];
 
-// ../mcp-tools/dist/tools/webhooks.js
+// packages/mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
 var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Every message event also carries data.participantId (the contact's opaque id, bare digits) when known; a `from` of the form `<id>@lid` is deprecated \u2014 key contacts by participantId instead.";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
@@ -8608,7 +8629,7 @@ var webhookTools = [
   webhooksRedeliver
 ];
 
-// ../mcp-tools/dist/tools/calls.js
+// packages/mcp-tools/dist/tools/calls.js
 var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id)");
 var callInitiate = defineTool({
   name: "call_initiate",
@@ -8824,7 +8845,7 @@ var callTools = [
   callPermissionRequest
 ];
 
-// ../mcp-tools/dist/tools/chatwoot.js
+// packages/mcp-tools/dist/tools/chatwoot.js
 var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set \u2014 Chatwoot Cloud is not supported)");
 var chatwootGet = defineTool({
   name: "chatwoot_get",
@@ -8986,7 +9007,7 @@ var chatwootTools = [
   chatwootHistoryReplayCancel
 ];
 
-// ../mcp-tools/dist/tools/pricing.js
+// packages/mcp-tools/dist/tools/pricing.js
 var metaPricingGet = defineTool({
   name: "meta_pricing_get",
   annotations: {
@@ -9008,7 +9029,7 @@ var metaPricingGet = defineTool({
 });
 var pricingTools = [metaPricingGet];
 
-// ../mcp-tools/dist/tools/workspace.js
+// packages/mcp-tools/dist/tools/workspace.js
 var assignableRole = external_exports.enum(["ADMIN", "AGENT", "ANALYST"]).describe("Workspace role. OWNER is deliberately absent: becoming owner is an ownership transfer, which only a human dashboard session can do");
 var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). Only meaningful for AGENT/ANALYST \u2014 an ADMIN is workspace-wide by nature");
 var MEMBER_WRITE_NOTE = " Two more 403s apply to every member write: `WORKSPACE_MEMBERSHIP_REQUIRED` (the user behind this token is no longer an active member of the workspace \u2014 the membership is re-read on every request, so a removed or demoted user loses access at once) and `PERMISSION_DENIED` (their workspace role does not allow this action). Neither is retryable: report it instead of trying again.";
@@ -9335,7 +9356,7 @@ var workspaceTools = [
   workspaceTransferOwnership
 ];
 
-// ../mcp-tools/dist/tools/phone-lines.js
+// packages/mcp-tools/dist/tools/phone-lines.js
 import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
 var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
@@ -9594,7 +9615,7 @@ var phoneLineTools = [
   activationAudio
 ];
 
-// ../mcp-tools/dist/tools/workspace-webhooks.js
+// packages/mcp-tools/dist/tools/workspace-webhooks.js
 var WEBHOOKS_PATH = "/v1/workspace/webhooks";
 var WEBHOOK_NOTE = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER)." + UTC_NOTE;
 var NOT_FOUND_NOTE = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
@@ -9753,7 +9774,7 @@ var workspaceWebhookTools = [
   webhookRotateSecret
 ];
 
-// ../mcp-tools/dist/tools/workspaces.js
+// packages/mcp-tools/dist/tools/workspaces.js
 var ACCOUNT_NOTE = " ACCOUNT KEY ONLY: works only when this connection authenticates with a ps_account_ key (x-api-key). An OAuth/connector token, a workspace key or a number key gets 403 ACCOUNT_KEY_REQUIRED \u2014 tell the user to create an account key in Profile \u2192 API instead of retrying." + UTC_NOTE;
 var SECRET_NOTE = " \u26A0\uFE0F The raw `key` is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it is a live credential for the whole workspace. Never repeat it later in the conversation nor write it into a log.";
 var workspaceIdSchema = external_exports.string().min(1).describe("Workspace id (from workspaces_list)");
@@ -9881,7 +9902,7 @@ var workspacesTools = [
   workspaceSharedCardUnlink
 ];
 
-// ../mcp-tools/dist/tools/docs.js
+// packages/mcp-tools/dist/tools/docs.js
 var DOCS_SEARCH_MIN_LIMIT = 1;
 var DOCS_SEARCH_MAX_LIMIT = 20;
 var DOCS_SEARCH_DEFAULT_LIMIT = 5;
@@ -9917,7 +9938,7 @@ var docsSearch = defineTool({
 });
 var docsTools = [docsSearch];
 
-// ../mcp-tools/dist/tools/chats.js
+// packages/mcp-tools/dist/tools/chats.js
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated.");
 var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
@@ -10027,7 +10048,7 @@ var chatTools = [
   chatsUnarchive
 ];
 
-// ../mcp-tools/dist/tools/embed.js
+// packages/mcp-tools/dist/tools/embed.js
 var embedSessionsCreate = defineTool({
   name: "embed_sessions_create",
   annotations: {
@@ -10055,10 +10076,10 @@ var embedSessionsCreate = defineTool({
 });
 var embedTools = [embedSessionsCreate];
 
-// ../mcp-tools/dist/generated/dashboard-map.js
+// packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "cbfea35dd583409e",
+  "version": "51f56bebaa72cbc6",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -15831,30 +15852,21 @@ var DASHBOARD_MAP_JSON = `{
           ]
         },
         {
-          "id": "OAuthConsent.button:Entire workspace",
+          "id": "OAuthConsent.button:The entire workspace",
           "kind": "button",
           "labels": {
-            "pt": "Workspace inteiro",
-            "en": "Entire workspace",
+            "pt": "O workspace inteiro",
+            "en": "The entire workspace",
             "es": "Todo el workspace"
           }
         },
         {
-          "id": "OAuthConsent.button:Limit to some numbers",
+          "id": "OAuthConsent.button:Specific numbers",
           "kind": "button",
           "labels": {
-            "pt": "Limitar a alguns n\xFAmeros",
-            "en": "Limit to some numbers",
-            "es": "Limitar a algunos n\xFAmeros"
-          }
-        },
-        {
-          "id": "OAuthConsent.button:Specific numbers only",
-          "kind": "button",
-          "labels": {
-            "pt": "Apenas n\xFAmeros espec\xEDficos",
-            "en": "Specific numbers only",
-            "es": "Solo n\xFAmeros espec\xEDficos"
+            "pt": "N\xFAmeros espec\xEDficos",
+            "en": "Specific numbers",
+            "es": "N\xFAmeros espec\xEDficos"
           }
         },
         {
@@ -21315,7 +21327,7 @@ var DASHBOARD_MAP_JSON = `{
 }
 `;
 
-// ../mcp-tools/dist/tools/dashboard.js
+// packages/mcp-tools/dist/tools/dashboard.js
 var DASHBOARD_MAP_URL = "https://pilotstatus.com.br/.well-known/pilot-status-dashboard-map.json";
 var DASHBOARD_LANGUAGES = ["pt", "en", "es"];
 var DASHBOARD_MAP_DEFAULT_LIMIT = 5;
@@ -21469,7 +21481,7 @@ var dashboardMapTool = defineTool({
 });
 var dashboardTools = [dashboardMapTool];
 
-// ../mcp-tools/dist/tools/index.js
+// packages/mcp-tools/dist/tools/index.js
 var toolGroups = {
   messages: messageTools,
   stories: storyTools,
@@ -21502,7 +21514,7 @@ var toolGroups = {
 };
 var tools = Object.values(toolGroups).flat();
 
-// ../mcp-tools/dist/agent-tools.js
+// packages/mcp-tools/dist/agent-tools.js
 var toolsByName = new Map(tools.map((t) => [t.name, t]));
 function toOpenAiFunctionTool(tool) {
   const parameters = zodToJsonSchema(external_exports.object(tool.inputSchema), {
@@ -21520,7 +21532,7 @@ function toOpenAiFunctionTool(tool) {
 }
 var chatTools2 = tools.map(toOpenAiFunctionTool);
 
-// ../mcp-tools/dist/agent-runtime.js
+// packages/mcp-tools/dist/agent-runtime.js
 function noCredentialToolNames(list) {
   const names = /* @__PURE__ */ new Set();
   for (const t of list)
@@ -21531,14 +21543,14 @@ function noCredentialToolNames(list) {
 var NO_CREDENTIAL_TOOL_NAMES = noCredentialToolNames(tools);
 var toolByName = new Map(tools.map((t) => [t.name, t]));
 
-// ../mcp-tools/dist/code-mode/declarations.js
+// packages/mcp-tools/dist/code-mode/declarations.js
 var numberSelectorSchema = external_exports.string().min(1).optional();
 
-// ../mcp-tools/dist/discovery/server-card.js
+// packages/mcp-tools/dist/discovery/server-card.js
 var MCP_PUBLIC_ORIGIN = "https://mcp.pilotstatus.com.br";
 var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 
-// src/catalog.ts
+// packages/skill-cli/src/catalog.ts
 var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
   "stories_send",
@@ -21567,10 +21579,10 @@ function findTool(catalog, name) {
   return catalog.find((e) => e.name === name);
 }
 
-// src/version.ts
-var CLI_VERSION = "0.9.0";
+// packages/skill-cli/src/version.ts
+var CLI_VERSION = "0.9.1";
 
-// src/http.ts
+// packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
   const forced = env.PILOT_STATUS_CLIENT_MODE;
   if (forced === "skill" || forced === "terminal") return forced;
@@ -21619,7 +21631,7 @@ function createCliFetch(opts = {}) {
   });
 }
 
-// src/mask.ts
+// packages/skill-cli/src/mask.ts
 var PHONE_RUN = /\+?\d{8,}/g;
 function maskPhonesInText(text) {
   return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
@@ -21635,7 +21647,7 @@ function maskPhones(value) {
   return value;
 }
 
-// src/runner.ts
+// packages/skill-cli/src/runner.ts
 var EXIT_OK = 0;
 var EXIT_ERROR = 1;
 var EXIT_USAGE = 2;
@@ -21681,11 +21693,22 @@ function isConfirmationRequired(v) {
 }
 var CONFIRM_NEXT = "Nothing was changed. Show this preview to the user. Only after they explicitly say yes, run the SAME command again with --yes.";
 var CONFIRM_NEXT_SEND = CONFIRM_NEXT + " This SENDS to a third party and cannot be undone. Unattended jobs (CI/cron) set PILOT_STATUS_ALLOW_SEND=1 instead; an agent never sets it.";
+function rateLimitNextStep(retryAfterSeconds) {
+  const wait = retryAfterSeconds === null ? "a minute" : `${retryAfterSeconds} s`;
+  return `Rate limited: wait ${wait} and run the command again.`;
+}
 function errorOutput(err) {
   if (err instanceof ApiError) {
+    const rateLimited = err.status === 429;
     return {
       exitCode: err.status === 401 ? 4 : EXIT_ERROR,
-      output: maskPhones({ error: err.message, status: err.status, code: err.code, details: err.details })
+      output: maskPhones({
+        error: err.message,
+        status: err.status,
+        code: err.code,
+        details: err.details,
+        ...rateLimited ? { retryAfterSeconds: err.retryAfterSeconds, next_step: rateLimitNextStep(err.retryAfterSeconds) } : {}
+      })
     };
   }
   return { exitCode: EXIT_ERROR, output: { error: err instanceof Error ? err.message : String(err) } };
@@ -21750,10 +21773,10 @@ async function runRaw(method, path2, body, cfg, yes) {
   }
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/oauth.ts
 import { createServer } from "node:http";
 
-// src/pkce.ts
+// packages/skill-cli/src/pkce.ts
 import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
 function createPkcePair() {
   const verifier = randomBytes2(32).toString("base64url");
@@ -21766,7 +21789,7 @@ function createState() {
   return randomBytes2(16).toString("base64url");
 }
 
-// src/oauth.ts
+// packages/skill-cli/src/oauth.ts
 var CLI_SCOPES = [
   "messages:send",
   "messages:read",
@@ -21970,7 +21993,7 @@ async function login(input, deps) {
   }
 }
 
-// src/session.ts
+// packages/skill-cli/src/session.ts
 var DEFAULT_BASE_URL = "https://pilotstatus.com.br";
 var REFRESH_MARGIN_MS = 6e4;
 var AuthRequiredError = class extends Error {
@@ -22039,7 +22062,7 @@ var Session = class {
   }
 };
 
-// src/chat-login.ts
+// packages/skill-cli/src/chat-login.ts
 var CHAT_LOGIN_PATHS = {
   start: "/v1/auth/chat-login/start",
   verify: "/v1/auth/chat-login/verify",
@@ -22316,7 +22339,7 @@ async function cmdChatRenew(deps, flags) {
   return { exitCode, output: { profiles: renewed } };
 }
 
-// src/cli.ts
+// packages/skill-cli/src/cli.ts
 var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from the terminal or an AI agent.
 
 Auth
@@ -22358,6 +22381,11 @@ Shortcuts (same tools as \`run\`)
         Never reply on your own: only when the user asks.
   pilot-status messages search <text> [--number-id <id>] [--contact <phone>] [--conversation <id>]
         [--from <iso>] [--to <iso>] [--direction inbound|outbound] [--cursor <c>] [--limit <n>]
+  pilot-status messages history [--contact <phone>] [--group-id <id@g.us>] [--conversation <id>]
+        [--from <iso>] [--to <iso>] [--page <n>] [--page-size <n>] [--number <whatsapp-number-id>]
+        read ONE conversation (messages_history); pass only one of --contact, --group-id,
+        --conversation. Same as: run messages_history --json '{"groupId":"123@g.us"}'
+        (see describe messages_history for every argument).
   pilot-status numbers wait <id> [--timeout <1-55>]
         wait until the number is connected (numbers_wait_connected); prints { connected, status,
         waitedSeconds }. connected=false: run it again and tell the user you are still waiting.
@@ -22387,7 +22415,8 @@ Destructive or paid actions, and SENDS to third parties (messages, templates, st
 groups, calls), print a PREVIEW and exit 3 without changing anything.
 Re-run with --yes only after the user explicitly confirms.
 PILOT_STATUS_ALLOW_SEND=1 lets unattended jobs (CI/cron) send without --yes.
-Exit codes: 0 ok, 1 error, 2 usage, 3 confirmation required, 4 login required.`;
+Exit codes: 0 ok, 1 error, 2 usage, 3 confirmation required, 4 login required.
+Docs for agents: https://docs.pilotstatus.com.br/llms.txt`;
 function print(deps, value, pretty) {
   deps.out(JSON.stringify(value, null, pretty ? 2 : 0));
 }
@@ -22541,11 +22570,24 @@ async function cmdInbox(deps, catalog, cfg, flags) {
     cursor = body.cursor ?? cursor;
   }
 }
+var MESSAGES_USAGE = "Usage: pilot-status messages search <text> [--number-id ...] [--contact ...] | pilot-status messages history [--contact <phone>] [--group-id <id@g.us>] [--conversation <id>] [--from iso] [--to iso] [--page n] [--page-size n]";
 async function cmdMessages(catalog, cfg, rest, flags) {
   const [sub, ...words] = rest;
+  if (sub === "history") {
+    const args2 = definedOnly({
+      contact: flagString(flags, "contact"),
+      groupId: flagString(flags, "group-id"),
+      conversationId: flagString(flags, "conversation"),
+      startDate: flagString(flags, "from"),
+      endDate: flagString(flags, "to"),
+      page: flagNumber(flags, "page"),
+      pageSize: flagNumber(flags, "page-size")
+    });
+    return runTool(findTool(catalog, "messages_history"), args2, await cfg(), false);
+  }
   const query = words.join(" ").trim();
   if (sub !== "search" || !query) {
-    return { exitCode: EXIT_USAGE, output: { error: "Usage: pilot-status messages search <text> [--number-id ...] [--contact ...]" } };
+    return { exitCode: EXIT_USAGE, output: { error: MESSAGES_USAGE } };
   }
   const args = definedOnly({
     query,
@@ -22780,7 +22822,79 @@ async function runCli(argv, deps) {
   return result.exitCode;
 }
 
-// src/main.ts
+// packages/skill-cli/src/update-check.ts
+import { mkdirSync as mkdirSync2, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
+import { dirname } from "node:path";
+var UPDATE_CHECK_TTL_MS = 24 * 60 * 60 * 1e3;
+var UPDATE_CHECK_TIMEOUT_MS = 800;
+var UPDATE_CHECK_URL = "https://registry.npmjs.org/@pilot-status/cli/latest";
+function compareVersions(a, b) {
+  const pa = /^(\d+)\.(\d+)\.(\d+)$/.exec(a);
+  const pb = /^(\d+)\.(\d+)\.(\d+)$/.exec(b);
+  if (!pa || !pb) return null;
+  for (let i = 1; i <= 3; i++) {
+    const d = Number(pa[i]) - Number(pb[i]);
+    if (d !== 0) return d < 0 ? -1 : 1;
+  }
+  return 0;
+}
+function outdatedWarning(current, latest) {
+  const cmp = compareVersions(current, latest);
+  if (cmp === null || cmp >= 0) return null;
+  return `Pilot Status CLI ${current} is outdated; latest is ${latest} \u2014 update: npm i -g @pilot-status/cli@latest (or run with: npx -y @pilot-status/cli@latest)`;
+}
+function readUpdateCache(path2) {
+  try {
+    const raw = JSON.parse(readFileSync4(path2, "utf8"));
+    if (typeof raw.checkedAt === "number" && typeof raw.latest === "string" && raw.latest) {
+      return { checkedAt: raw.checkedAt, latest: raw.latest };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+function writeUpdateCache(path2, cache) {
+  try {
+    mkdirSync2(dirname(path2), { recursive: true });
+    writeFileSync2(path2, JSON.stringify(cache));
+  } catch {
+  }
+}
+async function fetchLatestVersion(fetchImpl, timeoutMs = UPDATE_CHECK_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetchImpl(UPDATE_CHECK_URL, { signal: controller.signal });
+    if (!res.ok) return null;
+    const body = await res.json();
+    return typeof body?.version === "string" && /^\d+\.\d+\.\d+$/.test(body.version) ? body.version : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+async function maybeOutdatedWarning(opts) {
+  if (opts.env.PILOT_STATUS_NO_UPDATE_CHECK) return null;
+  const now = opts.now ?? Date.now;
+  const cached2 = readUpdateCache(opts.cacheFile);
+  let latest = cached2 && now() - cached2.checkedAt < UPDATE_CHECK_TTL_MS ? cached2.latest : null;
+  if (latest === null) {
+    const looked = await fetchLatestVersion(opts.fetchImpl, opts.timeoutMs);
+    if (looked !== null) {
+      latest = looked;
+      writeUpdateCache(opts.cacheFile, { checkedAt: now(), latest });
+    } else if (cached2) {
+      latest = cached2.latest;
+    }
+  }
+  if (latest === null) return null;
+  return outdatedWarning(opts.current, latest);
+}
+
+// packages/skill-cli/src/main.ts
+import { join as join2 } from "node:path";
 function openBrowser(url) {
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open";
   const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
@@ -22817,3 +22931,11 @@ var code = await runCli(process.argv.slice(2), {
 `)
 });
 process.exitCode = code;
+var outdated = await maybeOutdatedWarning({
+  current: CLI_VERSION,
+  cacheFile: join2(configDir(), "update-check.json"),
+  env: process.env,
+  fetchImpl: (url, init) => fetch(url, init)
+}).catch(() => null);
+if (outdated) process.stderr.write(`${outdated}
+`);
