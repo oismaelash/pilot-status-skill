@@ -6495,7 +6495,38 @@ var referralsSummary = defineTool({
     query: pickQuery(args, ["startDate", "endDate"])
   })
 });
-var referralTools = [referralsList, referralsSummary];
+var referralLinkGet = defineTool({
+  name: "referral_link_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: 'Get the person\'s Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" | "agents" | "lines", each with its `url`). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.',
+  inputSchema: {},
+  handler: (client) => client.get("/v1/referral-link")
+});
+var referralLinkUpdate = defineTool({
+  name: "referral_link_update",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-link with `{ slug }`; answers the same `{ slug, links }` as referral_link_get. The slug must be 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, and not reserved (400 INVALID_FORMAT / RESERVED); a slug ever used by another link is 409 TAKEN and old slugs keep resolving to the same link. Idempotent by value: setting the same slug returns 200 without spending quota; changes are limited to 3 per day (429 TOO_MANY_CHANGES with retryAfterSeconds). Needs `referrals:manage`, a tenant-scoped credential with a user behind it, and the referrals_custom_slug feature (403 FEATURE_OFF when off); no link is 409 NO_LINK. OVERWRITES the current slug: confirm with the user before calling.",
+  inputSchema: {
+    slug: external_exports.string().min(1).describe("New slug: 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit; not a reserved word")
+  },
+  handler: (client, args) => client.patch("/v1/referral-link", { body: { slug: args.slug } })
+});
+var referralTools = [
+  referralsList,
+  referralsSummary,
+  referralLinkGet,
+  referralLinkUpdate
+];
 
 // packages/mcp-tools/dist/tools/leads.js
 var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
@@ -8132,6 +8163,18 @@ var apiKeyTools = [
 ];
 
 // packages/mcp-tools/dist/tools/subscription.js
+var subscriptionGet = defineTool({
+  name: "subscription_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Read the workspace's current subscription state via GET /v1/subscription: `{ plan, status, interval, currentPeriodStart, currentPeriodEnd, billingMode, billsFromWallet, limits: { messages, numbers, baseNumbers, paidExtraNumbers, grantedExtraNumbers, scheduledPaidExtraNumbers }, usage: { messages, numbers }, inboundWebhooksPaused, walletBalance (2-decimal string), walletCurrency, currency, hasSavedCard, suspension: { suspendedAt, reason, settleable, dueCycleId, pastDueSince, pastDueBlockAt }, scheduledChange: { plan, interval, effectiveAt } | null }`. `limits.messages` is the effective plan + package cap (`null` = unlimited); `currency` is the billing currency and `walletCurrency` the wallet's. Read-only; no Stripe ids or provider internals. Tenant-scoped API key required; needs `billing:read` (ADMIN and up): 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED.",
+  inputSchema: {},
+  handler: (client) => client.get("/v1/subscription")
+});
 var extraNumbersGet = defineTool({
   name: "subscription_extra_numbers_get",
   annotations: {
@@ -8307,7 +8350,55 @@ var planCancelDowngrade = defineConfirmedTool({
   call: (client, _args, confirmToken) => client.delete("/v1/subscription/plan/downgrade", { body: confirmToken ? { confirmToken } : {} }),
   confirmationText: cancelScheduledChangeConfirmationText
 });
+function cancelSubscriptionConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  return [
+    "Cancel the subscription at the end of the paid period \u2014 it will not renew (the current paid period is kept).",
+    line("Plan", p.plan),
+    line("Current period ends", p.currentPeriodEnd),
+    line("Reason", p.reason),
+    "Reply YES to cancel, or anything else to keep the subscription."
+  ].filter((l) => l !== null).join("\n");
+}
+var SUBSCRIPTION_CANCEL_COMMON = 'The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | NUMBER_SCOPE_NOT_ALLOWED | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 503 CONFIRMATION_STORE_UNAVAILABLE (nothing changed; retry later). Tenant-scoped API key required.';
+var subscriptionCancel = defineConfirmedTool({
+  name: "subscription_cancel",
+  annotations: {
+    title: "Cancel the subscription (at period end)",
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "\u{1F5D3}\uFE0F BILLING \u2014 cancels the workspace's Stripe subscription AT THE END OF THE PAID PERIOD via POST /v1/subscription/cancel with body { reason?, confirmToken? }. The plan does not renew; the current paid period is kept. The preview shows the current plan, the period end, `cancelAtPeriodEnd` and the reason. Answers 200 `{ canceled: true, plan, currentPeriodEnd, cancelAtPeriodEnd: true }`. 404 NO_SUBSCRIPTION; 400 FREE_PLAN_NOT_CANCELABLE | NOT_STRIPE_SUBSCRIPTION (wallet/Pix plans cannot be cancelled or reactivated through the API) | VALIDATION_FAILED (`details.fields`) | UNKNOWN_FIELDS; 409 ALREADY_CANCELLED. Undo before the period ends with subscription_reactivate. " + SUBSCRIPTION_CANCEL_COMMON,
+  inputSchema: {
+    reason: external_exports.string().min(1).max(500).optional().describe("Optional reason for cancelling (recorded with the billing event; never logged)")
+  },
+  // mutation-exempt: defineConfirmedTool picks the server-issued factory by key PRESENCE ("serverIssuedToken" in spec); the boolean value is never read, so true→false changes nothing.
+  serverIssuedToken: true,
+  call: (client, args, confirmToken) => client.post("/v1/subscription/cancel", {
+    body: {
+      ...args.reason !== void 0 ? { reason: args.reason } : {},
+      ...confirmToken ? { confirmToken } : {}
+    }
+  }),
+  confirmationText: cancelSubscriptionConfirmationText
+});
+var subscriptionReactivate = defineTool({
+  name: "subscription_reactivate",
+  annotations: {
+    title: "Reactivate a cancelled subscription",
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: 'Undo a subscription cancellation before the period ends: reactivates a Stripe subscription marked CANCELLED via DELETE /v1/subscription/cancel (no body, no confirm token \u2014 it reverses a cancellation). Answers 200 `{ reactivated: true, plan, status: "ACTIVE", currentPeriodEnd, cancelAtPeriodEnd: false }`. Errors (`error` is "English | Portugu\xEAs"): 404 NO_SUBSCRIPTION; 400 FREE_PLAN_NOT_CANCELABLE | NOT_STRIPE_SUBSCRIPTION (wallet/Pix plans cannot be reactivated through the API); 409 NOT_CANCELLED; 403 PERMISSION_DENIED (needs `billing:manage`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | NUMBER_SCOPE_NOT_ALLOWED; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`). Tenant-scoped API key required.',
+  inputSchema: {},
+  handler: (client) => client.delete("/v1/subscription/cancel")
+});
 var subscriptionTools = [
+  subscriptionGet,
   extraNumbersGet,
   extraNumbersAdd,
   extraNumbersRemove,
@@ -8315,7 +8406,9 @@ var subscriptionTools = [
   planOptions,
   planSubscribe,
   planScheduleDowngrade,
-  planCancelDowngrade
+  planCancelDowngrade,
+  subscriptionCancel,
+  subscriptionReactivate
 ];
 
 // packages/mcp-tools/dist/tools/media.js
@@ -10079,7 +10172,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "51f56bebaa72cbc6",
+  "version": "c771dcbfd37dd7fd",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -10087,6 +10180,10 @@ var DASHBOARD_MAP_JSON = `{
     {
       "from": "/anuncios",
       "to": "/ads"
+    },
+    {
+      "from": "/connected-apps",
+      "to": "/workspace-profile"
     },
     {
       "from": "/linhas/webhooks",
@@ -17454,7 +17551,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Reactivate Plan",
             "es": "Reactivar Plan"
           },
-          "permission": "billing:manage"
+          "permission": "billing:manage",
+          "v1": [
+            "POST /v1/subscription/cancel"
+          ],
+          "mcp": [
+            "subscription_cancel"
+          ]
         },
         {
           "id": "Plans.button:spa.pages.Plans.wallet_add_credits",
@@ -17612,7 +17715,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Confirm Cancellation",
             "es": "Confirmar cancelaci\xF3n"
           },
-          "permission": "billing:manage"
+          "permission": "billing:manage",
+          "v1": [
+            "POST /v1/subscription/cancel"
+          ],
+          "mcp": [
+            "subscription_cancel"
+          ]
         },
         {
           "id": "Plans.button:spa.pages.Plans.back",
@@ -20808,7 +20917,7 @@ var DASHBOARD_MAP_JSON = `{
       "id": "WorkspaceProfile",
       "path": "/workspace-profile",
       "authenticated": true,
-      "permission": "members:read",
+      "permission": "workspace:read",
       "reach": {
         "from": [],
         "nav": {
@@ -20834,6 +20943,16 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [
         {
+          "id": "EditGrantAccessDialog",
+          "level": 1,
+          "titleKey": "spa.pages.ConnectedApps.edit_title",
+          "titles": {
+            "pt": "Alterar acesso de {app}",
+            "en": "Change {app}'s access",
+            "es": "Cambiar el acceso de {app}"
+          }
+        },
+        {
           "id": "MembersTab.criou_chave_s_de_api",
           "level": 1,
           "titleText": "criou chave(s) de API"
@@ -20851,6 +20970,16 @@ var DASHBOARD_MAP_JSON = `{
           "id": "NumberScopeDialog",
           "level": 1,
           "titleText": "N\xFAmeros que pode ver"
+        },
+        {
+          "id": "RevokeGrantDialog",
+          "level": 1,
+          "titleKey": "spa.pages.ConnectedApps.revoke_title",
+          "titles": {
+            "pt": "Revogar acesso",
+            "en": "Revoke access",
+            "es": "Revocar acceso"
+          }
         }
       ],
       "actions": [
@@ -20863,6 +20992,37 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Share",
             "es": "Compartir"
           }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.action_edit",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.action_edit",
+          "labels": {
+            "pt": "Alterar acesso",
+            "en": "Change access",
+            "es": "Cambiar acceso"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.action_revoke",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.action_revoke",
+          "labels": {
+            "pt": "Revogar",
+            "en": "Revoke",
+            "es": "Revocar"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.retry",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "workspace:read"
         },
         {
           "id": "WorkspaceProfile.tab:General",
@@ -20887,6 +21047,62 @@ var DASHBOARD_MAP_JSON = `{
           "id": "WorkspaceProfile.tab:Membros",
           "kind": "tab",
           "text": "Membros"
+        },
+        {
+          "id": "WorkspaceProfile.tab:spa.pages.Profile.connected_apps",
+          "kind": "tab",
+          "labelKey": "spa.pages.Profile.connected_apps",
+          "labels": {
+            "pt": "Aplicativos conectados",
+            "en": "Connected apps",
+            "es": "Aplicaciones conectadas"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "EditGrantAccessDialog"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.save",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.save",
+          "labels": {
+            "pt": "Salvar",
+            "en": "Save",
+            "es": "Guardar"
+          },
+          "in": "EditGrantAccessDialog",
+          "permission": "workspace:read"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.cancel#2",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "RevokeGrantDialog"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.ConnectedApps.revoke_button",
+          "kind": "button",
+          "labelKey": "spa.pages.ConnectedApps.revoke_button",
+          "labels": {
+            "pt": "Revogar acesso",
+            "en": "Revoke access",
+            "es": "Revocar acceso"
+          },
+          "in": "RevokeGrantDialog",
+          "permission": "workspace:read"
         },
         {
           "id": "WorkspaceProfile.button:spa.pages.BrandingTab.color_clear",
@@ -21075,6 +21291,162 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Falha ao salvar a marca.",
             "en": "Failed to save branding.",
             "es": "No se pudo guardar la marca."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.edit_numbers_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar seus n\xFAmeros. Feche e abra de novo.",
+            "en": "Could not load your numbers. Close and open it again.",
+            "es": "No se pudieron cargar tus n\xFAmeros. Cierra y \xE1brelo de nuevo."
+          },
+          "whatToDo": {
+            "pt": "Feche o di\xE1logo e abra \\"Alterar acesso\\" de novo. Se continuar, recarregue a p\xE1gina.",
+            "en": "Close the dialog and open \\"Change access\\" again. If it persists, reload the page.",
+            "es": "Cierra el di\xE1logo y abre \\"Cambiar acceso\\" de nuevo. Si persiste, recarga la p\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.edit_disabled",
+          "messages": {
+            "pt": "Alterar o acesso est\xE1 temporariamente indispon\xEDvel. Revogue e conecte o app de novo, ou tente mais tarde.",
+            "en": "Changing access is temporarily unavailable. Revoke and connect the app again, or try later.",
+            "es": "Cambiar el acceso no est\xE1 disponible por ahora. Revoca y conecta la app de nuevo, o int\xE9ntalo m\xE1s tarde."
+          },
+          "whatToDo": {
+            "pt": "Revogue o acesso e conecte o app de novo escolhendo o acesso certo, ou tente mais tarde.",
+            "en": "Revoke the access and connect the app again choosing the right access, or try later.",
+            "es": "Revoca el acceso y conecta la app de nuevo eligiendo el acceso correcto, o int\xE9ntalo m\xE1s tarde."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.forbidden",
+          "messages": {
+            "pt": "Voc\xEA n\xE3o pode revogar este acesso.",
+            "en": "You cannot revoke this access.",
+            "es": "No puedes revocar este acceso."
+          },
+          "whatToDo": {
+            "pt": "S\xF3 quem conectou o app, ou um propriet\xE1rio ou administrador, pode revogar. Pe\xE7a a um deles.",
+            "en": "Only the person who connected the app, or an owner or admin, can revoke it. Ask one of them.",
+            "es": "Solo quien conect\xF3 la app, o un propietario o administrador, puede revocarla. Pide a uno de ellos."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.generic",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel concluir. Tente de novo.",
+            "en": "Could not complete it. Try again.",
+            "es": "No se pudo completar. Int\xE9ntalo de nuevo."
+          },
+          "whatToDo": {
+            "pt": "Tente de novo em alguns segundos. Se continuar, recarregue a p\xE1gina.",
+            "en": "Try again in a few seconds. If it persists, reload the page.",
+            "es": "Int\xE9ntalo de nuevo en unos segundos. Si persiste, recarga la p\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.grant_ended",
+          "messages": {
+            "pt": "Este acesso j\xE1 foi revogado ou substitu\xEDdo.",
+            "en": "This access was already revoked or replaced.",
+            "es": "Este acceso ya fue revocado o reemplazado."
+          },
+          "whatToDo": {
+            "pt": "Recarregue a p\xE1gina para ver o acesso atual. Para dar acesso de novo, conecte o app outra vez.",
+            "en": "Reload the page to see the current access. To grant access again, connect the app once more.",
+            "es": "Recarga la p\xE1gina para ver el acceso actual. Para dar acceso de nuevo, conecta la app otra vez."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.grant_not_found",
+          "messages": {
+            "pt": "Este acesso n\xE3o existe mais.",
+            "en": "This access no longer exists.",
+            "es": "Este acceso ya no existe."
+          },
+          "whatToDo": {
+            "pt": "Recarregue a p\xE1gina: o acesso j\xE1 n\xE3o existe. Se o app ainda precisar, conecte-o de novo pelo pr\xF3prio app.",
+            "en": "Reload the page: the access no longer exists. If the app still needs it, connect it again from the app.",
+            "es": "Recarga la p\xE1gina: el acceso ya no existe. Si la app a\xFAn lo necesita, con\xE9ctala de nuevo desde la app."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.invalid_grant_choice",
+          "messages": {
+            "pt": "Escolha o workspace inteiro ou ao menos um n\xFAmero.",
+            "en": "Choose the entire workspace or at least one number.",
+            "es": "Elige todo el workspace o al menos un n\xFAmero."
+          },
+          "whatToDo": {
+            "pt": "Marque \\"O workspace inteiro\\" ou escolha ao menos um n\xFAmero e salve de novo.",
+            "en": "Pick \\"The entire workspace\\" or choose at least one number and save again.",
+            "es": "Marca \\"Todo el workspace\\" o elige al menos un n\xFAmero y guarda de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.not_found",
+          "messages": {
+            "pt": "Aplicativos conectados n\xE3o est\xE1 dispon\xEDvel neste workspace.",
+            "en": "Connected apps is not available in this workspace.",
+            "es": "Aplicaciones conectadas no est\xE1 disponible en este workspace."
+          },
+          "whatToDo": {
+            "pt": "A tela ainda n\xE3o est\xE1 liberada neste workspace. Fale com o suporte se precisar revogar um app.",
+            "en": "The screen is not enabled in this workspace yet. Contact support if you need to revoke an app.",
+            "es": "La pantalla a\xFAn no est\xE1 habilitada en este workspace. Contacta a soporte si necesitas revocar una app."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.not_your_grant",
+          "messages": {
+            "pt": "S\xF3 quem conectou o app pode alterar o acesso.",
+            "en": "Only the person who connected the app can change its access.",
+            "es": "Solo quien conect\xF3 la app puede cambiar su acceso."
+          },
+          "whatToDo": {
+            "pt": "Pe\xE7a a quem conectou o app (coluna \\"Concedido por\\") para alterar o acesso, ou revogue-o se voc\xEA for propriet\xE1rio ou administrador.",
+            "en": "Ask the person who connected the app (\\"Granted by\\" column) to change it, or revoke it if you are an owner or admin.",
+            "es": "Pide a quien conect\xF3 la app (columna \\"Concedido por\\") que cambie el acceso, o rev\xF3calo si eres propietario o administrador."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.number_outside_access",
+          "messages": {
+            "pt": "Um dos n\xFAmeros escolhidos n\xE3o est\xE1 mais dispon\xEDvel para voc\xEA. Atualize a lista e tente de novo.",
+            "en": "One of the chosen numbers is no longer available to you. Refresh the list and try again.",
+            "es": "Uno de los n\xFAmeros elegidos ya no est\xE1 disponible para ti. Actualiza la lista e int\xE9ntalo de nuevo."
+          },
+          "whatToDo": {
+            "pt": "Feche o di\xE1logo, abra \\"Alterar acesso\\" de novo e escolha s\xF3 n\xFAmeros da lista atual.",
+            "en": "Close the dialog, open \\"Change access\\" again and pick only numbers from the current list.",
+            "es": "Cierra el di\xE1logo, abre \\"Cambiar acceso\\" de nuevo y elige solo n\xFAmeros de la lista actual."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.errors.role_cannot_grant_tenant",
+          "messages": {
+            "pt": "S\xF3 o propriet\xE1rio ou um administrador pode dar acesso ao workspace inteiro.",
+            "en": "Only the owner or an admin can grant access to the entire workspace.",
+            "es": "Solo el propietario o un administrador puede dar acceso a todo el workspace."
+          },
+          "whatToDo": {
+            "pt": "Escolha \\"N\xFAmeros espec\xEDficos\\", ou pe\xE7a a um propriet\xE1rio ou administrador para conectar o app.",
+            "en": "Choose \\"Specific numbers\\", or ask an owner or admin to connect the app.",
+            "es": "Elige \\"N\xFAmeros espec\xEDficos\\", o pide a un propietario o administrador que conecte la app."
+          }
+        },
+        {
+          "messageKey": "spa.pages.ConnectedApps.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar os aplicativos conectados.",
+            "en": "Could not load the connected apps.",
+            "es": "No se pudieron cargar las aplicaciones conectadas."
+          },
+          "whatToDo": {
+            "pt": "Recarregue a tela com \\"Tentar de novo\\". Se continuar, verifique a conex\xE3o e tente mais tarde.",
+            "en": "Reload with \\"Try again\\". If it persists, check the connection and try later.",
+            "es": "Recarga con \\"Intentar de nuevo\\". Si persiste, revisa la conexi\xF3n e int\xE9ntalo m\xE1s tarde."
           }
         }
       ]
@@ -21580,7 +21952,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.1";
+var CLI_VERSION = "0.9.2";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {

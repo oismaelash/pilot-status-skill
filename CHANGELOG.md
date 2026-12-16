@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.9.2
+
+### Added
+
+- `pilot-status run subscription_get` (`GET /v1/subscription`, inherited from the MCP catalog):
+  the workspace's current plan, status, interval, period, limits, usage, wallet balance,
+  saved-card presence and past-due/suspension state. Read-only; needs `billing:read`.
+- `referral_link_get` (`pilot-status run referral_link_get`) reads the person's Indique e ganhe
+  referral link (current slug and the three landing-page links). `referral_link_update`
+  (`pilot-status run referral_link_update --json '{"slug":"..."}'`) changes the slug and needs
+  `--yes` (destructive). Both come from the MCP catalog.
+- `pilot-status run subscription_cancel` (`POST /v1/subscription/cancel`) and
+  `pilot-status run subscription_reactivate` (`DELETE /v1/subscription/cancel`), inherited from
+  the MCP catalog: cancel the card subscription at the end of the paid period (server-confirmed
+  preview + `--yes`) and undo the cancellation before the period ends (billing write, also
+  needs `--yes`). Needs `billing:manage`
+  (OWNER) and a key with `billing:write`.
+
 ## 0.9.1
 
 ### Added

@@ -1,6 +1,6 @@
 {
   "name": "@pilot-status/cli",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Pilot Status CLI: the Pilot Status WhatsApp public API from the terminal or an AI agent.",
   "keywords": [
     "pilot-status",
@@ -30,5 +30,5 @@
   "publishConfig": {
     "access": "public"
   },
-  "catalogFingerprint": "3dcb2aed48f6f337dac40e3ef01776d6b37f5b9588b77d7b66e5432cb2034489"
+  "catalogFingerprint": "9d63c8c1a938c2f9c89ce00e3198055386d3796565718ce382b44da2f02f5dd1"
 }
