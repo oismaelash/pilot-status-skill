@@ -26,3 +26,23 @@ Read the status of a wallet top-up order via GET /v1/billing/topups/{topupId} �
 | argument | type | required | description |
 |---|---|---|---|
 | `topupId` | string | yes | Top-up order id (the `orderId` returned by billing_checkout) |
+
+## `billing_wallet_get`
+
+read-only
+
+Read the workspace wallet via GET /v1/billing/wallet: `{ balance, currency, referralCredits: [{ amount, currency, status (HELD \| RELEASED \| REVERSED), releaseAt, releasedAt, reversedAt, createdAt }] }`. Money fields are 2-decimal strings (`"42.50"`, negative on debits); `currency` is the wallet currency. `referralCredits` are the workspace's own referral wallet credits (held ones enter the balance at `releaseAt`). Read-only: no ledger row ids, Stripe ids or provider internals. Account-level: requires a tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+No arguments.
+
+## `billing_wallet_transactions_list`
+
+read-only
+
+Read the workspace wallet ledger via GET /v1/billing/wallet/transactions, newest first: `{ transactions: [{ type, amount, currency, balanceAfter, product (WHATSAPP \| PHONE_LINES), createdAt }], nextCursor }`. Money fields are 2-decimal strings; `type` is TOPUP, MONTHLY_DEBIT, PURCHASE_DEBIT, REFUND, ADMIN_ADJUST, REFERRAL_CREDIT or REFERRAL_REVERSAL (referral entries are included). Keyset pagination: pass the previous response's `nextCursor` back as `cursor`; `nextCursor` is null on the last page. `product` filters like the dashboard statement (`WHATSAPP` = null product, `PHONE_LINES`); omit it for all. Read-only: no row ids, Stripe ids, metadata or provider internals. Errors (bilingual): 400 INVALID_QUERY (limit must be 1–100, product WHATSAPP or PHONE_LINES) \| INVALID_CURSOR; 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `limit` | integer | no | Max transactions per page (1–100, default 50) |
+| `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
+| `product` | "WHATSAPP" \| "PHONE_LINES" | no | Only this product's ledger entries; omit for all products |

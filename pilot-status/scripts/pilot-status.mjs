@@ -8251,6 +8251,19 @@ function planSubscribeConfirmationText(preview) {
   const p = preview && typeof preview === "object" ? preview : {};
   const currency = typeof p.currency === "string" ? ` ${p.currency}` : "";
   const money = (v) => v === void 0 || v === null ? void 0 : `${String(v)}${currency}`;
+  if (p.action === "upgrade_plan") {
+    return [
+      "Upgrade the plan on the card on file \u2014 Stripe charges the prorated difference NOW.",
+      line("Current plan", p.currentPlan),
+      line("Plan", p.plan),
+      line("Interval", p.interval),
+      line("Amount (new plan price)", money(p.amount)),
+      line("Paid with", p.paidWith),
+      line("Charged now", p.chargedNow),
+      line("Current period ends", p.currentPeriodEnd),
+      "Reply YES to charge the card and upgrade, or anything else to cancel."
+    ].filter((l) => l !== null).join("\n");
+  }
   return [
     "Subscribe to a plan paying from the WALLET \u2014 this moves money now.",
     line("Plan", p.plan),
@@ -8267,17 +8280,17 @@ function planSubscribeConfirmationText(preview) {
 var planSubscribe = defineConfirmedTool({
   name: "subscription_plan_subscribe",
   annotations: {
-    title: "Subscribe to a plan (pays from the wallet)",
+    title: "Subscribe to or change a plan (wallet, hosted card checkout or Pix)",
     readOnlyHint: false,
     destructiveHint: true,
     idempotentHint: false,
     openWorldHint: true
   },
-  description: '\u{1F4B3} BILLING \u2014 MOVES MONEY FROM THE WALLET. Subscribe the workspace to a plan (or upgrade it) paying from the wallet balance, via POST /v1/subscription/plan with body { plan, interval, method: "wallet", confirmToken? }. The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview (amount, balance before and after, period, daily spend limit left) as `confirmation_text`. Show that text to the user VERBATIM. NEVER call the confirm step without the user\'s explicit OK; never confirm on your own. Card data must NEVER pass through the agent: to pay by card or top up the wallet, only hand the user a hosted link (billing_checkout). Answers 200 `{ plan, interval, paidWith, amountPaid, currency, walletBalanceAfter, currentPeriodEnd, idempotentReplay }` \u2014 idempotentReplay:true means the same confirmed purchase already ran: nothing was charged again. ALWAYS show the user the preview (amount, currency, wallet balance after, period start/end, spend limit remaining) BEFORE sending the token; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 402 INSUFFICIENT_FUNDS (`missing`, `currency`); 403 PERMISSION_DENIED | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | FEATURE_DISABLED | NUMBER_SCOPE_NOT_ALLOWED | WALLET_SPEND_LIMIT_REACHED (daily cap per key; `remaining`, `currency`) | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 WALLET_CURRENCY_MISMATCH (`walletCurrency`, `planCurrency`) | DOWNGRADE_NOT_ALLOWED (`scheduleSupported: false`, `availableAt: period_end`) | SAME_PLAN | CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH (send exactly the preview\'s arguments); 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 400 VALIDATION_FAILED (`details.fields`) | UNKNOWN_FIELDS; 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 503 CONFIRMATION_STORE_UNAVAILABLE | TRY_AGAIN (another purchase with this key is running) \u2014 nothing charged; retry later. Read subscription_plan_options first. Needs `billing:plan:pay_wallet` (OWNER, ADMIN). Tenant-scoped API key required.',
+  description: '\u{1F4B3} BILLING \u2014 buy or change the workspace plan via POST /v1/subscription/plan with body { plan, interval, method: "wallet" | "card" | "pix", confirmToken? }. method "wallet" MOVES MONEY FROM THE WALLET: the confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview (amount, balance before and after, period, daily spend limit left) as `confirmation_text`. Show that text to the user VERBATIM. NEVER call the confirm step without the user\'s explicit OK; never confirm on your own. Card data must NEVER pass through the agent: method "card" returns a Stripe-hosted `checkoutUrl` for the user to open and pay (200 `{ method, plan, interval, amount, currency, checkoutUrl }`), and when the workspace already has an active card subscription the higher plan is upgraded in place with immediate proration \u2014 Stripe charges the saved card NOW, so the server answers 409 CONFIRMATION_REQUIRED with preview `action: "upgrade_plan"` and the second call must carry confirmToken. method "pix" (BRL only) returns the Pix copy-and-paste code and QR for the user to pay: 200 `{ method, plan, interval, amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } }`; no token is needed because a human pays. Wallet answers 200 `{ plan, interval, paidWith, amountPaid, currency, walletBalanceAfter, currentPeriodEnd, idempotentReplay }` \u2014 idempotentReplay:true means the same confirmed purchase already ran: nothing was charged again. ALWAYS show the user the preview (amount, currency, wallet balance after, period start/end, spend limit remaining; for an upgrade the prorated charge on the saved card) BEFORE sending the token; never pass a token on the first call. Errors (`error` is "English | Portugu\xEAs"): 400 NO_BILLING_EMAIL | PIX_NOT_ELIGIBLE (Pix is BRL only) | VALIDATION_FAILED (`details.fields`) | UNKNOWN_FIELDS; 402 INSUFFICIENT_FUNDS (`missing`, `currency`); 403 PERMISSION_DENIED | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | FEATURE_DISABLED | NUMBER_SCOPE_NOT_ALLOWED | WALLET_SPEND_LIMIT_REACHED (daily cap per key; `remaining`, `currency`) | CONFIRMATION_TOKEN_INVALID | DESTRUCTIVE_OPERATIONS_BLOCKED (this key blocks sensitive operations; the OWNER can allow them on the key); 409 WALLET_CURRENCY_MISMATCH (`walletCurrency`, `planCurrency`) | DOWNGRADE_NOT_ALLOWED (`scheduleSupported`, `availableAt: period_end`; schedule a lower plan with subscription_plan_schedule_downgrade) | SAME_PLAN | PLAN_CHANGE_REQUIRED (active card subscription; use method card) | CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH (send exactly the preview\'s arguments); 410 CONFIRMATION_TOKEN_EXPIRED (preview again and ask again); 429 RATE_LIMITED (10/min, 50/day per tenant; wait `retryAfterSeconds`); 500 CHECKOUT_FAILED | 502 PLAN_CHANGE_FAILED (card processor); 503 CONFIRMATION_STORE_UNAVAILABLE | TRY_AGAIN (another purchase with this key is running) \u2014 nothing charged; retry later. Read subscription_plan_options first. Needs `billing:plan:pay_wallet` (OWNER, ADMIN) for wallet and `billing:manage` (OWNER) for card/Pix. Tenant-scoped API key required.',
   inputSchema: {
     plan: external_exports.enum(["STARTER", "BASIC", "PREMIUM", "ENTERPRISE"]).describe("Target plan"),
     interval: external_exports.enum(["month", "year"]).describe("Billing interval"),
-    method: external_exports.enum(["wallet"]).describe('Payment method; only "wallet" for now')
+    method: external_exports.enum(["wallet", "card", "pix"]).describe('Payment method: "wallet" (balance), "card" (hosted checkout URL or in-place Stripe upgrade) or "pix" (BRL only)')
   },
   serverIssuedToken: true,
   call: (client, args, confirmToken) => client.post("/v1/subscription/plan", {
@@ -8531,7 +8544,42 @@ var billingTopupsGet = defineTool({
   },
   handler: (client, args) => client.get(`/v1/billing/topups/${encodeURIComponent(String(args.topupId))}`)
 });
-var billingTools = [billingCheckout, billingTopupsGet];
+var billingWalletGet = defineTool({
+  name: "billing_wallet_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: 'Read the workspace wallet via GET /v1/billing/wallet: `{ balance, currency, referralCredits: [{ amount, currency, status (HELD | RELEASED | REVERSED), releaseAt, releasedAt, reversedAt, createdAt }] }`. Money fields are 2-decimal strings (`"42.50"`, negative on debits); `currency` is the wallet currency. `referralCredits` are the workspace\'s own referral wallet credits (held ones enter the balance at `releaseAt`). Read-only: no ledger row ids, Stripe ids or provider internals. Account-level: requires a tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED.' + UTC_NOTE,
+  inputSchema: {},
+  handler: (client) => client.get("/v1/billing/wallet")
+});
+var billingWalletTransactionsList = defineTool({
+  name: "billing_wallet_transactions_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Read the workspace wallet ledger via GET /v1/billing/wallet/transactions, newest first: `{ transactions: [{ type, amount, currency, balanceAfter, product (WHATSAPP | PHONE_LINES), createdAt }], nextCursor }`. Money fields are 2-decimal strings; `type` is TOPUP, MONTHLY_DEBIT, PURCHASE_DEBIT, REFUND, ADMIN_ADJUST, REFERRAL_CREDIT or REFERRAL_REVERSAL (referral entries are included). Keyset pagination: pass the previous response's `nextCursor` back as `cursor`; `nextCursor` is null on the last page. `product` filters like the dashboard statement (`WHATSAPP` = null product, `PHONE_LINES`); omit it for all. Read-only: no row ids, Stripe ids, metadata or provider internals. Errors (bilingual): 400 INVALID_QUERY (limit must be 1\u2013100, product WHATSAPP or PHONE_LINES) | INVALID_CURSOR; 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up)." + UTC_NOTE,
+  inputSchema: {
+    limit: external_exports.number().int().min(1).max(100).optional().describe("Max transactions per page (1\u2013100, default 50)"),
+    cursor: external_exports.string().min(1).optional().describe("Opaque keyset cursor: the `nextCursor` of the previous response"),
+    product: external_exports.enum(["WHATSAPP", "PHONE_LINES"]).optional().describe("Only this product's ledger entries; omit for all products")
+  },
+  handler: (client, args) => client.get("/v1/billing/wallet/transactions", {
+    query: pickQuery(args, ["limit", "cursor", "product"])
+  })
+});
+var billingTools = [
+  billingCheckout,
+  billingTopupsGet,
+  billingWalletGet,
+  billingWalletTransactionsList
+];
 
 // packages/mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
@@ -10172,7 +10220,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "c771dcbfd37dd7fd",
+  "version": "b50212e22daf406c",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -15949,24 +15997,6 @@ var DASHBOARD_MAP_JSON = `{
           ]
         },
         {
-          "id": "OAuthConsent.button:The entire workspace",
-          "kind": "button",
-          "labels": {
-            "pt": "O workspace inteiro",
-            "en": "The entire workspace",
-            "es": "Todo el workspace"
-          }
-        },
-        {
-          "id": "OAuthConsent.button:Specific numbers",
-          "kind": "button",
-          "labels": {
-            "pt": "N\xFAmeros espec\xEDficos",
-            "en": "Specific numbers",
-            "es": "N\xFAmeros espec\xEDficos"
-          }
-        },
-        {
           "id": "OAuthConsent.button:Cancel",
           "kind": "button",
           "labels": {
@@ -16225,6 +16255,19 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "N\xE3o conseguimos enviar o c\xF3digo agora. Voc\xEA pode continuar e confirmamos depois.",
             "en": "We could not send the code right now. You can continue and we will confirm it later.",
             "es": "No pudimos enviar el c\xF3digo ahora. Puedes continuar y lo confirmamos despu\xE9s."
+          }
+        },
+        {
+          "messageKey": "spa.pages.Onboarding.workspace_create_failed",
+          "messages": {
+            "pt": "N\xE3o conseguimos criar seu workspace. Tente de novo.",
+            "en": "We could not create your workspace. Please try again.",
+            "es": "No pudimos crear tu workspace. Int\xE9ntalo de nuevo."
+          },
+          "whatToDo": {
+            "pt": "Clique de novo em concluir. Se o erro continuar, fale com o suporte pelo bot\xE3o de ajuda.",
+            "en": "Click finish again. If the error persists, contact support through the help button.",
+            "es": "Haz clic en finalizar de nuevo. Si el error contin\xFAa, habla con soporte desde el bot\xF3n de ayuda."
           }
         }
       ]
@@ -17307,7 +17350,21 @@ var DASHBOARD_MAP_JSON = `{
         "en": "Plans",
         "es": "Planes"
       },
-      "dialogs": [],
+      "dialogs": [
+        {
+          "id": "CreditsTab.add_credits",
+          "level": 1,
+          "titles": {
+            "pt": "Adicionar cr\xE9ditos",
+            "en": "Add credits",
+            "es": "Add credits"
+          }
+        },
+        {
+          "id": "ModalShell.dialog1",
+          "level": 1
+        }
+      ],
       "actions": [
         {
           "id": "Plans.button:spa.components.EmailResolver.sending",
@@ -18039,22 +18096,14 @@ var DASHBOARD_MAP_JSON = `{
           ]
         },
         {
-          "id": "Plans.button:Close",
-          "kind": "button",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Close"
-          }
-        },
-        {
           "id": "Plans.button:Copied",
           "kind": "button",
           "labels": {
             "pt": "Copiado",
             "en": "Copied",
             "es": "Copied"
-          }
+          },
+          "in": "CreditsTab.add_credits"
         },
         {
           "id": "Plans.button:Done",
@@ -18063,12 +18112,14 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Concluir",
             "en": "Done",
             "es": "Done"
-          }
+          },
+          "in": "CreditsTab.add_credits"
         },
         {
           "id": "Plans.button:PIX#2",
           "kind": "button",
-          "text": "PIX"
+          "text": "PIX",
+          "in": "CreditsTab.add_credits"
         },
         {
           "id": "Plans.button:Card",
@@ -18077,7 +18128,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Cart\xE3o",
             "en": "Card",
             "es": "Card"
-          }
+          },
+          "in": "CreditsTab.add_credits"
         },
         {
           "id": "Plans.submit:Processing\u2026",
@@ -18087,6 +18139,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Processing\u2026",
             "es": "Processing\u2026"
           },
+          "in": "CreditsTab.add_credits",
           "permission": "billing:wallet:topup"
         }
       ],
@@ -18712,6 +18765,27 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Aplicar a todos mis workspaces"
           },
           "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.sign_in_methods_retry",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.sign_in_methods_retry",
+          "labels": {
+            "pt": "Tentar de novo",
+            "en": "Try again",
+            "es": "Intentar de nuevo"
+          },
+          "permission": "workspace:read"
+        },
+        {
+          "id": "Profile.button:spa.pages.Profile.sign_in_methods_add",
+          "kind": "button",
+          "labelKey": "spa.pages.Profile.sign_in_methods_add",
+          "labels": {
+            "pt": "Confirmar WhatsApp ou e-mail",
+            "en": "Confirm WhatsApp or e-mail",
+            "es": "Confirmar WhatsApp o correo"
+          }
         }
       ],
       "errors": [
@@ -18793,6 +18867,19 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Falha ao desvincular conta",
             "en": "Failed to unlink account",
             "es": "Error al desvincular la cuenta"
+          }
+        },
+        {
+          "messageKey": "spa.pages.Profile.sign_in_methods_load_error",
+          "messages": {
+            "pt": "N\xE3o conseguimos carregar suas formas de entrar.",
+            "en": "We could not load your ways to sign in.",
+            "es": "No pudimos cargar tus formas de iniciar sesi\xF3n."
+          },
+          "whatToDo": {
+            "pt": "Clique em tentar de novo. Suas formas de entrar continuam valendo mesmo se a lista n\xE3o carregar.",
+            "en": "Click try again. Your ways to sign in keep working even when the list does not load.",
+            "es": "Haz clic en intentar de nuevo. Tus formas de iniciar sesi\xF3n siguen funcionando aunque la lista no cargue."
           }
         }
       ]
@@ -21025,8 +21112,9 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "workspace:read"
         },
         {
-          "id": "WorkspaceProfile.tab:General",
+          "id": "WorkspaceProfile.tab:spa.pages.Profile.tab_general",
           "kind": "tab",
+          "labelKey": "spa.pages.Profile.tab_general",
           "labels": {
             "pt": "Geral",
             "en": "General",
@@ -21044,9 +21132,14 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "WorkspaceProfile.tab:Membros",
+          "id": "WorkspaceProfile.tab:spa.pages.Profile.tab_members",
           "kind": "tab",
-          "text": "Membros"
+          "labelKey": "spa.pages.Profile.tab_members",
+          "labels": {
+            "pt": "Membros",
+            "en": "Members",
+            "es": "Miembros"
+          }
         },
         {
           "id": "WorkspaceProfile.tab:spa.pages.Profile.connected_apps",
@@ -21952,7 +22045,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.2";
+var CLI_VERSION = "0.9.3";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
@@ -22773,10 +22866,14 @@ Shortcuts (same tools as \`run\`)
         pilot-status webhooks redeliver wh_1 --from 2026-12-05T10:00:00Z --to 2026-12-05T12:00:00Z
   pilot-status plan options                              plans the workspace can switch to, and whether the
         wallet can pay each (subscription_plan_options)
-  pilot-status plan subscribe <plan> --interval month|year --wallet [--yes]
-        subscribe/upgrade paying from the WALLET (subscription_plan_subscribe): MOVES MONEY.
-        Shows the server's preview and asks y/N in a terminal; without a terminal it prints
-        the preview and exits 3. --yes pays without asking, only within the key's daily cap.
+  pilot-status plan subscribe <plan> --interval month|year (--wallet|--card|--pix) [--yes]
+        subscribe/change the plan (subscription_plan_subscribe). --wallet MOVES MONEY from the
+        wallet: shows the server's preview and asks y/N in a terminal; without a terminal it
+        prints the preview and exits 3. --yes pays without asking, only within the daily cap.
+        --card returns a Stripe-hosted checkout link for a human to open (or, on an active
+        card subscription, the upgrade preview asks y/N before Stripe charges the prorated
+        difference). --pix (BRL only) returns the Pix copy-and-paste code and QR for a human
+        to pay. Card data never goes through the CLI.
   pilot-status plan downgrade <plan> --interval month|year [--yes]
         schedule a LOWER plan for the end of the paid period, nothing charged now
         (subscription_plan_schedule_downgrade). Same preview + y/N / --yes confirmation.
@@ -23022,8 +23119,9 @@ async function cmdWebhooks(deps, catalog, cfg, rest, flags) {
   const args = logId !== void 0 ? { id, logId } : definedOnly({ id, from, to, event });
   return runTool(findTool(catalog, "webhooks_redeliver"), args, await cfg(), flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
 }
-var PLAN_USAGE = "Usage: pilot-status plan options | pilot-status plan subscribe <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year --wallet [--yes] | pilot-status plan downgrade <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year [--yes] | pilot-status plan cancel-downgrade [--yes]";
+var PLAN_USAGE = "Usage: pilot-status plan options | pilot-status plan subscribe <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year (--wallet|--card|--pix) [--yes] | pilot-status plan downgrade <STARTER|BASIC|PREMIUM|ENTERPRISE> --interval month|year [--yes] | pilot-status plan cancel-downgrade [--yes]";
 var PLAN_CONFIRM_NEXT = "Nothing was paid. Show confirmation_text to the user VERBATIM. Only after they explicitly say yes, run the SAME command again with --yes (it pays only within the key's daily wallet cap).";
+var PLAN_CARD_CONFIRM_NEXT = "Nothing was charged. Show confirmation_text to the user VERBATIM. Only after they explicitly say yes, run the SAME command again with --yes.";
 var PLAN_CHANGE_CONFIRM_NEXT = "Nothing was changed. Show confirmation_text to the user VERBATIM. Only after they explicitly say yes, run the SAME command again with --yes.";
 async function confirmServerTool(deps, entry, args, config, yes, texts) {
   if (yes) return runTool(entry, args, config, true);
@@ -23070,16 +23168,25 @@ async function cmdPlan(deps, catalog, cfg, rest, flags) {
       next: PLAN_CHANGE_CONFIRM_NEXT
     });
   }
-  if (flags.wallet !== true) {
-    return { exitCode: EXIT_USAGE, output: { error: "Only --wallet is supported; card data never goes through the CLI. " + PLAN_USAGE } };
+  const chosen = [
+    flags.wallet === true ? "wallet" : void 0,
+    flags.card === true ? "card" : void 0,
+    flags.pix === true ? "pix" : void 0
+  ].filter((m) => m !== void 0);
+  if (chosen.length !== 1) {
+    return {
+      exitCode: EXIT_USAGE,
+      output: { error: "Choose exactly one of --wallet, --card or --pix; card data never goes through the CLI. " + PLAN_USAGE }
+    };
   }
+  const method = chosen[0];
   const entry = findTool(catalog, "subscription_plan_subscribe");
-  const parsed = parseArgs(entry, { plan: plan.toUpperCase(), interval: flagString(flags, "interval"), method: "wallet" });
+  const parsed = parseArgs(entry, { plan: plan.toUpperCase(), interval: flagString(flags, "interval"), method });
   if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: PLAN_USAGE, issues: parsed.error } };
   return confirmServerTool(deps, entry, parsed.args, await cfg(), yes, {
-    question: "Pay now?",
-    cancelled: "Nothing was paid.",
-    next: PLAN_CONFIRM_NEXT
+    question: method === "wallet" ? "Pay now?" : method === "card" ? "Open the hosted checkout or confirm the upgrade?" : "Pay the Pix code?",
+    cancelled: method === "wallet" ? "Nothing was paid." : "Nothing was changed.",
+    next: method === "wallet" ? PLAN_CONFIRM_NEXT : PLAN_CARD_CONFIRM_NEXT
   });
 }
 async function runCli(argv, deps) {

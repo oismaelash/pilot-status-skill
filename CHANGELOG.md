@@ -1,9 +1,31 @@
 # Changelog
 
+## 0.9.3
+
+### Added
+
+- `pilot-status run billing_wallet_get` (`GET /v1/billing/wallet`, inherited from the MCP
+  catalog): the wallet balance, currency and referral credits. Read-only; needs `billing:read`.
+- `pilot-status run billing_wallet_transactions_list` (`GET /v1/billing/wallet/transactions`,
+  inherited from the MCP catalog): the wallet ledger newest first, with `--json` arguments
+  `limit`, `cursor` and `product`. Read-only; needs `billing:read`.
+
+### Changed
+
+- `pilot-status run subscription_plan_subscribe` (`POST /v1/subscription/plan`, inherited from the
+  MCP catalog) now accepts `method` `"wallet"`, `"card"` or `"pix"`: card returns a hosted checkout
+  link (or, on an active card subscription, a server-confirmed preview of the prorated upgrade
+  charge), Pix (BRL only) returns the copy-and-paste code and QR. Needs `--yes` (moves money).
+
 ## 0.9.2
 
 ### Added
 
+- `pilot-status plan subscribe <plan> --interval month|year --card` returns a Stripe-hosted
+  checkout link for the user to open (or, on an active card subscription, prints the server's
+  upgrade preview and asks y/N before confirming the prorated charge). `--pix` (BRL only)
+  returns the Pix copy-and-paste code and QR for the user to pay. Card data never goes through
+  the CLI.
 - `pilot-status run subscription_get` (`GET /v1/subscription`, inherited from the MCP catalog):
   the workspace's current plan, status, interval, period, limits, usage, wallet balance,
   saved-card presence and past-due/suspension state. Read-only; needs `billing:read`.
