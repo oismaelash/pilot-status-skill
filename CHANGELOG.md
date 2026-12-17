@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.9.5
+
+### Added
+
+- Billing read commands, inherited from the MCP catalog (read-only, no `--yes` needed):
+  - `pilot-status run billing_card_get` (`GET /v1/billing/card`): the workspace's saved card,
+    display fields only (`hasCard`, `shared`, `brand`, `last4`, `expMonth`, `expYear`).
+  - `pilot-status run billing_events_list` (`GET /v1/billing/events`): the billing timeline, newest
+    first, paginated with `limit` (1-100, default 50) and `cursor`.
+  - `pilot-status run billing_invoices_list` (`GET /v1/billing/invoices`): one row per settled
+    charge, newest first, paginated with `limit` (1-50, default 20) and `cursor`.
+  - `pilot-status run billing_invoice_link_get` (`GET /v1/billing/invoices/{id}/link`): the hosted
+    invoice or receipt URL of one invoice from `billing_invoices_list`.
+  - `pilot-status run billing_summary_get` (`GET /v1/billing/summary`): monthly spend summary
+    (plans, message packages, wallet top-ups and usage, refunds, chargebacks) for the last `months`
+    (1-12, default 2).
+
+### Changed
+
+- `pilot-status login` callback pages (success and error shown in the browser) now follow the
+  Pilot Status design system and are localized in pt-BR, en and es, chosen from the browser's
+  `Accept-Language`.
+
 ## 0.9.4
 
 ### Added
@@ -31,6 +54,11 @@
 - `pilot-status run billing_wallet_transactions_list` (`GET /v1/billing/wallet/transactions`,
   inherited from the MCP catalog): the wallet ledger newest first, with `--json` arguments
   `limit`, `cursor` and `product`. Read-only; needs `billing:read`.
+- `pilot-status run billing_card_get`, `billing_events_list`, `billing_invoices_list`,
+  `billing_invoice_link_get` and `billing_summary_get` (`GET /v1/billing/card`, `/events`,
+  `/invoices`, `/invoices/{id}/link`, `/summary`, inherited from the MCP catalog): saved card
+  display fields, billing timeline, invoices and their document link, and the monthly spend
+  summary. Read-only; need `billing:read`.
 
 ### Changed
 

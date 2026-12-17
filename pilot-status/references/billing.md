@@ -46,3 +46,53 @@ Read the workspace wallet ledger via GET /v1/billing/wallet/transactions, newest
 | `limit` | integer | no | Max transactions per page (1–100, default 50) |
 | `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
 | `product` | "WHATSAPP" \| "PHONE_LINES" | no | Only this product's ledger entries; omit for all products |
+
+## `billing_card_get`
+
+read-only
+
+Read the workspace's saved card via GET /v1/billing/card: `{ hasCard, shared, brand, last4, expMonth, expYear }`. Display fields only — never the card number, payment method or customer ids. `shared: true` when charges fall back to the card of the workspace this one shares a card with. When the processor does not answer, `hasCard` stays true and the display fields are null. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED.
+
+No arguments.
+
+## `billing_events_list`
+
+read-only
+
+Read the workspace billing timeline via GET /v1/billing/events, newest first: `{ events: [{ type, status, planType, amount, currency, billingInterval, occurredAt, phoneLine? { name, display } }], nextCursor }` (plan activations and renewals, card saved, top-ups, grace/suspension, phone-line charges and lifecycle, referral credits). `amount` is a 2-decimal string or null. Keyset pagination: pass `nextCursor` back as `cursor`; null on the last page. Errors (bilingual): 400 INVALID_QUERY (limit 1–100) \| INVALID_CURSOR. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `limit` | integer | no | Max events per page (1–100, default 50) |
+| `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
+
+## `billing_invoices_list`
+
+read-only
+
+List the workspace invoices (one row per settled charge) via GET /v1/billing/invoices, newest first: `{ invoices: [{ id, kind, planType, phoneLine { name, display } \| null, periodStart, periodEnd, amount, currency, paidAt, paidWith (CARD \| WALLET \| PIX \| MIXED \| UNKNOWN), walletAmount, cardAmount, hasDocument }], nextCursor }`. Money fields are 2-decimal strings. Rows with `hasDocument: true` have a downloadable document: call billing_invoice_link_get with their `id`. Keyset pagination via `cursor` = previous `nextCursor`. Errors: 400 INVALID_QUERY (limit 1–50) \| INVALID_CURSOR. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `limit` | integer | no | Max invoices per page (1–50, default 20) |
+| `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
+
+## `billing_invoice_link_get`
+
+read-only
+
+Get the hosted invoice or receipt URL of ONE invoice via GET /v1/billing/invoices/{id}/link: `{ url }`. `id` is an `id` from billing_invoices_list (a row with `hasDocument: true`). Errors (bilingual): 404 INVOICE_NOT_FOUND (not an invoice of this workspace) \| NO_DOCUMENT (paid only with wallet balance or Pix); 502 DOCUMENT_UNAVAILABLE (retry later). Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Invoice id from billing_invoices_list |
+
+## `billing_summary_get`
+
+read-only
+
+Read the workspace spend summary via GET /v1/billing/summary: `{ currency, timeZone, months: [{ month (YYYY-MM), total, products { PLAN, WALLET_MONTHLY, EXTRA_NUMBERS, PHONE_LINES, MESSAGE_PACKAGES }, walletTopups, walletUsed, walletRefunded, refunds, chargebacks }], truncated }`, newest month first. Amounts are 2-decimal strings; `total` is gross spend (top-ups are deposits, not spend); `truncated: true` means a lower bound. Errors: 400 INVALID_QUERY (months 1–12). Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `months` | integer | no | How many months back, current included (1–12, default 2) |

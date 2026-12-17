@@ -8579,11 +8579,86 @@ var billingWalletTransactionsList = defineTool({
     query: pickQuery(args, ["limit", "cursor", "product"])
   })
 });
+var billingCardGet = defineTool({
+  name: "billing_card_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Read the workspace's saved card via GET /v1/billing/card: `{ hasCard, shared, brand, last4, expMonth, expYear }`. Display fields only \u2014 never the card number, payment method or customer ids. `shared: true` when charges fall back to the card of the workspace this one shares a card with. When the processor does not answer, `hasCard` stays true and the display fields are null. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED.",
+  inputSchema: {},
+  handler: (client) => client.get("/v1/billing/card")
+});
+var billingEventsList = defineTool({
+  name: "billing_events_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Read the workspace billing timeline via GET /v1/billing/events, newest first: `{ events: [{ type, status, planType, amount, currency, billingInterval, occurredAt, phoneLine? { name, display } }], nextCursor }` (plan activations and renewals, card saved, top-ups, grace/suspension, phone-line charges and lifecycle, referral credits). `amount` is a 2-decimal string or null. Keyset pagination: pass `nextCursor` back as `cursor`; null on the last page. Errors (bilingual): 400 INVALID_QUERY (limit 1\u2013100) | INVALID_CURSOR. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED." + UTC_NOTE,
+  inputSchema: {
+    limit: external_exports.number().int().min(1).max(100).optional().describe("Max events per page (1\u2013100, default 50)"),
+    cursor: external_exports.string().min(1).optional().describe("Opaque keyset cursor: the `nextCursor` of the previous response")
+  },
+  handler: (client, args) => client.get("/v1/billing/events", { query: pickQuery(args, ["limit", "cursor"]) })
+});
+var billingInvoicesList = defineTool({
+  name: "billing_invoices_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "List the workspace invoices (one row per settled charge) via GET /v1/billing/invoices, newest first: `{ invoices: [{ id, kind, planType, phoneLine { name, display } | null, periodStart, periodEnd, amount, currency, paidAt, paidWith (CARD | WALLET | PIX | MIXED | UNKNOWN), walletAmount, cardAmount, hasDocument }], nextCursor }`. Money fields are 2-decimal strings. Rows with `hasDocument: true` have a downloadable document: call billing_invoice_link_get with their `id`. Keyset pagination via `cursor` = previous `nextCursor`. Errors: 400 INVALID_QUERY (limit 1\u201350) | INVALID_CURSOR. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED." + UTC_NOTE,
+  inputSchema: {
+    limit: external_exports.number().int().min(1).max(50).optional().describe("Max invoices per page (1\u201350, default 20)"),
+    cursor: external_exports.string().min(1).optional().describe("Opaque keyset cursor: the `nextCursor` of the previous response")
+  },
+  handler: (client, args) => client.get("/v1/billing/invoices", { query: pickQuery(args, ["limit", "cursor"]) })
+});
+var billingInvoiceLinkGet = defineTool({
+  name: "billing_invoice_link_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Get the hosted invoice or receipt URL of ONE invoice via GET /v1/billing/invoices/{id}/link: `{ url }`. `id` is an `id` from billing_invoices_list (a row with `hasDocument: true`). Errors (bilingual): 404 INVOICE_NOT_FOUND (not an invoice of this workspace) | NO_DOCUMENT (paid only with wallet balance or Pix); 502 DOCUMENT_UNAVAILABLE (retry later). Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Invoice id from billing_invoices_list")
+  },
+  handler: (client, args) => client.get(`/v1/billing/invoices/${encodeURIComponent(String(args.id))}/link`)
+});
+var billingSummaryGet = defineTool({
+  name: "billing_summary_get",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Read the workspace spend summary via GET /v1/billing/summary: `{ currency, timeZone, months: [{ month (YYYY-MM), total, products { PLAN, WALLET_MONTHLY, EXTRA_NUMBERS, PHONE_LINES, MESSAGE_PACKAGES }, walletTopups, walletUsed, walletRefunded, refunds, chargebacks }], truncated }`, newest month first. Amounts are 2-decimal strings; `total` is gross spend (top-ups are deposits, not spend); `truncated: true` means a lower bound. Errors: 400 INVALID_QUERY (months 1\u201312). Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED | NUMBER_SCOPE_NOT_ALLOWED.",
+  inputSchema: {
+    months: external_exports.number().int().min(1).max(12).optional().describe("How many months back, current included (1\u201312, default 2)")
+  },
+  handler: (client, args) => client.get("/v1/billing/summary", { query: pickQuery(args, ["months"]) })
+});
 var billingTools = [
   billingCheckout,
   billingTopupsGet,
   billingWalletGet,
-  billingWalletTransactionsList
+  billingWalletTransactionsList,
+  billingCardGet,
+  billingEventsList,
+  billingInvoicesList,
+  billingInvoiceLinkGet,
+  billingSummaryGet
 ];
 
 // packages/mcp-tools/dist/tools/webhooks.js
@@ -10225,7 +10300,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "f587d1a386fcf400",
+  "version": "78b2e1cb8efd38f5",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -14789,9 +14864,11 @@ var DASHBOARD_MAP_JSON = `{
           },
           "permission": "billing:read",
           "v1": [
+            "GET /v1/billing/card",
             "GET /v1/subscription/extra-numbers"
           ],
           "mcp": [
+            "billing_card_get",
             "subscription_extra_numbers_get"
           ]
         },
@@ -21936,7 +22013,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.4";
+var CLI_VERSION = "0.9.5";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
@@ -22145,6 +22222,125 @@ function createState() {
   return randomBytes2(16).toString("base64url");
 }
 
+// packages/design-system/src/tokens/brand.ts
+var brandColors = {
+  background: "202 41% 7%",
+  foreground: "200 16% 93%",
+  card: "202 22% 21%",
+  mutedForeground: "202 12% 58%",
+  primary: "150 80% 49%",
+  primaryForeground: "202 32% 10%",
+  border: "201 11% 24%",
+  destructive: "0 72% 55%",
+  success: "150 60% 45%"
+};
+var brandRadius = "0.5rem";
+var brandFontStack = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+var brandLogoSvg = '<svg viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="badge" x1="64" y1="64" x2="960" y2="960" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#141D18"/><stop offset="0.6" stop-color="#0E1712"/><stop offset="1" stop-color="#0A130E"/></linearGradient><linearGradient id="plane" x1="324" y1="421" x2="688" y2="706" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D75E"/><stop offset="1" stop-color="#16A34A"/></linearGradient><radialGradient id="glow" cx="0.46" cy="0.30" r="0.85"><stop offset="0" stop-color="#22C55E" stop-opacity="0.12"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></radialGradient></defs><rect x="64" y="64" width="896" height="896" rx="232" fill="url(#badge)"/><rect x="64" y="64" width="896" height="896" rx="232" fill="url(#glow)"/><rect x="65" y="65" width="894" height="894" rx="231" fill="none" stroke="#22C55E" stroke-opacity="0.16" stroke-width="2"/><g fill="#22C55E"><circle cx="350" cy="618" r="23" opacity="0.9"/><circle cx="288" cy="676" r="15" opacity="0.5"/><circle cx="240" cy="722" r="10" opacity="0.28"/></g><g transform="translate(548,492) rotate(-28) scale(16) translate(-12.5,-12)"><path d="M8.5,12 L23,12 L2,21 Z" fill="url(#plane)"/><path d="M2,3 L23,12 L8.5,12 Z" fill="#86EFAC"/></g></svg>';
+
+// packages/skill-cli/src/login-page.ts
+var COPY = {
+  pt: {
+    htmlLang: "pt-BR",
+    title: {
+      success: "Login conclu\xEDdo",
+      denied: "Acesso negado",
+      expired: "Sess\xE3o de login expirada ou inv\xE1lida",
+      error: "N\xE3o foi poss\xEDvel concluir o login",
+      not_found: "P\xE1gina n\xE3o encontrada"
+    },
+    body: {
+      success: "Pode fechar esta aba e voltar ao terminal.",
+      denied: "O acesso n\xE3o foi autorizado.",
+      expired: "Este link de login n\xE3o vale mais para esta sess\xE3o.",
+      error: "O Pilot Status recusou o pedido de login.",
+      not_found: "Este endere\xE7o n\xE3o faz parte do login da CLI."
+    },
+    retry: "Volte ao terminal e rode o login de novo: pilot-status login",
+    closing: "Esta aba fecha sozinha em alguns segundos."
+  },
+  en: {
+    htmlLang: "en",
+    title: {
+      success: "Login complete",
+      denied: "Access denied",
+      expired: "Login session expired or invalid",
+      error: "Could not complete the login",
+      not_found: "Page not found"
+    },
+    body: {
+      success: "You can close this tab and go back to the terminal.",
+      denied: "Access was not authorized.",
+      expired: "This login link is no longer valid for this session.",
+      error: "Pilot Status refused the login request.",
+      not_found: "This address is not part of the CLI login."
+    },
+    retry: "Go back to the terminal and run the login again: pilot-status login",
+    closing: "This tab closes by itself in a few seconds."
+  },
+  es: {
+    htmlLang: "es",
+    title: {
+      success: "Inicio de sesi\xF3n completado",
+      denied: "Acceso denegado",
+      expired: "Sesi\xF3n de inicio expirada o no v\xE1lida",
+      error: "No se pudo completar el inicio de sesi\xF3n",
+      not_found: "P\xE1gina no encontrada"
+    },
+    body: {
+      success: "Puedes cerrar esta pesta\xF1a y volver a la terminal.",
+      denied: "El acceso no fue autorizado.",
+      expired: "Este enlace de inicio de sesi\xF3n ya no es v\xE1lido para esta sesi\xF3n.",
+      error: "Pilot Status rechaz\xF3 la solicitud de inicio de sesi\xF3n.",
+      not_found: "Esta direcci\xF3n no forma parte del inicio de sesi\xF3n de la CLI."
+    },
+    retry: "Vuelve a la terminal y ejecuta el inicio de sesi\xF3n otra vez: pilot-status login",
+    closing: "Esta pesta\xF1a se cierra sola en unos segundos."
+  }
+};
+function pickLang(acceptLanguage) {
+  const ranked = (acceptLanguage ?? "").split(",").map((part, index) => {
+    const [tag, ...params] = part.trim().toLowerCase().split(";");
+    const q = params.map((p) => /^\s*q=([\d.]+)\s*$/.exec(p)?.[1]).find((v) => v !== void 0);
+    return { base: tag.split("-")[0], q: q === void 0 ? 1 : Number(q), index };
+  }).filter((e) => e.q > 0).sort((a, b) => b.q - a.q || a.index - b.index);
+  const hit = ranked.find((e) => e.base in COPY);
+  return hit ? hit.base : "pt";
+}
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+var hsl = (token) => `hsl(${token})`;
+function style(accent) {
+  const c = brandColors;
+  return [
+    `*{box-sizing:border-box}`,
+    `html,body{margin:0;min-height:100%}`,
+    `body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;`,
+    `background:${hsl(c.background)};color:${hsl(c.foreground)};font-family:${brandFontStack};line-height:1.5}`,
+    `.card{width:100%;max-width:28rem;background:${hsl(c.card)};border:1px solid ${hsl(c.border)};`,
+    `border-radius:calc(${brandRadius} * 2);padding:2rem;text-align:center;box-shadow:0 10px 30px ${hsl(`${c.background} / .6`)}}`,
+    `.logo{width:4rem;height:4rem;margin:0 auto 1rem;display:block}.logo svg{width:100%;height:100%;display:block}`,
+    `.brand{font-size:.875rem;font-weight:600;letter-spacing:.02em;color:${hsl(c.mutedForeground)};margin:0 0 1.5rem}`,
+    `.bar{height:4px;width:3rem;margin:0 auto 1.25rem;border-radius:${brandRadius};background:${hsl(accent)}}`,
+    `h1{font-size:1.25rem;font-weight:600;margin:0 0 .5rem}`,
+    `p{margin:0 0 .75rem;color:${hsl(c.foreground)}}`,
+    `.muted{color:${hsl(c.mutedForeground)};font-size:.875rem}`,
+    `code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;background:${hsl(c.background)};`,
+    `border:1px solid ${hsl(c.border)};border-radius:calc(${brandRadius} - 4px);padding:.1rem .35rem;white-space:nowrap;color:${hsl(c.primary)}}`
+  ].join("");
+}
+function renderLoginPage(kind, acceptLanguage) {
+  const lang = pickLang(acceptLanguage);
+  const t = COPY[lang];
+  const ok = kind === "success";
+  const accent = ok ? brandColors.primary : brandColors.destructive;
+  const [retryText, retryCmd] = t.retry.split(": ");
+  const details = ok ? `<p class="muted">${escapeHtml(t.closing)}</p>` : `<p class="muted">${escapeHtml(retryText)}: <code>${escapeHtml(retryCmd)}</code></p>`;
+  const script = ok ? `<script>setTimeout(function(){window.close()},3000)</script>` : "";
+  return `<!doctype html><html lang="${t.htmlLang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${escapeHtml(t.title[kind])} \xB7 Pilot Status CLI</title><style>${style(accent)}</style></head><body><main class="card"><div class="logo" aria-hidden="true">${brandLogoSvg}</div><p class="brand">Pilot Status CLI</p><div class="bar"></div><h1>${escapeHtml(t.title[kind])}</h1><p>${escapeHtml(t.body[kind])}</p>${details}</main>${script}</body></html>`;
+}
+
 // packages/skill-cli/src/oauth.ts
 var CLI_SCOPES = [
   "messages:send",
@@ -22283,18 +22479,28 @@ async function revokeToken(endpoints, token, fetchImpl = fetch) {
     return false;
   }
 }
-var DONE_PAGE = '<!doctype html><meta charset=utf-8><title>Pilot Status CLI</title><body style="font-family:system-ui;padding:3rem"><h1>Pilot Status CLI</h1><p>Login complete. You can close this tab and go back to the terminal.</p>';
+function callbackPageKind(url, expectedState) {
+  const error = url.searchParams.get("error");
+  if (error) return error === "access_denied" ? "denied" : "error";
+  if (!url.searchParams.get("code")) return "expired";
+  if (expectedState !== void 0 && url.searchParams.get("state") !== expectedState) return "expired";
+  return "success";
+}
 async function startLoopback() {
   let resolveUrl;
   const waitForRedirect = new Promise((r) => resolveUrl = r);
   let port = 0;
+  let expectedState;
   const server = createServer((req, res) => {
     const url = new URL(req.url, "http://127.0.0.1");
+    const lang = req.headers["accept-language"];
+    const html = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
     if (url.pathname !== CALLBACK_PATH) {
-      res.writeHead(404).end();
+      res.writeHead(404, html).end(renderLoginPage("not_found", lang));
       return;
     }
-    res.writeHead(200, { "content-type": "text/html; charset=utf-8" }).end(DONE_PAGE);
+    const kind = callbackPageKind(url, expectedState);
+    res.writeHead(kind === "success" ? 200 : 400, html).end(renderLoginPage(kind, lang));
     resolveUrl(`http://127.0.0.1:${port}${req.url}`);
   });
   await new Promise((r) => server.listen(0, "127.0.0.1", r));
@@ -22302,7 +22508,10 @@ async function startLoopback() {
   return {
     redirectUri: `http://127.0.0.1:${port}${CALLBACK_PATH}`,
     waitForRedirect,
-    close: () => new Promise((r) => server.close(() => r()))
+    close: () => new Promise((r) => server.close(() => r())),
+    expectState: (state) => {
+      expectedState = state;
+    }
   };
 }
 async function login(input, deps) {
@@ -22313,6 +22522,7 @@ async function login(input, deps) {
     const clientId = input.clientId ?? await registerClient(endpoints, receiver.redirectUri, fetchImpl);
     const { verifier, challenge } = createPkcePair();
     const state = createState();
+    receiver.expectState?.(state);
     const url = buildAuthorizeUrl({
       endpoints,
       clientId,
