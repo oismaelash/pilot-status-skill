@@ -32,7 +32,7 @@ Aggregate Click-to-WhatsApp traffic per ad via GET /v1/referrals/summary, ordere
 
 read-only
 
-Get the person's Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" \| "agents" \| "lines", each with its `url`). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.
+Get the person's Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" \| "agents" \| "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.
 
 No arguments.
 
@@ -40,7 +40,7 @@ No arguments.
 
 write · **needs --yes after the user confirms**
 
-Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-link with `{ slug }`; answers the same `{ slug, links }` as referral_link_get. The slug must be 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, and not reserved (400 INVALID_FORMAT / RESERVED); a slug ever used by another link is 409 TAKEN and old slugs keep resolving to the same link. Idempotent by value: setting the same slug returns 200 without spending quota; changes are limited to 3 per day (429 TOO_MANY_CHANGES with retryAfterSeconds). Needs `referrals:manage`, a tenant-scoped credential with a user behind it, and the referrals_custom_slug feature (403 FEATURE_OFF when off); no link is 409 NO_LINK. OVERWRITES the current slug: confirm with the user before calling.
+Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-link with `{ slug }`; answers the same `{ slug, links }` as referral_link_get (each link has the long `url` and, when available, a `shortUrl` to share). The slug must be 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, and not reserved (400 INVALID_FORMAT / RESERVED); a slug ever used by another link is 409 TAKEN and old slugs keep resolving to the same link. Idempotent by value: setting the same slug returns 200 without spending quota; changes are limited to 3 per day (429 TOO_MANY_CHANGES with retryAfterSeconds). Needs `referrals:manage`, a tenant-scoped credential with a user behind it, and the referrals_custom_slug feature (403 FEATURE_OFF when off); no link is 409 NO_LINK. OVERWRITES the current slug: confirm with the user before calling.
 
 | argument | type | required | description |
 |---|---|---|---|

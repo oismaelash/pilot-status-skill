@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.9.4
+
+### Added
+
+- `pilot-status run messages_mark_read` (`POST /v1/messages/read`, inherited from the MCP catalog)
+  accepts `conversationId` (from `messages_unread` or the conversations list) as an alternative to
+  `to`: pass exactly one. Marking read also zeroes the conversation's unread counter, like opening
+  it in the dashboard. A `conversationId` outside the key's number answers 404
+  `CONVERSATION_NOT_FOUND`; both or neither answer 400 `INVALID_TARGET`.
+- `pilot-status run numbers_settings_update` (`PATCH /v1/numbers/{id}`, inherited from the MCP
+  catalog) accepts `displayName` to rename the number (non-empty, returned as `name`; 400
+  `INVALID_DISPLAY_NAME` when blank). It can be sent alone or together with settings.
+- `pilot-status login --code --signup-token ...` tells the user when the contact already had an
+  account (`existingAccount: true`): they are signed into it and no new account is created. The
+  setup playbook and MCP server instructions describe the same case.
+
+### Changed
+
+- `referral_link_get` / `referral_link_update` descriptions now document each `links[]` entry's
+  long `url` (always present) and optional `shortUrl` (the short link to share, omitted when the
+  workspace has none).
+
 ## 0.9.3
 
 ### Added
@@ -21,6 +43,9 @@
 
 ### Added
 
+- `pilot-status run referral_link_get` / `referral_link_update` print each `links[]` entry with
+  the optional `shortUrl` (e.g. `https://link.pilotstatus.com.br/<slug>/agentes`) next to the
+  long `url` when the workspace has short links enabled; omitted otherwise.
 - `pilot-status plan subscribe <plan> --interval month|year --card` returns a Stripe-hosted
   checkout link for the user to open (or, on an active card subscription, prints the server's
   upgrade preview and asks y/N before confirming the prorated charge). `--pix` (BRL only)

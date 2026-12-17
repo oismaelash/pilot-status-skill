@@ -161,11 +161,12 @@ Search message text ACROSS conversations via GET /v1/messages/search (substring 
 
 write
 
-Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read — marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).
+Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read — marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response). Also zeroes the conversation's unread counter (what messages_unread / messages_unread_counts report), like opening it in the dashboard. Pass exactly one of `to` (a contact phone) or `conversationId` (from messages_unread or the conversations list); a conversationId outside the key's number answers 404 CONVERSATION_NOT_FOUND, both/neither answer 400 INVALID_TARGET.
 
 | argument | type | required | description |
 |---|---|---|---|
-| `to` | string | yes | Destination phone in E.164 or bare digits — the contact whose messages to mark read |
+| `to` | string | no | Destination phone in E.164 or bare digits — the contact whose messages to mark read. Exactly one of to or conversationId. |
+| `conversationId` | string | no | Conversation id to mark read. Exactly one of to or conversationId. |
 
 ## `messages_typing`
 

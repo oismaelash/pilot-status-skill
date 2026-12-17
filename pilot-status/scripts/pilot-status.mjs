@@ -6157,11 +6157,14 @@ var messagesMarkRead = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read \u2014 marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response).",
+  description: "Send a WhatsApp read receipt (double blue tick) for a contact's LAST inbound message via POST /v1/messages/read \u2014 marks that message and every earlier one read WITHOUT sending a message. Number-scoped API key required. Best-effort: returns { acked }; `acked` is false when there is no inbound message to confirm (empty thread) or the number's privacy mode is RELAY_ONLY (reason is surfaced in the response). Also zeroes the conversation's unread counter (what messages_unread / messages_unread_counts report), like opening it in the dashboard. Pass exactly one of `to` (a contact phone) or `conversationId` (from messages_unread or the conversations list); a conversationId outside the key's number answers 404 CONVERSATION_NOT_FOUND, both/neither answer 400 INVALID_TARGET.",
   inputSchema: {
-    to: external_exports.string().min(1).describe("Destination phone in E.164 or bare digits \u2014 the contact whose messages to mark read")
+    to: external_exports.string().min(1).optional().describe("Destination phone in E.164 or bare digits \u2014 the contact whose messages to mark read. Exactly one of to or conversationId."),
+    conversationId: external_exports.string().min(1).optional().describe("Conversation id to mark read. Exactly one of to or conversationId.")
   },
-  handler: (client, args) => client.post("/v1/messages/read", { body: { to: args.to } })
+  handler: (client, args) => client.post("/v1/messages/read", {
+    body: args.conversationId ? { conversationId: args.conversationId } : { to: args.to }
+  })
 });
 var messagesTyping = defineTool({
   name: "messages_typing",
@@ -6503,7 +6506,7 @@ var referralLinkGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: 'Get the person\'s Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" | "agents" | "lines", each with its `url`). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.',
+  description: 'Get the person\'s Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" | "agents" | "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.',
   inputSchema: {},
   handler: (client) => client.get("/v1/referral-link")
 });
@@ -6515,7 +6518,7 @@ var referralLinkUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-link with `{ slug }`; answers the same `{ slug, links }` as referral_link_get. The slug must be 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, and not reserved (400 INVALID_FORMAT / RESERVED); a slug ever used by another link is 409 TAKEN and old slugs keep resolving to the same link. Idempotent by value: setting the same slug returns 200 without spending quota; changes are limited to 3 per day (429 TOO_MANY_CHANGES with retryAfterSeconds). Needs `referrals:manage`, a tenant-scoped credential with a user behind it, and the referrals_custom_slug feature (403 FEATURE_OFF when off); no link is 409 NO_LINK. OVERWRITES the current slug: confirm with the user before calling.",
+  description: "Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-link with `{ slug }`; answers the same `{ slug, links }` as referral_link_get (each link has the long `url` and, when available, a `shortUrl` to share). The slug must be 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit, and not reserved (400 INVALID_FORMAT / RESERVED); a slug ever used by another link is 409 TAKEN and old slugs keep resolving to the same link. Idempotent by value: setting the same slug returns 200 without spending quota; changes are limited to 3 per day (429 TOO_MANY_CHANGES with retryAfterSeconds). Needs `referrals:manage`, a tenant-scoped credential with a user behind it, and the referrals_custom_slug feature (403 FEATURE_OFF when off); no link is 409 NO_LINK. OVERWRITES the current slug: confirm with the user before calling.",
   inputSchema: {
     slug: external_exports.string().min(1).describe("New slug: 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit; not a reserved word")
   },
@@ -7472,9 +7475,10 @@ var numbersSettingsUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and a `syncFullHistory` setting does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT a provider field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (QR Code / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Use exactly these field names \u2014 NOT `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.",
+  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and a `syncFullHistory` setting does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT a provider field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (QR Code / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Use exactly these field names \u2014 NOT `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.\nRENAME: `displayName` renames the number (non-empty; shown as `name` in the response; 400 INVALID_DISPLAY_NAME when blank). It can be sent alone or with settings.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id"),
+    displayName: external_exports.string().trim().min(1).optional().describe("New name of the number (rename). Non-empty."),
     historyImportEnabled: zBool.optional().describe("Import the provider's on-connect history dump into the chat (default TRUE). On an already-connected number this only affects the NEXT connection: the history of the one that already happened cannot be fetched again."),
     webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
     ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
@@ -7487,15 +7491,16 @@ var numbersSettingsUpdate = defineTool({
     ignoreStatus: goFlag("Drop status/stories updates")
   },
   handler: (client, args) => {
-    const { id, ...rest } = args;
+    const { id, displayName, ...rest } = args;
     const settings = {};
     for (const [key, value] of Object.entries(rest)) {
       if (value !== void 0)
         settings[key] = value;
     }
-    return client.patch(`/v1/numbers/${encodeURIComponent(String(id))}`, {
-      body: { settings }
-    });
+    const body = displayName === void 0 ? { settings } : { displayName };
+    if (displayName !== void 0 && Object.keys(settings).length)
+      body.settings = settings;
+    return client.patch(`/v1/numbers/${encodeURIComponent(String(id))}`, { body });
   }
 });
 var numbersPay = defineTool({
@@ -10220,7 +10225,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "b50212e22daf406c",
+  "version": "f587d1a386fcf400",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -14695,6 +14700,10 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "NumbersModal",
+          "level": 1
+        },
+        {
           "id": "OrphanedWebhooksConnectOffer.dialog1",
           "level": 1
         },
@@ -15194,17 +15203,6 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "numbers:connect"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.select",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.select",
@@ -15249,17 +15247,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#2",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.select#4",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.select",
@@ -15282,17 +15269,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#3",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.select#6",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.select",
@@ -15311,17 +15287,6 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Selecionar",
             "en": "Select",
             "es": "Seleccionar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
-          "id": "Numbers.button:spa.pages.Numbers.close#4",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
           },
           "in": "NumbersConnectWizard"
         },
@@ -15370,17 +15335,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#5",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.cancel#2",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
@@ -15402,17 +15356,6 @@ var DASHBOARD_MAP_JSON = `{
           },
           "in": "NumbersConnectWizard",
           "permission": "numbers:connect"
-        },
-        {
-          "id": "Numbers.button:spa.pages.Numbers.close#6",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.try_fetching_qr_again",
@@ -15459,17 +15402,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#7",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersConnectWizard"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.link_copied",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.link_copied",
@@ -15492,7 +15424,7 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#8",
+          "id": "Numbers.button:spa.pages.Numbers.close",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.close",
           "labels": {
@@ -15582,17 +15514,6 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#9",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "NumbersCloudApiPinDialog"
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.cancel#5",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
@@ -15615,16 +15536,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersCloudApiPinDialog"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#10",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          }
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.copy_group_id",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.copy_group_id",
@@ -15635,16 +15546,6 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.close#11",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          }
-        },
-        {
           "id": "Numbers.button:spa.pages.Numbers.copy_newsletter_id",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.copy_newsletter_id",
@@ -15652,16 +15553,6 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Copiar ID do newsletter",
             "en": "Copy newsletter ID",
             "es": "Copiar ID del newsletter"
-          }
-        },
-        {
-          "id": "Numbers.button:spa.pages.Numbers.close#12",
-          "kind": "button",
-          "labelKey": "spa.pages.Numbers.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
           }
         },
         {
@@ -17357,7 +17248,7 @@ var DASHBOARD_MAP_JSON = `{
           "titles": {
             "pt": "Adicionar cr\xE9ditos",
             "en": "Add credits",
-            "es": "Add credits"
+            "es": "A\xF1adir cr\xE9ditos"
           }
         },
         {
@@ -18075,7 +17966,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Adicionar cr\xE9ditos",
             "en": "Add credits",
-            "es": "Add credits"
+            "es": "A\xF1adir cr\xE9ditos"
           }
         },
         {
@@ -21485,9 +21376,9 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Aplicaciones conectadas no est\xE1 disponible en este workspace."
           },
           "whatToDo": {
-            "pt": "A tela ainda n\xE3o est\xE1 liberada neste workspace. Fale com o suporte se precisar revogar um app.",
-            "en": "The screen is not enabled in this workspace yet. Contact support if you need to revoke an app.",
-            "es": "La pantalla a\xFAn no est\xE1 habilitada en este workspace. Contacta a soporte si necesitas revocar una app."
+            "pt": "A tela ainda n\xE3o est\xE1 liberada neste workspace. Quando estiver, voc\xEA revoga um app em Perfil do workspace, aba Aplicativos conectados.",
+            "en": "The screen is not enabled in this workspace yet. Once it is, you revoke an app in Workspace profile, Connected apps tab.",
+            "es": "La pantalla a\xFAn no est\xE1 habilitada en este workspace. Cuando lo est\xE9, revocas una app en Perfil del workspace, pesta\xF1a Aplicaciones conectadas."
           }
         },
         {
@@ -22045,7 +21936,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.3";
+var CLI_VERSION = "0.9.4";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
@@ -22746,6 +22637,7 @@ async function sendContact(deps, baseUrl, signupToken, contact) {
   };
 }
 var ATTRIBUTION_FLAGS = { ref: "ref", "utm-source": "utm_source", "utm-medium": "utm_medium", "utm-campaign": "utm_campaign" };
+var EXISTING_ACCOUNT_NOTICE = "That contact already had a Pilot Status account: you are signed into it, and no new account was created.";
 async function finishSignup(deps, baseUrl, signupToken, code2, flags) {
   const days = expiresInDays(flags);
   const attribution = Object.fromEntries(
@@ -22761,6 +22653,7 @@ async function finishSignup(deps, baseUrl, signupToken, code2, flags) {
     ...days !== void 0 ? { expiresInDays: days } : {}
   });
   if (r.exitCode !== EXIT_OK) return withSignupHelp(r, signupToken);
+  if (r.output.existingAccount === true) deps.say(EXISTING_ACCOUNT_NOTICE);
   return keysOrSelection(deps, baseUrl, r, flags);
 }
 function withSignupHelp(r, signupToken) {

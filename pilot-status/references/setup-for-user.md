@@ -40,7 +40,9 @@ Rules for the whole flow:
    `node scripts/pilot-status.mjs login --code --signup-token <signupToken> --contact <contact>`.
    With the code that contact receives, run
    `echo <code> | node scripts/pilot-status.mjs login --code --signup-token <signupToken>`.
-   The token is valid for 30 minutes. If it answers `CHAT_LOGIN_CONTACT_IN_USE`, that contact
+   The token is valid for 30 minutes. If the answer says `existingAccount: true`, that contact
+   already had an account and the human is now signed into it (no new account): tell them.
+   If it answers `CHAT_LOGIN_CONTACT_IN_USE`, that contact
    belongs to another account: ask whether to use another contact or log in with that one instead.
    If the WhatsApp code never comes, the human can confirm their WhatsApp in the dashboard
    (https://pilotstatus.com.br) and log in again.
