@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.6
+
+### Added
+
+- `pilot-status run numbers_cloud_api_register` (`POST /v1/numbers/{id}/cloud-api/register`,
+  inherited from the MCP catalog): register (or re-register) an official Meta number on the
+  WhatsApp Cloud API with its 6-digit two-step-verification PIN (optional; needed when the answer
+  is `PIN_MISMATCH`; treat the PIN as a secret). Not gated (no `--yes`): a failed attempt changes
+  nothing. Returns `status` (`REGISTERED`, `COEXISTENCE`, `PIN_MISMATCH`, `NOT_VERIFIED`,
+  `RATE_LIMITED`, `FAILED`), `message` and `metaCode`. At most 5 attempts per number per hour
+  (429 `RATE_LIMITED` with `Retry-After`, shared with the dashboard); 422 `FEATURE_NOT_SUPPORTED`
+  for QR numbers, 400 `INVALID_PIN`, 404 `NUMBER_NOT_FOUND`. Needs `numbers:update`.
+
 ## 0.9.5
 
 ### Added
@@ -49,6 +62,9 @@
 
 ### Added
 
+- `pilot-status run numbers_cloud_api_register` (`POST /v1/numbers/{id}/cloud-api/register`, inherited
+  from the MCP catalog): register an official Meta number on the Cloud API with its PIN. Not gated
+  (no `--yes`): a failed attempt changes nothing.
 - `pilot-status run billing_wallet_get` (`GET /v1/billing/wallet`, inherited from the MCP
   catalog): the wallet balance, currency and referral credits. Read-only; needs `billing:read`.
 - `pilot-status run billing_wallet_transactions_list` (`GET /v1/billing/wallet/transactions`,

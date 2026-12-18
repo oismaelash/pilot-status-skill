@@ -199,3 +199,14 @@ Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings
 | `readMessages` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Mark every received message as read. null = provider default. |
 | `ignoreGroups` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop group messages inside the provider (field name: ignoreGroups). null = provider default. |
 | `ignoreStatus` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop status/stories updates. null = provider default. |
+
+## `numbers_cloud_api_register`
+
+write
+
+Register (or re-register) an official Meta number on the WhatsApp Cloud API via POST /v1/numbers/{id}/cloud-api/register. Use it when a Meta number is not a Cloud API number yet (settings writes fail with Meta 141000) or to apply a display name Meta approved. `pin` is the number's 6-digit two-step-verification PIN: optional, needed when the answer is PIN_MISMATCH. Treat the PIN as a secret: never repeat it to the user. Returns { status, message, metaCode }, status one of REGISTERED, COEXISTENCE (the number lives in the WhatsApp Business app; Meta will not register it), PIN_MISMATCH (send the right pin), NOT_VERIFIED, RATE_LIMITED (Meta is blocking PIN attempts) or FAILED (message says why). At most 5 attempts per number per hour (shared with the dashboard): over it, 429 RATE_LIMITED with Retry-After — wait, do not retry in a loop. 422 FEATURE_NOT_SUPPORTED for a QR number; 400 INVALID_PIN; 404 NUMBER_NOT_FOUND. Needs `numbers:update`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id (official Meta number) |
+| `pin` | string | no | The number's 6-digit two-step-verification PIN (secret). Optional. |

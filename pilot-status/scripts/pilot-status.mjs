@@ -7517,6 +7517,23 @@ var numbersPay = defineTool({
   },
   handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/pay`)
 });
+var numbersCloudApiRegister = defineTool({
+  name: "numbers_cloud_api_register",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Register (or re-register) an official Meta number on the WhatsApp Cloud API via POST /v1/numbers/{id}/cloud-api/register. Use it when a Meta number is not a Cloud API number yet (settings writes fail with Meta 141000) or to apply a display name Meta approved. `pin` is the number's 6-digit two-step-verification PIN: optional, needed when the answer is PIN_MISMATCH. Treat the PIN as a secret: never repeat it to the user. Returns { status, message, metaCode }, status one of REGISTERED, COEXISTENCE (the number lives in the WhatsApp Business app; Meta will not register it), PIN_MISMATCH (send the right pin), NOT_VERIFIED, RATE_LIMITED (Meta is blocking PIN attempts) or FAILED (message says why). At most 5 attempts per number per hour (shared with the dashboard): over it, 429 RATE_LIMITED with Retry-After \u2014 wait, do not retry in a loop. 422 FEATURE_NOT_SUPPORTED for a QR number; 400 INVALID_PIN; 404 NUMBER_NOT_FOUND. Needs `numbers:update`.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id (official Meta number)"),
+    pin: external_exports.string().regex(/^\d{6}$/, "pin must be exactly 6 digits").optional().describe("The number's 6-digit two-step-verification PIN (secret). Optional.")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/cloud-api/register`, {
+    body: args.pin ? { pin: args.pin } : {}
+  })
+});
 var numberTools = [
   numbersList,
   numbersGet,
@@ -7534,7 +7551,8 @@ var numberTools = [
   numbersPairingCode,
   numbersRemotePairing,
   numbersCheck,
-  numbersSettingsUpdate
+  numbersSettingsUpdate,
+  numbersCloudApiRegister
 ];
 
 // packages/mcp-tools/dist/tools/templates.js
@@ -10300,7 +10318,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "78b2e1cb8efd38f5",
+  "version": "8667fafeab7abecb",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -14024,88 +14042,6 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Logs.button:spa.pages.Logs.do_you_want_to_resend_this_message",
-          "kind": "button",
-          "labelKey": "spa.pages.Logs.do_you_want_to_resend_this_message",
-          "labels": {
-            "pt": "Deseja reenviar essa mensagem?",
-            "en": "Do you want to resend this message?",
-            "es": "\xBFQuieres reenviar este mensaje?"
-          },
-          "in": "LogDetailModal",
-          "permission": "messages:resend",
-          "v1": [
-            "POST /v1/messages/[id]/resend"
-          ],
-          "mcp": [
-            "messages_resend"
-          ]
-        },
-        {
-          "id": "Logs.button:spa.pages.Logs.copied",
-          "kind": "button",
-          "labelKey": "spa.pages.Logs.copied",
-          "labels": {
-            "pt": "Copiado",
-            "en": "Copied",
-            "es": "Copiado"
-          },
-          "in": "LogDetailModal"
-        },
-        {
-          "id": "Logs.link:spa.pages.Logs.code_meanings",
-          "kind": "link",
-          "labelKey": "spa.pages.Logs.code_meanings",
-          "labels": {
-            "pt": "Significados dos c\xF3digos",
-            "en": "Code meanings",
-            "es": "Significado de los c\xF3digos"
-          },
-          "in": "LogDetailModal"
-        },
-        {
-          "id": "Logs.button:spa.pages.Logs.result_ai",
-          "kind": "button",
-          "labelKey": "spa.pages.Logs.result_ai",
-          "labels": {
-            "pt": "Resultado (I.A.)",
-            "en": "Result (AI)",
-            "es": "Resultado (IA)"
-          },
-          "in": "LogDetailModal"
-        },
-        {
-          "id": "Logs.button:spa.pages.Logs.original",
-          "kind": "button",
-          "labelKey": "spa.pages.Logs.original",
-          "labels": {
-            "pt": "Original",
-            "en": "Original",
-            "es": "Original"
-          },
-          "in": "LogDetailModal"
-        },
-        {
-          "id": "Logs.link:Open attachment",
-          "kind": "link",
-          "labels": {
-            "pt": "Abrir anexo",
-            "en": "Open attachment",
-            "es": "Abrir adjunto"
-          },
-          "in": "LogDetailModal"
-        },
-        {
-          "id": "Logs.link:Open in a new tab",
-          "kind": "link",
-          "labels": {
-            "pt": "Abrir em nova aba",
-            "en": "Open in a new tab",
-            "es": "Abrir en una pesta\xF1a nueva"
-          },
-          "in": "LogDetailModal"
-        },
-        {
           "id": "Logs.button:Refreshing\u2026",
           "kind": "button",
           "labels": {
@@ -14256,6 +14192,88 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Loading...",
             "es": "Cargando..."
           }
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.do_you_want_to_resend_this_message",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.do_you_want_to_resend_this_message",
+          "labels": {
+            "pt": "Deseja reenviar essa mensagem?",
+            "en": "Do you want to resend this message?",
+            "es": "\xBFQuieres reenviar este mensaje?"
+          },
+          "in": "LogDetailModal",
+          "permission": "messages:resend",
+          "v1": [
+            "POST /v1/messages/[id]/resend"
+          ],
+          "mcp": [
+            "messages_resend"
+          ]
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.copied",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.copied",
+          "labels": {
+            "pt": "Copiado",
+            "en": "Copied",
+            "es": "Copiado"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:spa.pages.Logs.code_meanings",
+          "kind": "link",
+          "labelKey": "spa.pages.Logs.code_meanings",
+          "labels": {
+            "pt": "Significados dos c\xF3digos",
+            "en": "Code meanings",
+            "es": "Significado de los c\xF3digos"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.result_ai",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.result_ai",
+          "labels": {
+            "pt": "Resultado (I.A.)",
+            "en": "Result (AI)",
+            "es": "Resultado (IA)"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.button:spa.pages.Logs.original",
+          "kind": "button",
+          "labelKey": "spa.pages.Logs.original",
+          "labels": {
+            "pt": "Original",
+            "en": "Original",
+            "es": "Original"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:Open attachment",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir anexo",
+            "en": "Open attachment",
+            "es": "Abrir adjunto"
+          },
+          "in": "LogDetailModal"
+        },
+        {
+          "id": "Logs.link:Open in a new tab",
+          "kind": "link",
+          "labels": {
+            "pt": "Abrir em nova aba",
+            "en": "Open in a new tab",
+            "es": "Abrir en una pesta\xF1a nueva"
+          },
+          "in": "LogDetailModal"
         }
       ],
       "errors": [
@@ -18069,7 +18087,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Copiado",
             "en": "Copied",
-            "es": "Copied"
+            "es": "Copiado"
           },
           "in": "CreditsTab.add_credits"
         },
@@ -18079,7 +18097,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Concluir",
             "en": "Done",
-            "es": "Done"
+            "es": "Listo"
           },
           "in": "CreditsTab.add_credits"
         },
@@ -18095,7 +18113,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Cart\xE3o",
             "en": "Card",
-            "es": "Card"
+            "es": "Tarjeta"
           },
           "in": "CreditsTab.add_credits"
         },
@@ -18105,7 +18123,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Processando\u2026",
             "en": "Processing\u2026",
-            "es": "Processing\u2026"
+            "es": "Procesando\u2026"
           },
           "in": "CreditsTab.add_credits",
           "permission": "billing:wallet:topup"
@@ -18864,6 +18882,21 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [
         {
+          "id": "AiGenerateModal",
+          "level": 2,
+          "parent": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "ApiCurlModal",
+          "level": 2,
+          "parent": "TemplateApiCurlModal"
+        },
+        {
+          "id": "ButtonsModal",
+          "level": 2,
+          "parent": "TemplateButtonsModal"
+        },
+        {
           "id": "SubmitMetaModal",
           "level": 1,
           "titleKey": "spa.components.SubmitMetaModal.submit_to_meta",
@@ -18872,6 +18905,11 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Submit to Meta",
             "es": "Enviar a Meta"
           }
+        },
+        {
+          "id": "SubmitMetaPromptModal",
+          "level": 2,
+          "parent": "TemplateSubmitMetaPromptModal"
         },
         {
           "id": "TemplateAiGenerateModal",
@@ -18889,7 +18927,7 @@ var DASHBOARD_MAP_JSON = `{
           "titles": {
             "pt": "Enviar este template pela API",
             "en": "Send this template via the API",
-            "es": "Send this template via the API"
+            "es": "Enviar esta plantilla por la API"
           }
         },
         {
@@ -18915,6 +18953,11 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Send Test",
             "es": "Enviar prueba"
           }
+        },
+        {
+          "id": "TestModal",
+          "level": 2,
+          "parent": "TemplateTestModal"
         }
       ],
       "actions": [
@@ -19158,7 +19201,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Gerar exemplos com I.A.",
             "en": "Generate examples with AI",
-            "es": "Generate examples with AI"
+            "es": "Generar ejemplos con IA"
           }
         },
         {
@@ -19282,17 +19325,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "TemplateSubmitMetaPromptModal"
         },
         {
-          "id": "TemplateCreatePage.button:spa.components.TemplateTestModal.copied_2",
-          "kind": "button",
-          "labelKey": "spa.components.TemplateTestModal.copied_2",
-          "labels": {
-            "pt": "Copiado",
-            "en": "Copied",
-            "es": "Copiado"
-          },
-          "in": "TemplateTestModal"
-        },
-        {
           "id": "TemplateCreatePage.button:spa.components.TemplateTestModal.send_another_test",
           "kind": "button",
           "labelKey": "spa.components.TemplateTestModal.send_another_test",
@@ -19361,7 +19393,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Ver cURL da API",
             "en": "View API cURL",
-            "es": "View API cURL"
+            "es": "Ver cURL de la API"
           }
         }
       ],
@@ -19432,6 +19464,21 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [
         {
+          "id": "AiGenerateModal",
+          "level": 2,
+          "parent": "TemplateAiGenerateModal"
+        },
+        {
+          "id": "ApiCurlModal",
+          "level": 2,
+          "parent": "TemplateApiCurlModal"
+        },
+        {
+          "id": "ButtonsModal",
+          "level": 2,
+          "parent": "TemplateButtonsModal"
+        },
+        {
           "id": "SubmitMetaModal",
           "level": 1,
           "titleKey": "spa.components.SubmitMetaModal.submit_to_meta",
@@ -19440,6 +19487,11 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Submit to Meta",
             "es": "Enviar a Meta"
           }
+        },
+        {
+          "id": "SubmitMetaPromptModal",
+          "level": 2,
+          "parent": "TemplateSubmitMetaPromptModal"
         },
         {
           "id": "TemplateAiGenerateModal",
@@ -19457,7 +19509,7 @@ var DASHBOARD_MAP_JSON = `{
           "titles": {
             "pt": "Enviar este template pela API",
             "en": "Send this template via the API",
-            "es": "Send this template via the API"
+            "es": "Enviar esta plantilla por la API"
           }
         },
         {
@@ -19483,6 +19535,11 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Send Test",
             "es": "Enviar prueba"
           }
+        },
+        {
+          "id": "TestModal",
+          "level": 2,
+          "parent": "TemplateTestModal"
         }
       ],
       "actions": [
@@ -19726,7 +19783,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Gerar exemplos com I.A.",
             "en": "Generate examples with AI",
-            "es": "Generate examples with AI"
+            "es": "Generar ejemplos con IA"
           }
         },
         {
@@ -19850,17 +19907,6 @@ var DASHBOARD_MAP_JSON = `{
           "in": "TemplateSubmitMetaPromptModal"
         },
         {
-          "id": "TemplateEditPage.button:spa.components.TemplateTestModal.copied_2",
-          "kind": "button",
-          "labelKey": "spa.components.TemplateTestModal.copied_2",
-          "labels": {
-            "pt": "Copiado",
-            "en": "Copied",
-            "es": "Copiado"
-          },
-          "in": "TemplateTestModal"
-        },
-        {
           "id": "TemplateEditPage.button:spa.components.TemplateTestModal.send_another_test",
           "kind": "button",
           "labelKey": "spa.components.TemplateTestModal.send_another_test",
@@ -19929,7 +19975,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Ver cURL da API",
             "en": "View API cURL",
-            "es": "View API cURL"
+            "es": "Ver cURL de la API"
           }
         }
       ],
@@ -20044,9 +20090,9 @@ var DASHBOARD_MAP_JSON = `{
           "id": "TemplateInsightsModal",
           "level": 1,
           "titles": {
-            "pt": "Enviadas por dia",
-            "en": "Sent per day",
-            "es": "Enviadas por d\xEDa"
+            "pt": "Insights do template",
+            "en": "Template insights",
+            "es": "Insights de la plantilla"
           }
         },
         {
@@ -20183,7 +20229,7 @@ var DASHBOARD_MAP_JSON = `{
           "labels": {
             "pt": "Insights do template",
             "en": "Template insights",
-            "es": "Template insights"
+            "es": "Insights de la plantilla"
           }
         },
         {
@@ -20215,17 +20261,6 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Delete template from Meta",
             "es": "Eliminar plantilla de Meta"
           }
-        },
-        {
-          "id": "TemplatesListPage.button:spa.components.TemplateTestModal.copied_2",
-          "kind": "button",
-          "labelKey": "spa.components.TemplateTestModal.copied_2",
-          "labels": {
-            "pt": "Copiado",
-            "en": "Copied",
-            "es": "Copiado"
-          },
-          "in": "TemplateTestModal"
         },
         {
           "id": "TemplatesListPage.button:spa.components.TemplateTestModal.send_another_test",
@@ -22013,7 +22048,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.5";
+var CLI_VERSION = "0.9.6";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
