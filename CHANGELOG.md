@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.7
+
+### Fixed
+
+- CHANGELOG: removed `numbers_cloud_api_register` from the 0.9.3 section; the command shipped in
+  0.9.6. No code or catalog change.
+
 ## 0.9.6
 
 ### Added
@@ -62,9 +69,6 @@
 
 ### Added
 
-- `pilot-status run numbers_cloud_api_register` (`POST /v1/numbers/{id}/cloud-api/register`, inherited
-  from the MCP catalog): register an official Meta number on the Cloud API with its PIN. Not gated
-  (no `--yes`): a failed attempt changes nothing.
 - `pilot-status run billing_wallet_get` (`GET /v1/billing/wallet`, inherited from the MCP
   catalog): the wallet balance, currency and referral credits. Read-only; needs `billing:read`.
 - `pilot-status run billing_wallet_transactions_list` (`GET /v1/billing/wallet/transactions`,

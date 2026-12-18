@@ -10318,7 +10318,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "8667fafeab7abecb",
+  "version": "9226bb8fd023c1d9",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11433,6 +11433,42 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "AppLayout.button:Close",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar",
+            "en": "Close",
+            "es": "Cerrar"
+          }
+        },
+        {
+          "id": "AppLayout.button:Confirm & run",
+          "kind": "button",
+          "labels": {
+            "pt": "Confirmar e executar",
+            "en": "Confirm & run",
+            "es": "Confirmar y ejecutar"
+          }
+        },
+        {
+          "id": "AppLayout.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          }
+        },
+        {
+          "id": "AppLayout.submit:Send",
+          "kind": "submit",
+          "labels": {
+            "pt": "Enviar",
+            "en": "Send",
+            "es": "Enviar"
+          }
+        },
+        {
           "id": "AppLayout.link:spa.components.FeedbackModal.see_docs",
           "kind": "link",
           "labelKey": "spa.components.FeedbackModal.see_docs",
@@ -11780,6 +11816,29 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "CallPanel.call",
+          "level": 1,
+          "titles": {
+            "pt": "Chamada",
+            "en": "Call",
+            "es": "Llamada"
+          }
+        },
+        {
+          "id": "Chat.message_info",
+          "level": 1,
+          "titleKey": "spa.pages.Chat.message_info",
+          "titles": {
+            "pt": "Dados da mensagem",
+            "en": "Message info",
+            "es": "Informaci\xF3n del mensaje"
+          }
+        },
+        {
+          "id": "ChatSearchPanel.dialog1",
+          "level": 1
+        },
+        {
           "id": "ContactCardBubble.shared_contacts",
           "level": 1,
           "titles": {
@@ -11817,6 +11876,16 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Mensagem de lista",
             "en": "List message",
             "es": "Mensaje de lista"
+          }
+        },
+        {
+          "id": "MediaViewer.media",
+          "level": 1,
+          "titleKey": "spa.components.chat.MediaViewer.media",
+          "titles": {
+            "pt": "M\xEDdia",
+            "en": "Media",
+            "es": "Multimedia"
           }
         },
         {
@@ -11867,7 +11936,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Recusar",
             "en": "Decline",
             "es": "Rechazar"
-          }
+          },
+          "in": "CallPanel.call"
         },
         {
           "id": "Chat.button:Answer",
@@ -11876,7 +11946,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Atender",
             "en": "Answer",
             "es": "Contestar"
-          }
+          },
+          "in": "CallPanel.call"
         },
         {
           "id": "Chat.button:Unmute",
@@ -11885,7 +11956,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Ativar microfone",
             "en": "Unmute",
             "es": "Activar micr\xF3fono"
-          }
+          },
+          "in": "CallPanel.call"
         },
         {
           "id": "Chat.button:Hang up",
@@ -11894,7 +11966,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Desligar",
             "en": "Hang up",
             "es": "Colgar"
-          }
+          },
+          "in": "CallPanel.call"
         },
         {
           "id": "Chat.button:Close",
@@ -11903,7 +11976,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "CallPanel.call"
         },
         {
           "id": "Chat.button:You",
@@ -12162,17 +12236,6 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Chat.button:spa.components.chat.Composer.cancel#2",
-          "kind": "button",
-          "labelKey": "spa.components.chat.Composer.cancel",
-          "labels": {
-            "pt": "Cancelar",
-            "en": "Cancel",
-            "es": "Cancelar"
-          },
-          "in": "ListComposerSheet"
-        },
-        {
           "id": "Chat.button:spa.components.chat.Composer.list_add_section",
           "kind": "button",
           "labelKey": "spa.components.chat.Composer.list_add_section",
@@ -12217,7 +12280,7 @@ var DASHBOARD_MAP_JSON = `{
           "in": "ListComposerSheet"
         },
         {
-          "id": "Chat.button:spa.components.chat.Composer.cancel#3",
+          "id": "Chat.button:spa.components.chat.Composer.cancel#2",
           "kind": "button",
           "labelKey": "spa.components.chat.Composer.cancel",
           "labels": {
@@ -12374,7 +12437,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Ir para a mensagem",
             "en": "Go to message",
             "es": "Ir al mensaje"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.reply",
@@ -12384,7 +12448,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Responder",
             "en": "Reply",
             "es": "Responder"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.forward",
@@ -12394,7 +12459,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Encaminhar",
             "en": "Forward",
             "es": "Reenviar"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.download",
@@ -12404,7 +12470,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Baixar",
             "en": "Download",
             "es": "Descargar"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.close",
@@ -12414,7 +12481,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.previous",
@@ -12424,7 +12492,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Anterior",
             "en": "Previous",
             "es": "Anterior"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.next",
@@ -12434,7 +12503,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Pr\xF3ximo",
             "en": "Next",
             "es": "Siguiente"
-          }
+          },
+          "in": "MediaViewer.media"
         },
         {
           "id": "Chat.button:click to remove yours",
@@ -12638,7 +12708,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "Chat.message_info"
         }
       ],
       "errors": [
@@ -22048,7 +22119,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.6";
+var CLI_VERSION = "0.9.7";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
