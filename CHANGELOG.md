@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.9.14
+
+### Added
+
+- `pilot-status run conversations_update`, `messages_forward`, `messages_pin`, `messages_unpin` and
+  `numbers_deleted_list` (inherited from the MCP catalog): archive, pin, mark unread, clear or delete a conversation
+  in Pilot Status, forward a message to up to 5 conversations, pin and unpin a message, and list the deleted numbers
+  that can still be restored. `conversations_list` gains the archived, pinned, unread, type and search filters.
+- `pilot-status run numbers_history_sync`, `numbers_meta_health_check`, `numbers_webhook_verify_token` and
+  `numbers_meta_lookup` (inherited from the MCP catalog): request an official number's history again, queue a
+  fresh Meta health check, read the webhook verify token again (OWNER, person credential) and check Meta
+  credentials before adding a number.
+
 ## 0.9.13
 
 ### Added

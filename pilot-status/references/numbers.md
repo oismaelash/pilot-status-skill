@@ -65,6 +65,14 @@ Undo a numbers_delete via POST /v1/numbers/{id}/restore, while the number is sti
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id that was soft-deleted |
 
+## `numbers_deleted_list`
+
+read-only
+
+List the workspace's deleted numbers that can still be recovered, via GET /v1/numbers/deleted (no params). Returns { numbers: [ { id, number, displayName, deletedAt, restorableUntil } ], retentionDays }. Pass an `id` to numbers_restore before its `restorableUntil`. Needs a workspace credential (a number-scoped key gets 403) and `numbers:restore`.
+
+No arguments.
+
 ## `numbers_purge`
 
 write · **needs --yes after the user confirms**
@@ -102,6 +110,17 @@ Add an official Meta Cloud API number with credentials the caller ALREADY holds,
 | `metaAppId` | string | yes | Meta app id |
 | `routeWebhooksToPilot` | boolean \| "true" \| "false" \| "1" \| "0" | no | true subscribes the WHOLE WABA to Pilot Status's webhook callback (default false) |
 
+## `numbers_meta_lookup`
+
+read-only
+
+Check a Meta Phone Number ID and access token BEFORE numbers_meta_create, via POST /v1/numbers/meta/lookup with body `{ phoneId, accessToken }`: answers `{ displayPhoneNumber, verifiedName }` as Meta holds them, so the person can confirm it is the right number. Nothing is saved. Errors: 422 META_LOOKUP_FAILED (Meta refused the pair: check both), 400 VALIDATION_FAILED, 403 NUMBER_SCOPE_NOT_ALLOWED for a number-scoped credential. Requires `numbers:connect` (ADMIN and up). The access token is a secret: never echo it.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `phoneId` | string | yes | Meta phone number id |
+| `accessToken` | string | yes | Access token with whatsapp_business_management |
+
 ## `numbers_pay`
 
 write
@@ -111,6 +130,47 @@ Pay the pending extra-number charge of ONE number via POST /v1/numbers/{id}/pay 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id whose extra-number charge is unpaid |
+
+## `numbers_history_sync`
+
+write
+
+Ask Meta to send again the chat history of an official number in coexistence (still on the WhatsApp Business app) via POST /v1/numbers/{id}/history-sync. No body; answers 202 `{ requested: true }`: the history arrives later, in the background — follow it in numbers_get `historyImport` and read it with messages_history. Meta delivers the history ONCE: do not call it in a loop. Errors (422): HISTORY_SYNC_NOT_SUPPORTED (not an official number), HISTORY_SYNC_NOT_AVAILABLE (the number did not come from the WhatsApp Business app), HISTORY_SYNC_WINDOW_CLOSED (more than 24h since it connected), HISTORY_SYNC_LIMIT_REACHED (already delivered once); 404 NUMBER_NOT_FOUND. Requires `numbers:connect` (ADMIN and up).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Official WhatsApp number id |
+
+## `numbers_meta_health_check`
+
+read-only
+
+Queue ONE fresh check of an official number's health at Meta (quality rating, messaging limit, status) via POST /v1/numbers/{id}/meta-health-check. No body; changes nothing — it only re-reads Meta. Answers 202 `{ status }`: `queued`, or `recently_checked` (a check ran in the last 10 minutes; nothing new is queued). Read the result a little later in the `health` block of numbers_get. Errors: 422 NOT_OFFICIAL_NUMBER (a QR number has no Meta health), 503 CHECK_UNAVAILABLE (could not be queued now, try later), 404 NUMBER_NOT_FOUND. Requires `numbers:read`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Official WhatsApp number id |
+
+## `numbers_webhook_verify_token`
+
+read-only
+
+Read again the webhook verify token of an official number added with its own Meta credentials (numbers_meta_create returns it once) via GET /v1/numbers/{id}/webhook-verify-token: `{ verifyToken, webhookUrl }`, both null when the number has none. Paste them in the Meta app's webhook settings. It is a CREDENTIAL: never echo it beyond what the person asked for. Needs a person's credential (OAuth sign-in or account key) — a workspace API key gets 403 PERSON_CREDENTIAL_REQUIRED — and the workspace OWNER (`apikeys:reveal`). 404 NUMBER_NOT_FOUND. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Official WhatsApp number id |
+
+## `numbers_cloud_api_register`
+
+write
+
+Register (or re-register) an official Meta number on the WhatsApp Cloud API via POST /v1/numbers/{id}/cloud-api/register. Use it when a Meta number is not a Cloud API number yet (settings writes fail with Meta 141000) or to apply a display name Meta approved. `pin` is the number's 6-digit two-step-verification PIN: optional, needed when the answer is PIN_MISMATCH. Treat the PIN as a secret: never repeat it to the user. Returns { status, message, metaCode }, status one of REGISTERED, COEXISTENCE (the number lives in the WhatsApp Business app; Meta will not register it), PIN_MISMATCH (send the right pin), NOT_VERIFIED, RATE_LIMITED (Meta is blocking PIN attempts) or FAILED (message says why). At most 5 attempts per number per hour (shared with the dashboard): over it, 429 RATE_LIMITED with Retry-After — wait, do not retry in a loop. 422 FEATURE_NOT_SUPPORTED for a QR number; 400 INVALID_PIN; 404 NUMBER_NOT_FOUND. Needs `numbers:update`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id (official Meta number) |
+| `pin` | string | no | The number's 6-digit two-step-verification PIN (secret). Optional. |
 
 ## `numbers_status`
 
@@ -210,17 +270,6 @@ Resume sending from a number whose sending was paused, via POST /v1/numbers/{id}
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id whose sending to resume |
-
-## `numbers_cloud_api_register`
-
-write
-
-Register (or re-register) an official Meta number on the WhatsApp Cloud API via POST /v1/numbers/{id}/cloud-api/register. Use it when a Meta number is not a Cloud API number yet (settings writes fail with Meta 141000) or to apply a display name Meta approved. `pin` is the number's 6-digit two-step-verification PIN: optional, needed when the answer is PIN_MISMATCH. Treat the PIN as a secret: never repeat it to the user. Returns { status, message, metaCode }, status one of REGISTERED, COEXISTENCE (the number lives in the WhatsApp Business app; Meta will not register it), PIN_MISMATCH (send the right pin), NOT_VERIFIED, RATE_LIMITED (Meta is blocking PIN attempts) or FAILED (message says why). At most 5 attempts per number per hour (shared with the dashboard): over it, 429 RATE_LIMITED with Retry-After — wait, do not retry in a loop. 422 FEATURE_NOT_SUPPORTED for a QR number; 400 INVALID_PIN; 404 NUMBER_NOT_FOUND. Needs `numbers:update`.
-
-| argument | type | required | description |
-|---|---|---|---|
-| `id` | string | yes | WhatsApp number id (official Meta number) |
-| `pin` | string | no | The number's 6-digit two-step-verification PIN (secret). Optional. |
 
 ## `numbers_instances_list`
 
