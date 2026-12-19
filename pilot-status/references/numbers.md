@@ -281,6 +281,17 @@ List the connections (linked devices) of a QR number via GET /v1/numbers/{id}/in
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id |
 
+## `numbers_instances_add`
+
+write
+
+Add a connection (linked device) to a QR number via POST /v1/numbers/{id}/instances. Optional `name` (1-80 characters). Returns `{ connection, reused }`: 201 with a new connection, or 200 with `reused: true` when a connection that was started and not connected was given back instead. The number's connection cap is 4; adding a connection never charges extra (capacity and charge are per number). Errors: 404 NUMBER_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / NUMBER_CONNECTION_LIMIT_REACHED / NO_CONNECTION_YET; 400 UNKNOWN_FIELDS / INVALID_NAME / INVALID_BODY; 402 PLAN_NUMBER_LIMIT_REACHED on a full Free plan; 503 CONNECTION_UNAVAILABLE. Connect the new connection with numbers_connect. Needs `numbers:connect`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+| `name` | string | no | Optional display name for the new connection (1-80 characters) |
+
 ## `numbers_instances_rename`
 
 write
@@ -292,6 +303,18 @@ Rename ONE connection (linked device) of a QR number via PATCH /v1/numbers/{id}/
 | `id` | string | yes | WhatsApp number id |
 | `instanceId` | string | yes | Connection (instance) id from numbers_instances_list |
 | `name` | string | yes | New display name for the connection (1-80 characters) |
+
+## `numbers_instances_delete`
+
+write · **needs --yes after the user confirms**
+
+Remove ONE connection (linked device) of a QR number via DELETE /v1/numbers/{id}/instances/{instanceId}. The removed connection is logged out and cannot be restored (pair a new connection instead). When the connection is CONNECTED, `confirmNumber` (the number's phone in E.164, compared by digits, never echoed) is required; a not-connected connection needs none. The number's LAST connection is refused with 409 LAST_CONNECTION — delete the number with numbers_delete instead. Returns 204 with no body (a repeat answers 404 CONNECTION_NOT_FOUND: treat it as already removed). Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / LAST_CONNECTION; 400 CONFIRMATION_MISMATCH / UNKNOWN_FIELDS / INVALID_BODY; 502 CONNECTION_REMOVE_FAILED. Needs `numbers:delete`. Confirm with the user first. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+| `instanceId` | string | yes | Connection (instance) id from numbers_instances_list |
+| `confirmNumber` | string | no | Required when the connection is connected: the number's phone in E.164 (e.g. +5511999999999), compared by digits; not needed for a not-connected connection |
 
 ## `numbers_connect_abandon`
 

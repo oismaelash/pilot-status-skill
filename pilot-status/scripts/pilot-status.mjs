@@ -7725,6 +7725,23 @@ var numbersInstancesList = defineTool({
   },
   handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/instances`)
 });
+var numbersInstancesAdd = defineTool({
+  name: "numbers_instances_add",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Add a connection (linked device) to a QR number via POST /v1/numbers/{id}/instances. Optional `name` (1-80 characters). Returns `{ connection, reused }`: 201 with a new connection, or 200 with `reused: true` when a connection that was started and not connected was given back instead. The number's connection cap is 4; adding a connection never charges extra (capacity and charge are per number). Errors: 404 NUMBER_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / NUMBER_CONNECTION_LIMIT_REACHED / NO_CONNECTION_YET; 400 UNKNOWN_FIELDS / INVALID_NAME / INVALID_BODY; 402 PLAN_NUMBER_LIMIT_REACHED on a full Free plan; 503 CONNECTION_UNAVAILABLE. Connect the new connection with numbers_connect. Needs `numbers:connect`.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id"),
+    name: external_exports.string().trim().min(1).max(80).optional().describe("Optional display name for the new connection (1-80 characters)")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/instances`, {
+    body: args.name === void 0 ? {} : { name: args.name }
+  })
+});
 var numbersInstancesRename = defineTool({
   name: "numbers_instances_rename",
   annotations: {
@@ -7740,6 +7757,39 @@ var numbersInstancesRename = defineTool({
     name: external_exports.string().trim().min(1).max(80).describe("New display name for the connection (1-80 characters)")
   },
   handler: (client, args) => client.patch(`/v1/numbers/${encodeURIComponent(String(args.id))}/instances/${encodeURIComponent(String(args.instanceId))}`, { body: { name: args.name } })
+});
+var numbersInstancesDelete = defineConfirmedTool({
+  name: "numbers_instances_delete",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Remove ONE connection (linked device) of a QR number via DELETE /v1/numbers/{id}/instances/{instanceId}. The removed connection is logged out and cannot be restored (pair a new connection instead). When the connection is CONNECTED, `confirmNumber` (the number's phone in E.164, compared by digits, never echoed) is required; a not-connected connection needs none. The number's LAST connection is refused with 409 LAST_CONNECTION \u2014 delete the number with numbers_delete instead. Returns 204 with no body (a repeat answers 404 CONNECTION_NOT_FOUND: treat it as already removed). Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / LAST_CONNECTION; 400 CONFIRMATION_MISMATCH / UNKNOWN_FIELDS / INVALID_BODY; 502 CONNECTION_REMOVE_FAILED. Needs `numbers:delete`. Confirm with the user first.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id"),
+    instanceId: external_exports.string().min(1).describe("Connection (instance) id from numbers_instances_list"),
+    confirmNumber: external_exports.string().min(1).optional().describe("Required when the connection is connected: the number's phone in E.164 (e.g. +5511999999999), compared by digits; not needed for a not-connected connection")
+  },
+  preview: async (_client, args) => ({
+    action: "DELETE_CONNECTION",
+    id: args.id,
+    instanceId: args.instanceId,
+    confirmNumberProvided: args.confirmNumber !== void 0,
+    effects: [
+      "The connection is removed and its device is logged out; it cannot be restored",
+      "The number's LAST connection is refused with 409 LAST_CONNECTION \u2014 delete the number instead",
+      "A CONNECTED connection requires confirmNumber (the number's phone in E.164); a not-connected one does not"
+    ],
+    reversible: false
+  }),
+  execute: (client, args) => {
+    const id = encodeURIComponent(String(args.id));
+    const instanceId = encodeURIComponent(String(args.instanceId));
+    const body = args.confirmNumber === void 0 ? {} : { confirmNumber: String(args.confirmNumber) };
+    return client.delete(`/v1/numbers/${id}/instances/${instanceId}`, { body });
+  }
 });
 var numbersConnectAbandon = defineConfirmedTool({
   name: "numbers_connect_abandon",
@@ -7796,7 +7846,9 @@ var numberTools = [
   numbersSettingsUpdate,
   numbersResumeSending,
   numbersInstancesList,
+  numbersInstancesAdd,
   numbersInstancesRename,
+  numbersInstancesDelete,
   numbersConnectAbandon
 ];
 
@@ -10674,7 +10726,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "7cc88dec0b181b6f",
+  "version": "495d4ac313955324",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -15443,7 +15495,11 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Adicionar conex\xE3o",
             "en": "Add connection",
             "es": "Agregar conexi\xF3n"
-          }
+          },
+          "permission": "numbers:connect",
+          "v1": [
+            "POST /v1/numbers/[id]/instances"
+          ]
         },
         {
           "id": "Numbers.button:Generate new link",
@@ -15493,7 +15549,11 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Adicionar conex\xE3o",
             "en": "Add connection",
             "es": "Agregar conexi\xF3n"
-          }
+          },
+          "permission": "numbers:connect",
+          "v1": [
+            "POST /v1/numbers/[id]/instances"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.delete_number#2",
@@ -15599,14 +15659,18 @@ var DASHBOARD_MAP_JSON = `{
           ]
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.delete",
+          "id": "Numbers.button:spa.pages.Numbers.remove_connection",
           "kind": "button",
-          "labelKey": "spa.pages.Numbers.delete",
+          "labelKey": "spa.pages.Numbers.remove_connection",
           "labels": {
-            "pt": "Excluir",
-            "en": "Delete",
-            "es": "Eliminar"
-          }
+            "pt": "Remover conex\xE3o",
+            "en": "Remove connection",
+            "es": "Eliminar conexi\xF3n"
+          },
+          "permission": "numbers:delete",
+          "v1": [
+            "DELETE /v1/numbers/[id]/instances/[instanceId]"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.copied",
@@ -22421,7 +22485,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.14";
+var CLI_VERSION = "0.9.15";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {

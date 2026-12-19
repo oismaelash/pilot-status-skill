@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.15
+
+### Added
+
+- `pilot-status run numbers_instances_add` (`POST /v1/numbers/{id}/instances`, inherited from the
+  MCP catalog): add a connection to a QR number with an optional `--name`; not gated (no `--yes`).
+  201 new, 200 `reused: true`; cap 4, never charges per connection.
+- `pilot-status run numbers_instances_delete` (`DELETE /v1/numbers/{id}/instances/{instanceId}`,
+  confirm-guarded destructive command): preview + confirm token first; needs `--yes`. Pass
+  `--confirm-number` (the number's phone in E.164) for a connected connection; the last
+  connection is refused with 409 `LAST_CONNECTION`.
+
 ## 0.9.14
 
 ### Added
