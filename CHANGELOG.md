@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.8
+
+### Added
+
+- `pilot-status run numbers_resume_sending` (`POST /v1/numbers/{id}/resume-sending`,
+  inherited from the MCP catalog): resume sending from a number whose sending was paused
+  (WhatsApp refused messages, e.g. 463 / shadowban; queued messages are held). Releases
+  the queue with a paced warm-up so the backlog does not trigger the block again. Safe to
+  repeat; not gated (no `--yes`). Returns `{ previousStatus, resumedConnections,
+  warmedConnections }`. 404 `NUMBER_NOT_FOUND`; 403 without `numbers:connect` (ADMIN and up).
+
 ## 0.9.7
 
 ### Fixed
@@ -24,6 +35,8 @@
 
 ### Added
 
+- `pilot-status run numbers_resume_sending` (`POST /v1/numbers/{id}/resume-sending`, inherited from the MCP
+  catalog): resume a paused number's sending. Not gated (no `--yes`).
 - Billing read commands, inherited from the MCP catalog (read-only, no `--yes` needed):
   - `pilot-status run billing_card_get` (`GET /v1/billing/card`): the workspace's saved card,
     display fields only (`hasCard`, `shared`, `brand`, `last4`, `expMonth`, `expYear`).

@@ -200,6 +200,16 @@ Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings
 | `ignoreGroups` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop group messages inside the provider (field name: ignoreGroups). null = provider default. |
 | `ignoreStatus` | boolean \| "true" \| "false" \| "1" \| "0" \| null | no | Drop status/stories updates. null = provider default. |
 
+## `numbers_resume_sending`
+
+write
+
+Resume sending from a number whose sending was paused, via POST /v1/numbers/{id}/resume-sending (no body). Sending is paused automatically when WhatsApp starts refusing messages from the number (e.g. error 463 / shadowban): queued messages are held. This releases them, with a paced warm-up for the first minutes so the backlog does not trigger the block again. Only call it once the cause is fixed (e.g. the number was reconnected) and the user asked to resume. Safe to repeat. Returns { previousStatus, resumedConnections, warmedConnections }. 404 NUMBER_NOT_FOUND; 403 without `numbers:connect` (ADMIN and up).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id whose sending to resume |
+
 ## `numbers_cloud_api_register`
 
 write

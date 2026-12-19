@@ -7517,6 +7517,20 @@ var numbersPay = defineTool({
   },
   handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/pay`)
 });
+var numbersResumeSending = defineTool({
+  name: "numbers_resume_sending",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Resume sending from a number whose sending was paused, via POST /v1/numbers/{id}/resume-sending (no body). Sending is paused automatically when WhatsApp starts refusing messages from the number (e.g. error 463 / shadowban): queued messages are held. This releases them, with a paced warm-up for the first minutes so the backlog does not trigger the block again. Only call it once the cause is fixed (e.g. the number was reconnected) and the user asked to resume. Safe to repeat. Returns { previousStatus, resumedConnections, warmedConnections }. 404 NUMBER_NOT_FOUND; 403 without `numbers:connect` (ADMIN and up).",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id whose sending to resume")
+  },
+  handler: (client, args) => client.post(`/v1/numbers/${encodeURIComponent(String(args.id))}/resume-sending`)
+});
 var numbersCloudApiRegister = defineTool({
   name: "numbers_cloud_api_register",
   annotations: {
@@ -7552,6 +7566,7 @@ var numberTools = [
   numbersRemotePairing,
   numbersCheck,
   numbersSettingsUpdate,
+  numbersResumeSending,
   numbersCloudApiRegister
 ];
 
@@ -10318,7 +10333,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "9226bb8fd023c1d9",
+  "version": "18ce69c9ad31a7c2",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11358,7 +11373,13 @@ var DASHBOARD_MAP_JSON = `{
       "dialogs": [
         {
           "id": "FeedbackModal",
-          "level": 1
+          "level": 1,
+          "titleKey": "spa.components.FeedbackModal.feedback",
+          "titles": {
+            "pt": "Feedback",
+            "en": "Feedback",
+            "es": "Feedback"
+          }
         },
         {
           "id": "LogoutConfirmModal",
@@ -12654,12 +12675,32 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "Chat.button:Copy phone",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiar telefone",
+            "en": "Copy phone",
+            "es": "Copiar tel\xE9fono"
+          },
+          "in": "ContactCardBubble.shared_contacts"
+        },
+        {
           "id": "Chat.button:Message#2",
           "kind": "button",
           "labels": {
             "pt": "Conversar",
             "en": "Message",
             "es": "Chatear"
+          },
+          "in": "ContactCardBubble.shared_contacts"
+        },
+        {
+          "id": "Chat.button:Copy email",
+          "kind": "button",
+          "labels": {
+            "pt": "Copiar e-mail",
+            "en": "Copy email",
+            "es": "Copiar correo"
           },
           "in": "ContactCardBubble.shared_contacts"
         },
@@ -15121,7 +15162,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Resuming\u2026",
             "es": "Reanudando\u2026"
           },
-          "permission": "numbers:connect"
+          "permission": "numbers:connect",
+          "v1": [
+            "POST /v1/numbers/[id]/resume-sending"
+          ],
+          "mcp": [
+            "numbers_resume_sending"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.groups",
@@ -15266,7 +15313,14 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Registrar de novo",
             "en": "Register again",
             "es": "Registrar de nuevo"
-          }
+          },
+          "permission": "numbers:update",
+          "v1": [
+            "POST /v1/numbers/[id]/cloud-api/register"
+          ],
+          "mcp": [
+            "numbers_cloud_api_register"
+          ]
         },
         {
           "id": "Numbers.submit:Registering\u2026",
@@ -15304,7 +15358,14 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Registra o n\xFAmero na Cloud API da Meta. Sem isso, a Meta recusa as configura\xE7\xF5es do n\xFAmero (erro 141000).",
             "en": "Registers the number on Meta's Cloud API. Without it, Meta refuses the number's settings (error 141000).",
             "es": "Registra el n\xFAmero en la Cloud API de Meta. Sin eso, Meta rechaza la configuraci\xF3n del n\xFAmero (error 141000)."
-          }
+          },
+          "permission": "numbers:update",
+          "v1": [
+            "POST /v1/numbers/[id]/cloud-api/register"
+          ],
+          "mcp": [
+            "numbers_cloud_api_register"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.enable_calling_hint",
@@ -15699,7 +15760,14 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Registering...",
             "es": "Registrando..."
           },
-          "in": "NumbersCloudApiPinDialog"
+          "in": "NumbersCloudApiPinDialog",
+          "permission": "numbers:update",
+          "v1": [
+            "POST /v1/numbers/[id]/cloud-api/register"
+          ],
+          "mcp": [
+            "numbers_cloud_api_register"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.copy_group_id",
@@ -16347,7 +16415,13 @@ var DASHBOARD_MAP_JSON = `{
       "dialogs": [
         {
           "id": "CancelLineModal",
-          "level": 1
+          "level": 1,
+          "titleKey": "spa.pages.PhoneLines.cancel_title_return",
+          "titles": {
+            "pt": "Devolver {number}?",
+            "en": "Return {number}?",
+            "es": "\xBFDevolver {number}?"
+          }
         },
         {
           "id": "DeleteConfirmModal",
@@ -16355,7 +16429,13 @@ var DASHBOARD_MAP_JSON = `{
         },
         {
           "id": "EditLineNameModal",
-          "level": 1
+          "level": 1,
+          "titleKey": "spa.pages.PhoneLines.edit_name_title",
+          "titles": {
+            "pt": "Editar nome da linha",
+            "en": "Edit line name",
+            "es": "Editar nombre de la l\xEDnea"
+          }
         }
       ],
       "actions": [
@@ -17192,7 +17272,24 @@ var DASHBOARD_MAP_JSON = `{
       "dialogs": [
         {
           "id": "KeepLinesModal",
-          "level": 1
+          "level": 1,
+          "titleKey": "spa.pages.PhoneLines.keep_title",
+          "titles": {
+            "pt": "Escolher quais linhas manter",
+            "en": "Choose which lines to keep",
+            "es": "Elegir qu\xE9 l\xEDneas conservar"
+          }
+        },
+        {
+          "id": "dialog.keep_title",
+          "level": 2,
+          "parent": "KeepLinesModal",
+          "titleKey": "spa.pages.PhoneLines.keep_title",
+          "titles": {
+            "pt": "Escolher quais linhas manter",
+            "en": "Choose which lines to keep",
+            "es": "Elegir qu\xE9 l\xEDneas conservar"
+          }
         }
       ],
       "actions": [
@@ -17423,79 +17520,6 @@ var DASHBOARD_MAP_JSON = `{
         }
       ],
       "actions": [
-        {
-          "id": "Plans.button:spa.components.EmailResolver.sending",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.sending",
-          "labels": {
-            "pt": "Enviando...",
-            "en": "Sending...",
-            "es": "Enviando..."
-          },
-          "permission": "workspace:read"
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.cancel",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.cancel",
-          "labels": {
-            "pt": "Cancelar",
-            "en": "Cancel",
-            "es": "Cancelar"
-          }
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.confirming",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.confirming",
-          "labels": {
-            "pt": "Confirmando...",
-            "en": "Confirming...",
-            "es": "Confirmando..."
-          },
-          "permission": "workspace:read"
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.resend_in",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.resend_in",
-          "labels": {
-            "pt": "Reenviar em {seconds}s",
-            "en": "Resend in {seconds}s",
-            "es": "Reenviar en {seconds}s"
-          },
-          "permission": "workspace:read"
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.change_email",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.change_email",
-          "labels": {
-            "pt": "Trocar e-mail",
-            "en": "Change e-mail",
-            "es": "Cambiar correo"
-          }
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.connect_google",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.connect_google",
-          "labels": {
-            "pt": "Conectar Google",
-            "en": "Connect Google",
-            "es": "Conectar Google"
-          }
-        },
-        {
-          "id": "Plans.button:spa.components.EmailResolver.connect_github",
-          "kind": "button",
-          "labelKey": "spa.components.EmailResolver.connect_github",
-          "labels": {
-            "pt": "Conectar GitHub",
-            "en": "Connect GitHub",
-            "es": "Conectar GitHub"
-          }
-        },
         {
           "id": "Plans.button:spa.pages.Finance.loading_more",
           "kind": "button",
@@ -17872,85 +17896,6 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Plans.submit:spa.pages.PhoneLines.processing",
-          "kind": "submit",
-          "labelKey": "spa.pages.PhoneLines.processing",
-          "labels": {
-            "pt": "Processando\u2026",
-            "en": "Processing\u2026",
-            "es": "Procesando\u2026"
-          },
-          "permission": "phone_lines:purchase"
-        },
-        {
-          "id": "Plans.button:spa.pages.PhoneLines.code_resend",
-          "kind": "button",
-          "labelKey": "spa.pages.PhoneLines.code_resend",
-          "labels": {
-            "pt": "N\xE3o recebeu? Reenviar c\xF3digo",
-            "en": "Did not get it? Resend code",
-            "es": "\xBFNo lo recibiste? Reenviar c\xF3digo"
-          },
-          "permission": "phone_lines:purchase"
-        },
-        {
-          "id": "Plans.button:spa.pages.PhoneLines.back",
-          "kind": "button",
-          "labelKey": "spa.pages.PhoneLines.back",
-          "labels": {
-            "pt": "Voltar",
-            "en": "Back",
-            "es": "Volver"
-          }
-        },
-        {
-          "id": "Plans.submit:spa.pages.PhoneLines.registry_checking",
-          "kind": "submit",
-          "labelKey": "spa.pages.PhoneLines.registry_checking",
-          "labels": {
-            "pt": "Consultando a Receita\u2026",
-            "en": "Checking the registry\u2026",
-            "es": "Consultando la Receita\u2026"
-          },
-          "permission": "phone_lines:purchase",
-          "v1": [
-            "POST /v1/phone-lines/verification"
-          ],
-          "mcp": [
-            "phone_lines_verification_start"
-          ]
-        },
-        {
-          "id": "Plans.button:spa.pages.PhoneLines.fix_data",
-          "kind": "button",
-          "labelKey": "spa.pages.PhoneLines.fix_data",
-          "labels": {
-            "pt": "Corrigir dados",
-            "en": "Fix details",
-            "es": "Corregir datos"
-          }
-        },
-        {
-          "id": "Plans.button:spa.pages.PhoneLines.document_replace",
-          "kind": "button",
-          "labelKey": "spa.pages.PhoneLines.document_replace",
-          "labels": {
-            "pt": "Trocar",
-            "en": "Replace",
-            "es": "Cambiar"
-          }
-        },
-        {
-          "id": "Plans.link:spa.pages.PhoneLines.talk_to_support",
-          "kind": "link",
-          "labelKey": "spa.pages.PhoneLines.talk_to_support",
-          "labels": {
-            "pt": "Falar com o suporte",
-            "en": "Talk to support",
-            "es": "Hablar con soporte"
-          }
-        },
-        {
           "id": "Plans.button:spa.pages.Plans.scheduled_change_cancel",
           "kind": "button",
           "labelKey": "spa.pages.Plans.scheduled_change_cancel",
@@ -18202,22 +18147,6 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "errors": [
         {
-          "messageKey": "spa.components.EmailResolver.error_invalid",
-          "messages": {
-            "pt": "E-mail inv\xE1lido.",
-            "en": "Invalid e-mail.",
-            "es": "Correo inv\xE1lido."
-          }
-        },
-        {
-          "messageKey": "spa.components.EmailResolver.error_unchanged",
-          "messages": {
-            "pt": "Este j\xE1 \xE9 o e-mail da sua conta.",
-            "en": "This is already your account's e-mail.",
-            "es": "Este ya es el correo de tu cuenta."
-          }
-        },
-        {
           "messageKey": "spa.pages.Finance.load_failed",
           "messages": {
             "pt": "N\xE3o foi poss\xEDvel carregar. Tente de novo.",
@@ -18271,22 +18200,6 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "N\xE3o foi poss\xEDvel abrir o documento do Stripe. Tente de novo em alguns minutos.",
             "en": "Could not open the Stripe document. Try again in a few minutes.",
             "es": "No se pudo abrir el documento de Stripe. Int\xE9ntalo de nuevo en unos minutos."
-          }
-        },
-        {
-          "messageKey": "spa.pages.PhoneLines.error_document_too_large",
-          "messages": {
-            "pt": "O arquivo tem mais de 10 MB.",
-            "en": "The file is larger than 10 MB.",
-            "es": "El archivo supera los 10 MB."
-          }
-        },
-        {
-          "messageKey": "spa.pages.PhoneLines.error_document_type_unsupported",
-          "messages": {
-            "pt": "Envie um arquivo PDF, JPG, PNG ou WEBP.",
-            "en": "Send a PDF, JPG, PNG or WEBP file.",
-            "es": "Env\xEDa un archivo PDF, JPG, PNG o WEBP."
           }
         },
         {
@@ -20612,6 +20525,10 @@ var DASHBOARD_MAP_JSON = `{
         {
           "id": "WebhookLogDetailModal",
           "level": 1
+        },
+        {
+          "id": "WebhookModalShell.dialog1",
+          "level": 1
         }
       ],
       "actions": [
@@ -21661,6 +21578,10 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Event Details",
             "es": "Detalles del Evento"
           }
+        },
+        {
+          "id": "WebhookModalShell.dialog1",
+          "level": 1
         }
       ],
       "actions": [
@@ -22119,7 +22040,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.7";
+var CLI_VERSION = "0.9.8";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
