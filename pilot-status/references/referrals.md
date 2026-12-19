@@ -32,7 +32,7 @@ Aggregate Click-to-WhatsApp traffic per ad via GET /v1/referrals/summary, ordere
 
 read-only
 
-Get the person's Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" \| "agents" \| "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.
+Get the person's Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" \| "agents" \| "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by a current workspace member) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.
 
 No arguments.
 

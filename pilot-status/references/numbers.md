@@ -157,7 +157,7 @@ Issue a fresh 8-character pairing code for a QR number via POST /v1/numbers/{id}
 
 write
 
-Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want: • Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional). • Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token). • QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. Before requesting a pairing code, ask the person to open WhatsApp → Linked devices → Link a device → Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately, with the seconds left (expiresInSeconds): send the instructions and the validity first, then the code ALONE in a separate message with nothing else in it, so the person can copy it; if you can send only one message, put the code alone on the last line, in a code block. Never request a new code while the person is typing one — each new code invalidates the previous. Returns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).
+Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want: • Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional). • Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token). • QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. Before requesting a pairing code, ask the person to open WhatsApp → Linked devices → Link a device → Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately, with the seconds left (expiresInSeconds): send the instructions and the validity first, then the code ALONE in a separate message with nothing else in it, so the person can copy it; if you can send only one message, put the code alone on the last line, in a code block. Never request a new code while the person is typing one — each new code invalidates the previous. Returns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. `numberId` (with `provider:"META"`) re-signs a fresh link for an EXISTING Meta placeholder awaiting connection; `settings` cannot be sent with it (change them with numbers_settings_update). Errors with numberId: 400 NUMBER_ID_META_ONLY / SETTINGS_WITH_NUMBER_ID, 404 NUMBER_NOT_FOUND, 409 NUMBER_NOT_OFFICIAL / NUMBER_ALREADY_CONNECTED. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -167,6 +167,7 @@ Start REMOTE onboarding of a WhatsApp number and return a link the user opens in
 | `number` | string | no | Phone in E.164 digits (required for PILOT_STATUS) |
 | `redirectUrl` | string | no | Where to send the user after connecting |
 | `externalRef` | string | no | Your own reference id, echoed back |
+| `numberId` | string | no | For provider META: existing pending (Meta) number id whose pairing link should be re-signed (old link invalidated). Cannot be combined with settings. |
 
 ## `numbers_check`
 
@@ -220,3 +221,36 @@ Register (or re-register) an official Meta number on the WhatsApp Cloud API via 
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (official Meta number) |
 | `pin` | string | no | The number's 6-digit two-step-verification PIN (secret). Optional. |
+
+## `numbers_instances_list`
+
+read-only
+
+List the connections (linked devices) of a QR number via GET /v1/numbers/{id}/instances. Returns `{ data: [{ id, name, status, primary, createdAt }], limit }` — oldest first; `status` is connected \| connecting \| disconnected; `primary` is true for the connection sends use; `limit` is the per-number connection cap (4). Official (Meta) numbers answer 409 NUMBER_IS_OFFICIAL. Errors: 404 NUMBER_NOT_FOUND (or outside the key's grant). Needs `numbers:read`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+
+## `numbers_instances_rename`
+
+write
+
+Rename ONE connection (linked device) of a QR number via PATCH /v1/numbers/{id}/instances/{instanceId} with `{ name }`. Only `name` can be changed (1-80 characters); credentials are server-owned and refused with 400 UNKNOWN_FIELDS. Returns `{ connection: { id, name, status, primary, createdAt } }`. Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 400 UNKNOWN_FIELDS / NOTHING_TO_UPDATE / INVALID_NAME; 409 NUMBER_IS_OFFICIAL. Needs `numbers:update`.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+| `instanceId` | string | yes | Connection (instance) id from numbers_instances_list |
+| `name` | string | yes | New display name for the connection (1-80 characters) |
+
+## `numbers_connect_abandon`
+
+write · **needs --yes after the user confirms**
+
+Give up a connection that was STARTED AND NOT FINISHED on a QR number via POST /v1/numbers/{id}/connect/abandon. Pass `instanceId` to pick one connection; without it the route acts only when exactly ONE connection is not connected (with several it answers 409 INSTANCE_ID_REQUIRED). A CONNECTED connection is never touched. Returns `{ abandoned: true }` when a pending connection was removed, `{ abandoned: false }` when nothing was pending. Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / INSTANCE_ID_REQUIRED; 502 CONNECTION_REMOVE_FAILED. Needs `numbers:connect`. Confirm with the user first. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | WhatsApp number id |
+| `instanceId` | string | no | Connection (instance) id to abandon; omit only when exactly one is pending |

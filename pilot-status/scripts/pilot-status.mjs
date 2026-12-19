@@ -6506,7 +6506,7 @@ var referralLinkGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: 'Get the person\'s Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" | "agents" | "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by an ADMIN/OWNER) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.',
+  description: 'Get the person\'s Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" | "agents" | "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by a current workspace member) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.',
   inputSchema: {},
   handler: (client) => client.get("/v1/referral-link")
 });
@@ -7440,14 +7440,15 @@ var numbersRemotePairing = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + "\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).",
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + '\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. `numberId` (with `provider:"META"`) re-signs a fresh link for an EXISTING Meta placeholder awaiting connection; `settings` cannot be sent with it (change them with numbers_settings_update). Errors with numberId: 400 NUMBER_ID_META_ONLY / SETTINGS_WITH_NUMBER_ID, 404 NUMBER_NOT_FOUND, 409 NUMBER_NOT_OFFICIAL / NUMBER_ALREADY_CONNECTED. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
   inputSchema: {
     provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
     metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
     name: external_exports.string().min(1).max(60).optional().describe("Display name (required for PILOT_STATUS; optional label for META)"),
     number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").optional().describe("Phone in E.164 digits (required for PILOT_STATUS)"),
     redirectUrl: external_exports.string().url().optional().describe("Where to send the user after connecting"),
-    externalRef: external_exports.string().max(200).optional().describe("Your own reference id, echoed back")
+    externalRef: external_exports.string().max(200).optional().describe("Your own reference id, echoed back"),
+    numberId: external_exports.string().min(1).optional().describe("For provider META: existing pending (Meta) number id whose pairing link should be re-signed (old link invalidated). Cannot be combined with settings.")
   },
   handler: (client, args) => client.post("/v1/numbers/remote-pairing", { body: args })
 });
@@ -7548,6 +7549,65 @@ var numbersCloudApiRegister = defineTool({
     body: args.pin ? { pin: args.pin } : {}
   })
 });
+var numbersInstancesList = defineTool({
+  name: "numbers_instances_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "List the connections (linked devices) of a QR number via GET /v1/numbers/{id}/instances. Returns `{ data: [{ id, name, status, primary, createdAt }], limit }` \u2014 oldest first; `status` is connected | connecting | disconnected; `primary` is true for the connection sends use; `limit` is the per-number connection cap (4). Official (Meta) numbers answer 409 NUMBER_IS_OFFICIAL. Errors: 404 NUMBER_NOT_FOUND (or outside the key's grant). Needs `numbers:read`.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id")
+  },
+  handler: (client, args) => client.get(`/v1/numbers/${encodeURIComponent(String(args.id))}/instances`)
+});
+var numbersInstancesRename = defineTool({
+  name: "numbers_instances_rename",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: false
+  },
+  description: "Rename ONE connection (linked device) of a QR number via PATCH /v1/numbers/{id}/instances/{instanceId} with `{ name }`. Only `name` can be changed (1-80 characters); credentials are server-owned and refused with 400 UNKNOWN_FIELDS. Returns `{ connection: { id, name, status, primary, createdAt } }`. Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 400 UNKNOWN_FIELDS / NOTHING_TO_UPDATE / INVALID_NAME; 409 NUMBER_IS_OFFICIAL. Needs `numbers:update`.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id"),
+    instanceId: external_exports.string().min(1).describe("Connection (instance) id from numbers_instances_list"),
+    name: external_exports.string().trim().min(1).max(80).describe("New display name for the connection (1-80 characters)")
+  },
+  handler: (client, args) => client.patch(`/v1/numbers/${encodeURIComponent(String(args.id))}/instances/${encodeURIComponent(String(args.instanceId))}`, { body: { name: args.name } })
+});
+var numbersConnectAbandon = defineConfirmedTool({
+  name: "numbers_connect_abandon",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Give up a connection that was STARTED AND NOT FINISHED on a QR number via POST /v1/numbers/{id}/connect/abandon. Pass `instanceId` to pick one connection; without it the route acts only when exactly ONE connection is not connected (with several it answers 409 INSTANCE_ID_REQUIRED). A CONNECTED connection is never touched. Returns `{ abandoned: true }` when a pending connection was removed, `{ abandoned: false }` when nothing was pending. Errors: 404 NUMBER_NOT_FOUND / CONNECTION_NOT_FOUND; 409 NUMBER_IS_OFFICIAL / INSTANCE_ID_REQUIRED; 502 CONNECTION_REMOVE_FAILED. Needs `numbers:connect`. Confirm with the user first.",
+  inputSchema: {
+    id: external_exports.string().min(1).describe("WhatsApp number id"),
+    instanceId: external_exports.string().min(1).optional().describe("Connection (instance) id to abandon; omit only when exactly one is pending")
+  },
+  preview: async (_client, args) => ({
+    action: "ABANDON_CONNECTION",
+    id: args.id,
+    instanceId: args.instanceId ?? null,
+    effects: [
+      "A connection that was started and not finished is removed; a connected connection is never touched",
+      "Returns { abandoned: true } when a pending connection was removed, { abandoned: false } otherwise"
+    ],
+    reversible: false
+  }),
+  execute: (client, args) => {
+    const id = encodeURIComponent(String(args.id));
+    const body = args.instanceId === void 0 ? {} : { instanceId: String(args.instanceId) };
+    return client.post(`/v1/numbers/${id}/connect/abandon`, { body });
+  }
+});
 var numberTools = [
   numbersList,
   numbersGet,
@@ -7567,7 +7627,10 @@ var numberTools = [
   numbersCheck,
   numbersSettingsUpdate,
   numbersResumeSending,
-  numbersCloudApiRegister
+  numbersCloudApiRegister,
+  numbersInstancesList,
+  numbersInstancesRename,
+  numbersConnectAbandon
 ];
 
 // packages/mcp-tools/dist/tools/templates.js
@@ -10333,7 +10396,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "18ce69c9ad31a7c2",
+  "version": "be4f5c24520b24b8",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11119,6 +11182,16 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [
         {
+          "id": "ApiKeys.api_key_created",
+          "level": 1,
+          "titleKey": "spa.pages.ApiKeys.api_key_created",
+          "titles": {
+            "pt": "API Key criada",
+            "en": "API Key created",
+            "es": "API Key creada"
+          }
+        },
+        {
           "id": "ApiKeys.regenerate_this_number_s_api_key",
           "level": 1,
           "titles": {
@@ -11265,7 +11338,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Chave",
             "en": "Key",
             "es": "Clave"
-          }
+          },
+          "in": "ApiKeys.api_key_created"
         },
         {
           "id": "ApiKeys.button:spa.pages.ApiKeys.close",
@@ -11275,7 +11349,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "ApiKeys.api_key_created"
         },
         {
           "id": "ApiKeys.button:Cancel",
@@ -11389,6 +11464,16 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Sair da conta",
             "en": "Log out",
             "es": "Cerrar sesi\xF3n"
+          }
+        },
+        {
+          "id": "Spotlight.search_or_ask_ai",
+          "level": 1,
+          "titleKey": "spa.components.Spotlight.search_or_ask_ai",
+          "titles": {
+            "pt": "Buscar ou perguntar \xE0 I.A...",
+            "en": "Search or ask AI...",
+            "es": "Buscar o preguntar a la IA..."
           }
         },
         {
@@ -11524,28 +11609,6 @@ var DASHBOARD_MAP_JSON = `{
           "to": "/plans"
         },
         {
-          "id": "AppLayout.submit:spa.components.AppSidebar.logout",
-          "kind": "submit",
-          "labelKey": "spa.components.AppSidebar.logout",
-          "labels": {
-            "pt": "Sair",
-            "en": "Logout",
-            "es": "Cerrar sesi\xF3n"
-          },
-          "in": "LogoutConfirmModal"
-        },
-        {
-          "id": "AppLayout.button:spa.components.AppSidebar.cancel",
-          "kind": "button",
-          "labelKey": "spa.components.AppSidebar.cancel",
-          "labels": {
-            "pt": "Cancelar",
-            "en": "Cancel",
-            "es": "Cancelar"
-          },
-          "in": "LogoutConfirmModal"
-        },
-        {
           "id": "AppLayout.menu:Docs",
           "kind": "menu",
           "text": "Docs"
@@ -11569,6 +11632,28 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Close",
             "es": "Cerrar"
           }
+        },
+        {
+          "id": "AppLayout.submit:spa.components.AppSidebar.logout",
+          "kind": "submit",
+          "labelKey": "spa.components.AppSidebar.logout",
+          "labels": {
+            "pt": "Sair",
+            "en": "Logout",
+            "es": "Cerrar sesi\xF3n"
+          },
+          "in": "LogoutConfirmModal"
+        },
+        {
+          "id": "AppLayout.button:spa.components.AppSidebar.cancel",
+          "kind": "button",
+          "labelKey": "spa.components.AppSidebar.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "LogoutConfirmModal"
         },
         {
           "id": "AppLayout.link:spa.components.MetaPaymentIssueBanner.open_in_meta",
@@ -11721,7 +11806,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Perguntar \xE0 I.A.",
             "en": "Ask AI",
             "es": "Preguntar a la IA"
-          }
+          },
+          "in": "Spotlight.search_or_ask_ai"
         },
         {
           "id": "AppLayout.button:spa.components.Spotlight.copy_ai_answer",
@@ -11731,7 +11817,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Copiar resposta da I.A.",
             "en": "Copy AI answer",
             "es": "Copiar respuesta de IA"
-          }
+          },
+          "in": "Spotlight.search_or_ask_ai"
         },
         {
           "id": "AppLayout.button:spa.components.VerifyPhoneForAlertsBanner.verify_whatsapp",
@@ -14924,17 +15011,6 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
-          "id": "Numbers.button:spa.components.DeleteConfirmModal.close",
-          "kind": "button",
-          "labelKey": "spa.components.DeleteConfirmModal.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "DeleteConfirmModal"
-        },
-        {
           "id": "Numbers.submit:Delete",
           "kind": "submit",
           "labels": {
@@ -16439,17 +16515,6 @@ var DASHBOARD_MAP_JSON = `{
         }
       ],
       "actions": [
-        {
-          "id": "PhoneLineDetail.button:spa.components.DeleteConfirmModal.close",
-          "kind": "button",
-          "labelKey": "spa.components.DeleteConfirmModal.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "DeleteConfirmModal"
-        },
         {
           "id": "PhoneLineDetail.submit:Delete",
           "kind": "submit",
@@ -20092,17 +20157,6 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
-          "id": "TemplatesListPage.button:spa.components.DeleteConfirmModal.close",
-          "kind": "button",
-          "labelKey": "spa.components.DeleteConfirmModal.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "DeleteConfirmModal"
-        },
-        {
           "id": "TemplatesListPage.submit:Delete",
           "kind": "submit",
           "labels": {
@@ -20532,17 +20586,6 @@ var DASHBOARD_MAP_JSON = `{
         }
       ],
       "actions": [
-        {
-          "id": "Webhooks.button:spa.components.DeleteConfirmModal.close",
-          "kind": "button",
-          "labelKey": "spa.components.DeleteConfirmModal.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "DeleteConfirmModal"
-        },
         {
           "id": "Webhooks.submit:Delete",
           "kind": "submit",
@@ -21586,17 +21629,6 @@ var DASHBOARD_MAP_JSON = `{
       ],
       "actions": [
         {
-          "id": "WorkspaceWebhooks.button:spa.components.DeleteConfirmModal.close",
-          "kind": "button",
-          "labelKey": "spa.components.DeleteConfirmModal.close",
-          "labels": {
-            "pt": "Fechar",
-            "en": "Close",
-            "es": "Cerrar"
-          },
-          "in": "DeleteConfirmModal"
-        },
-        {
           "id": "WorkspaceWebhooks.submit:Delete",
           "kind": "submit",
           "labels": {
@@ -22040,7 +22072,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.9";
+var CLI_VERSION = "0.9.10";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
