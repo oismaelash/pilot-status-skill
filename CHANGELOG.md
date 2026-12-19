@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.9
+
+### Fixed
+
+- CHANGELOG: removed `numbers_resume_sending` from the 0.9.5 section; the command shipped in
+  0.9.8. No code or catalog change.
+
 ## 0.9.8
 
 ### Added
@@ -35,8 +42,6 @@
 
 ### Added
 
-- `pilot-status run numbers_resume_sending` (`POST /v1/numbers/{id}/resume-sending`, inherited from the MCP
-  catalog): resume a paused number's sending. Not gated (no `--yes`).
 - Billing read commands, inherited from the MCP catalog (read-only, no `--yes` needed):
   - `pilot-status run billing_card_get` (`GET /v1/billing/card`): the workspace's saved card,
     display fields only (`hasCard`, `shared`, `brand`, `last4`, `expMonth`, `expYear`).
