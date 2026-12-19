@@ -7190,7 +7190,7 @@ var numbersGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no. `historyImport.status` tells whether the number's old conversations were imported: importing (still arriving) / done (with `conversations`, `messages`, `firstAt`, `lastAt`) / discarded (arrived with import off) / refused (Meta will not resend) / none.",
+  description: "Get the full detail of ONE WhatsApp number via GET /v1/numbers/{id}: flat connection `state` / `isFullyConnected`, a `health` block (qualityRating, messagingLimitTier, metaStatus, sendable), and \u2014 for official Meta Cloud API numbers \u2014 a nested `meta` block with phone, profile, and WABA info from the Meta Graph. `meta` is null for unofficial (QR-paired) numbers. Secrets are never returned. Set `refresh: true` to force a live Meta Graph fetch (cached otherwise). Returns 404 if the id is not in the caller's tenant. To answer whether the number is in COEXISTENCE (still on the WhatsApp Business app while also connected to the Cloud API), read the `coexistence` block \u2014 NEVER `meta.phone.platformType`, which says CLOUD_API for a coexistence number because it IS on the Cloud API. `coexistence.status` is CONFIRMED / NO / LIKELY / UNKNOWN, and UNKNOWN does not mean no. `historyImport.status` tells whether the number's old conversations were imported: importing (still arriving) / done (with `conversations`, `messages`, `firstAt`, `lastAt`) / discarded (arrived with import off) / refused (Meta will not resend) / none. `historyImport.progress` says how far it got: `state` unknown / not_started / receiving (new data in the last 15 min) / stalled (nothing new for 15 min) / complete, with `percent` (0-100 or null).",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number / instance id"),
     refresh: zBool.optional().describe("Force a live Meta Graph fetch instead of the cached snapshot (Meta numbers only)")
@@ -9914,6 +9914,110 @@ var activationGet = defineTool({
   inputSchema: { activationId: activationIdField },
   handler: (client, args) => client.get(`${LINES_PATH}/activations/${encodeURIComponent(String(args.activationId))}`)
 });
+var lineRename = defineTool({
+  name: "phone_lines_rename",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
+  description: "Name a phone line via PATCH /v1/phone-lines/{id} with body `{ name }`; answers `{ line }`. Trimmed; an empty string clears the name (the line shows its formatted number again). Over 60 characters is 400 INVALID_LINE_NAME; 404 LINE_NOT_FOUND. Any status. The previous name is replaced. Requires `phone_lines:read` (ADMIN and up)." + LINES_NOTE,
+  inputSchema: {
+    id: lineIdField,
+    name: external_exports.string().max(60).describe("New name, at most 60 characters; empty clears it")
+  },
+  handler: (client, args) => client.patch(linePath(args.id), { body: { name: args.name } })
+});
+var lineUndoCancel = defineTool({
+  name: "phone_lines_undo_cancel",
+  annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "Undo a SCHEDULED cancellation of a paid line via POST /v1/phone-lines/{id}/undo-cancel; answers `{ line }` with `cancelAtPeriodEnd: false` \u2014 the line renews again. Only an ACTIVE line with `cancelAtPeriodEnd: true` qualifies: anything else is 409 NOT_SCHEDULED_FOR_CANCELLATION (a line already returned cannot come back). 404 LINE_NOT_FOUND. Moves no money. Requires `phone_lines:cancel` (OWNER only)." + LINES_NOTE,
+  inputSchema: { id: lineIdField },
+  handler: (client, args) => client.post(`${linePath(args.id)}/undo-cancel`)
+});
+var STATEMENT_DESCRIPTION = "Read the wallet statement with the product of each entry via GET /v1/phone-lines/statement, newest first: `{ entries: [{ type, product (WHATSAPP | PHONE_LINES), amount, balanceAfter, currency, reason, createdAt }] }` (money as 2-decimal strings). `limit` 1..500 (default 100). Requires `billing:read`." + LINES_NOTE + UTC_NOTE;
+var lineStatement = defineTool({
+  name: "phone_lines_statement",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: STATEMENT_DESCRIPTION,
+  inputSchema: {
+    limit: external_exports.number().int().min(1).max(500).optional().describe("Entries to return, 1..500 (default 100)")
+  },
+  handler: (client, args) => client.get(`${LINES_PATH}/statement`, { query: pickQuery(args, ["limit"]) })
+});
+var billingOutlook = defineTool({
+  name: "phone_lines_billing_outlook",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "Read who pays each open line's next renewal via GET /v1/phone-lines/billing/outlook: `{ balance, currency, hasCard, lookahead { days, lineCount, total, covered, short }, lines: [{ id, name, display, status, price, currency, currentPeriodEnd, cancelAtPeriodEnd, amountDue, nextRenewalPayer (WALLET | CARD | WALLET_AND_CARD | UNCOVERED | null) }] }`. `lookahead.short` true = the balance does not cover the renewals of the next days and there is no saved card. Money as 2-decimal strings. Requires `billing:read`." + LINES_NOTE + UTC_NOTE,
+  inputSchema: {},
+  handler: (client) => client.get(`${LINES_PATH}/billing/outlook`)
+});
+var billingCharges = defineTool({
+  name: "phone_lines_billing_charges",
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  description: "List every charge of every phone line (purchase and renewals, any status), newest first, via GET /v1/phone-lines/billing/charges: `{ charges: [{ lineId, lineName, lineDisplay, periodStart, periodEnd, amount, currency, status (PENDING | PAID | FAILED | REFUNDED), attempts, failureReason, nextRetryAt, paidAt, createdAt }], nextCursor }`. `limit` 1..50 (default 20); pass `nextCursor` back as `cursor`. 400 INVALID_CURSOR. Requires `billing:read`." + LINES_NOTE + UTC_NOTE,
+  inputSchema: {
+    limit: external_exports.number().int().min(1).max(50).optional().describe("Charges per page, 1..50 (default 20)"),
+    cursor: external_exports.string().min(1).optional().describe("The nextCursor of the previous page")
+  },
+  handler: (client, args) => client.get(`${LINES_PATH}/billing/charges`, { query: pickQuery(args, ["limit", "cursor"]) })
+});
+function previewField(label, value) {
+  return value === void 0 || value === null || value === "" ? null : `${label}: ${String(value)}`;
+}
+function previewLines(label, lines) {
+  if (!Array.isArray(lines) || lines.length === 0)
+    return null;
+  const items = lines.map((l) => l.amountDue === null || l.amountDue === void 0 ? `${String(l.name)} (${String(l.display)})` : `${String(l.name)} (${String(l.display)}): ${String(l.amountDue)}`);
+  return `${label}: ${items.join("; ")}`;
+}
+function keepLinesConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  return [
+    "Keep the selected unpaid phone lines and charge them now; every other unpaid line is RETURNED to the carrier now (irreversible, the number can never be bought back).",
+    previewLines("Charged now", p.keep),
+    previewLines("Returned now", p.returned),
+    previewField("Total", p.total === void 0 ? void 0 : `${String(p.total)} ${String(p.currency)}`),
+    "Reply YES to continue, or anything else to change nothing."
+  ].filter((l) => l !== null).join("\n");
+}
+function retryLinesConfirmationText(preview) {
+  const p = preview && typeof preview === "object" ? preview : {};
+  return [
+    "Charge the unpaid phone lines below now (wallet balance first, then the saved card).",
+    previewLines("Lines", p.lines),
+    previewField("Total", p.total === void 0 ? void 0 : `${String(p.total)} ${String(p.currency)}`),
+    "Reply YES to pay, or anything else to change nothing."
+  ].filter((l) => l !== null).join("\n");
+}
+var BILLING_WRITE_NOTE = ' The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server\'s preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK. Answers 200 `{ results: [{ lineId, outcome }] }` \u2014 read EVERY item; with no unpaid line the answer is `{ results: [] }` and nothing is charged. Errors (`error` is "English | Portugu\xEAs"): 403 PERMISSION_DENIED (needs `phone_lines:purchase`, OWNER) | BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) | DESTRUCTIVE_OPERATIONS_BLOCKED; 409 CONFIRMATION_TOKEN_USED | CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED; 429 RATE_LIMITED.' + LINES_NOTE;
+var billingKeep = defineConfirmedTool({
+  name: "phone_lines_billing_keep",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  description: "\u{1F4B3} Choose which UNPAID phone lines (PAYMENT_PENDING, SUSPENDED) to keep via POST /v1/phone-lines/billing/keep with body { lineIds, confirmToken? }: the listed lines are CHARGED now; every unpaid line NOT listed is RETURNED to the carrier now \u2014 irreversible. An empty list returns them all. Outcomes: renewed | failed | returned | return_failed. 400 INVALID_SELECTION when an id is not an unpaid line of the workspace (get them from phone_lines_list)." + BILLING_WRITE_NOTE,
+  inputSchema: {
+    lineIds: external_exports.array(external_exports.string().min(1)).max(100).describe("Unpaid line ids to keep and charge now; the rest are returned")
+  },
+  // mutation-exempt: defineConfirmedTool picks the server-issued factory by key PRESENCE ("serverIssuedToken" in spec); the boolean value is never read, so true→false changes nothing.
+  serverIssuedToken: true,
+  call: (client, args, confirmToken) => client.post(`${LINES_PATH}/billing/keep`, {
+    body: { lineIds: args.lineIds, ...confirmToken ? { confirmToken } : {} }
+  }),
+  confirmationText: keepLinesConfirmationText
+});
+var billingRetry = defineConfirmedTool({
+  name: "phone_lines_billing_retry",
+  annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
+  description: "\u{1F4B3} PAY unpaid phone lines now (after a top-up) via POST /v1/phone-lines/billing/retry with body { lineId?, confirmToken? }: charges every unpaid line (PAYMENT_PENDING, SUSPENDED), or only `lineId` \u2014 wallet first, then the saved card. Outcomes: renewed | failed | skipped. 404 LINE_NOT_FOUND for a `lineId` outside the workspace." + BILLING_WRITE_NOTE,
+  inputSchema: {
+    lineId: lineIdField.optional().describe("Only this line; omit to pay every unpaid line")
+  },
+  // mutation-exempt: defineConfirmedTool picks the server-issued factory by key PRESENCE ("serverIssuedToken" in spec); the boolean value is never read, so true→false changes nothing.
+  serverIssuedToken: true,
+  call: (client, args, confirmToken) => client.post(`${LINES_PATH}/billing/retry`, {
+    body: {
+      ...args.lineId !== void 0 ? { lineId: args.lineId } : {},
+      ...confirmToken ? { confirmToken } : {}
+    }
+  }),
+  confirmationText: retryLinesConfirmationText
+});
 var phoneLineTools = [
   linesList,
   lineGet,
@@ -9929,7 +10033,14 @@ var phoneLineTools = [
   verificationConfirmContact,
   verificationResendContact,
   verificationResendDocument,
-  activationAudio
+  activationAudio,
+  lineRename,
+  lineUndoCancel,
+  lineStatement,
+  billingOutlook,
+  billingCharges,
+  billingKeep,
+  billingRetry
 ];
 
 // packages/mcp-tools/dist/tools/workspace-webhooks.js
@@ -10396,7 +10507,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "be4f5c24520b24b8",
+  "version": "24ed4a85128cce16",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11209,6 +11320,10 @@ var DASHBOARD_MAP_JSON = `{
           "level": 1
         },
         {
+          "id": "PanicRevokeKeysButton.dialog1",
+          "level": 1
+        },
+        {
           "id": "RevealKeyDialog",
           "level": 1
         }
@@ -11237,7 +11352,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "PanicRevokeKeysButton.dialog1"
         },
         {
           "id": "ApiKeys.button:spa.components.PanicRevokeKeysButton.working",
@@ -11248,6 +11364,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Revoking...",
             "es": "Revocando..."
           },
+          "in": "PanicRevokeKeysButton.dialog1",
           "permission": "apikeys:rotate"
         },
         {
@@ -13414,11 +13531,21 @@ var DASHBOARD_MAP_JSON = `{
       "dialogs": [
         {
           "id": "FlowAiGenerateModal",
-          "level": 1
+          "level": 1,
+          "titles": {
+            "pt": "Gerar Flow com I.A.",
+            "en": "Generate Flow with AI",
+            "es": "Generar Flow con I.A."
+          }
         },
         {
           "id": "FlowCreateModal",
-          "level": 1
+          "level": 1,
+          "titles": {
+            "pt": "Clonar Flow",
+            "en": "Clone Flow",
+            "es": "Clonar Flow"
+          }
         },
         {
           "id": "FlowPublishDialog",
@@ -16686,7 +16813,13 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Procesando\u2026"
           },
           "in": "EditLineNameModal",
-          "permission": "phone_lines:read"
+          "permission": "phone_lines:read",
+          "v1": [
+            "PATCH /v1/phone-lines/[id]"
+          ],
+          "mcp": [
+            "phone_lines_rename"
+          ]
         },
         {
           "id": "PhoneLineDetail.link:spa.pages.PhoneLines.other_unpaid_action",
@@ -16719,7 +16852,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Processing\u2026",
             "es": "Procesando\u2026"
           },
-          "permission": "phone_lines:purchase"
+          "permission": "phone_lines:purchase",
+          "v1": [
+            "POST /v1/phone-lines/billing/retry"
+          ],
+          "mcp": [
+            "phone_lines_billing_retry"
+          ]
         },
         {
           "id": "PhoneLineDetail.button:spa.pages.PhoneLines.retry#3",
@@ -16782,7 +16921,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Undo cancellation",
             "es": "Deshacer la cancelaci\xF3n"
           },
-          "permission": "phone_lines:cancel"
+          "permission": "phone_lines:cancel",
+          "v1": [
+            "POST /v1/phone-lines/[id]/undo-cancel"
+          ],
+          "mcp": [
+            "phone_lines_undo_cancel"
+          ]
         }
       ],
       "errors": [
@@ -17400,7 +17545,13 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Procesando\u2026"
           },
           "in": "KeepLinesModal",
-          "permission": "phone_lines:purchase"
+          "permission": "phone_lines:purchase",
+          "v1": [
+            "POST /v1/phone-lines/billing/keep"
+          ],
+          "mcp": [
+            "phone_lines_billing_keep"
+          ]
         },
         {
           "id": "PhoneLines.link:spa.pages.PhoneLines.add_balance#2",
@@ -17432,7 +17583,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Processing\u2026",
             "es": "Procesando\u2026"
           },
-          "permission": "phone_lines:purchase"
+          "permission": "phone_lines:purchase",
+          "v1": [
+            "POST /v1/phone-lines/billing/retry"
+          ],
+          "mcp": [
+            "phone_lines_billing_retry"
+          ]
         },
         {
           "id": "PhoneLines.link:spa.pages.PhoneLines.send_document",
@@ -18156,10 +18313,10 @@ var DASHBOARD_MAP_JSON = `{
           },
           "permission": "billing:read",
           "v1": [
-            "GET /v1/phone-lines/[id]"
+            "GET /v1/phone-lines/statement"
           ],
           "mcp": [
-            "phone_lines_get"
+            "phone_lines_statement"
           ]
         },
         {
@@ -20956,6 +21113,10 @@ var DASHBOARD_MAP_JSON = `{
           "level": 1
         },
         {
+          "id": "PanicRevokeKeysButton.dialog1",
+          "level": 1
+        },
+        {
           "id": "PrimaryWorkspaceKeyCard.dialog1",
           "level": 1
         },
@@ -20979,7 +21140,8 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Fechar",
             "en": "Close",
             "es": "Cerrar"
-          }
+          },
+          "in": "PanicRevokeKeysButton.dialog1"
         },
         {
           "id": "WorkspaceApiKeys.button:spa.components.PanicRevokeKeysButton.working",
@@ -20990,6 +21152,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Revoking...",
             "es": "Revocando..."
           },
+          "in": "PanicRevokeKeysButton.dialog1",
           "permission": "apikeys:rotate"
         },
         {
@@ -22072,7 +22235,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.11";
+var CLI_VERSION = "0.9.13";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {

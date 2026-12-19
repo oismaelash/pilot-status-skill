@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.9.13
+
+### Added
+
+- `pilot-status run phone_lines_rename`, `phone_lines_undo_cancel`, `phone_lines_statement`,
+  `phone_lines_billing_outlook`, `phone_lines_billing_charges`, `phone_lines_billing_retry` and
+  `phone_lines_billing_keep` (inherited from the MCP catalog): rename a line, undo a scheduled cancellation,
+  the ledger by product, the renewal outlook and the line charges (`billing:read`), and the two confirm-token
+  money writes (pay unpaid lines; keep some and return the rest) that need `phone_lines:purchase` and
+  `billing:write`.
+
+### Changed
+
+- `numbers_get` documents `historyImport.progress` (state and percent).
+
 ## 0.9.11
 
 ### Fixed

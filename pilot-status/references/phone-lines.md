@@ -159,3 +159,73 @@ Locate the call RECORDING of one phone-line activation (GET /v1/phone-lines/acti
 | argument | type | required | description |
 |---|---|---|---|
 | `activationId` | string | yes | Activation (code request) id |
+
+## `phone_lines_rename`
+
+write · **needs --yes after the user confirms**
+
+Name a phone line via PATCH /v1/phone-lines/{id} with body `{ name }`; answers `{ line }`. Trimmed; an empty string clears the name (the line shows its formatted number again). Over 60 characters is 400 INVALID_LINE_NAME; 404 LINE_NOT_FOUND. Any status. The previous name is replaced. Requires `phone_lines:read` (ADMIN and up). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+| `name` | string | yes | New name, at most 60 characters; empty clears it |
+
+## `phone_lines_undo_cancel`
+
+write · **needs --yes after the user confirms**
+
+Undo a SCHEDULED cancellation of a paid line via POST /v1/phone-lines/{id}/undo-cancel; answers `{ line }` with `cancelAtPeriodEnd: false` — the line renews again. Only an ACTIVE line with `cancelAtPeriodEnd: true` qualifies: anything else is 409 NOT_SCHEDULED_FOR_CANCELLATION (a line already returned cannot come back). 404 LINE_NOT_FOUND. Moves no money. Requires `phone_lines:cancel` (OWNER only). Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key).
+
+| argument | type | required | description |
+|---|---|---|---|
+| `id` | string | yes | Phone line id (from phone_lines_list) |
+
+## `phone_lines_statement`
+
+read-only
+
+Read the wallet statement with the product of each entry via GET /v1/phone-lines/statement, newest first: `{ entries: [{ type, product (WHATSAPP \| PHONE_LINES), amount, balanceAfter, currency, reason, createdAt }] }` (money as 2-decimal strings). `limit` 1..500 (default 100). Requires `billing:read`. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `limit` | integer | no | Entries to return, 1..500 (default 100) |
+
+## `phone_lines_billing_outlook`
+
+read-only
+
+Read who pays each open line's next renewal via GET /v1/phone-lines/billing/outlook: `{ balance, currency, hasCard, lookahead { days, lineCount, total, covered, short }, lines: [{ id, name, display, status, price, currency, currentPeriodEnd, cancelAtPeriodEnd, amountDue, nextRenewalPayer (WALLET \| CARD \| WALLET_AND_CARD \| UNCOVERED \| null) }] }`. `lookahead.short` true = the balance does not cover the renewals of the next days and there is no saved card. Money as 2-decimal strings. Requires `billing:read`. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+No arguments.
+
+## `phone_lines_billing_charges`
+
+read-only
+
+List every charge of every phone line (purchase and renewals, any status), newest first, via GET /v1/phone-lines/billing/charges: `{ charges: [{ lineId, lineName, lineDisplay, periodStart, periodEnd, amount, currency, status (PENDING \| PAID \| FAILED \| REFUNDED), attempts, failureReason, nextRetryAt, paidAt, createdAt }], nextCursor }`. `limit` 1..50 (default 20); pass `nextCursor` back as `cursor`. 400 INVALID_CURSOR. Requires `billing:read`. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `limit` | integer | no | Charges per page, 1..50 (default 20) |
+| `cursor` | string | no | The nextCursor of the previous page |
+
+## `phone_lines_billing_keep`
+
+write · **needs --yes after the user confirms**
+
+💳 Choose which UNPAID phone lines (PAYMENT_PENDING, SUSPENDED) to keep via POST /v1/phone-lines/billing/keep with body { lineIds, confirmToken? }: the listed lines are CHARGED now; every unpaid line NOT listed is RETURNED to the carrier now — irreversible. An empty list returns them all. Outcomes: renewed \| failed \| returned \| return_failed. 400 INVALID_SELECTION when an id is not an unpaid line of the workspace (get them from phone_lines_list). The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server's preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK. Answers 200 `{ results: [{ lineId, outcome }] }` — read EVERY item; with no unpaid line the answer is `{ results: [] }` and nothing is charged. Errors (`error` is "English \| Português"): 403 PERMISSION_DENIED (needs `phone_lines:purchase`, OWNER) \| BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) \| DESTRUCTIVE_OPERATIONS_BLOCKED; 409 CONFIRMATION_TOKEN_USED \| CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED; 429 RATE_LIMITED. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `lineIds` | string[] | yes | Unpaid line ids to keep and charge now; the rest are returned |
+
+## `phone_lines_billing_retry`
+
+write · **needs --yes after the user confirms**
+
+💳 PAY unpaid phone lines now (after a top-up) via POST /v1/phone-lines/billing/retry with body { lineId?, confirmToken? }: charges every unpaid line (PAYMENT_PENDING, SUSPENDED), or only `lineId` — wallet first, then the saved card. Outcomes: renewed \| failed \| skipped. 404 LINE_NOT_FOUND for a `lineId` outside the workspace. The confirm token is minted by the SERVER: the first call (no confirm_token) changes nothing and returns the server's preview as `confirmation_text`. Show it to the user VERBATIM and NEVER call the confirm step without their explicit OK. Answers 200 `{ results: [{ lineId, outcome }] }` — read EVERY item; with no unpaid line the answer is `{ results: [] }` and nothing is charged. Errors (`error` is "English \| Português"): 403 PERMISSION_DENIED (needs `phone_lines:purchase`, OWNER) \| BILLING_WRITE_NOT_ENABLED (the OWNER must enable billing:write on this key) \| DESTRUCTIVE_OPERATIONS_BLOCKED; 409 CONFIRMATION_TOKEN_USED \| CONFIRMATION_TOKEN_MISMATCH; 410 CONFIRMATION_TOKEN_EXPIRED; 429 RATE_LIMITED. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `lineId` | string | no | Only this line; omit to pay every unpaid line |
