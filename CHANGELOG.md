@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.9.11
+
+### Fixed
+
+- CHANGELOG: moved the 0.9.10 section above 0.9.9; it had been published below 0.9.7. No code or
+  catalog change.
+
+## 0.9.10
+
+### Added
+
+- `pilot-status run numbers_instances_list` (`GET /v1/numbers/{id}/instances`, inherited from the
+  MCP catalog): list the connections of a QR number (read-only, not gated).
+- `pilot-status run numbers_instances_rename` (`PATCH /v1/numbers/{id}/instances/{instanceId}`):
+  rename one connection; not gated (no `--yes`).
+- `pilot-status run numbers_connect_abandon` (`POST /v1/numbers/{id}/connect/abandon`,
+  confirm-guarded destructive command): preview + confirm token first; needs `--yes`.
+- `numbers_remote_pairing` accepts `numberId` (with `provider: "META"`) to re-sign a link for an
+  existing Meta placeholder.
+
 ## 0.9.9
 
 ### Fixed
@@ -24,19 +44,6 @@
 
 - CHANGELOG: removed `numbers_cloud_api_register` from the 0.9.3 section; the command shipped in
   0.9.6. No code or catalog change.
-
-## 0.9.10
-
-### Added
-
-- `pilot-status run numbers_instances_list` (`GET /v1/numbers/{id}/instances`, inherited from the
-  MCP catalog): list the connections of a QR number (read-only, not gated).
-- `pilot-status run numbers_instances_rename` (`PATCH /v1/numbers/{id}/instances/{instanceId}`):
-  rename one connection; not gated (no `--yes`).
-- `pilot-status run numbers_connect_abandon` (`POST /v1/numbers/{id}/connect/abandon`,
-  confirm-guarded destructive command): preview + confirm token first; needs `--yes`.
-- `numbers_remote_pairing` accepts `numberId` (with `provider: "META"`) to re-sign a link for an
-  existing Meta placeholder.
 
 ## 0.9.6
 

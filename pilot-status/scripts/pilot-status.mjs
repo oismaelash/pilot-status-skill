@@ -22072,7 +22072,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.10";
+var CLI_VERSION = "0.9.11";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
