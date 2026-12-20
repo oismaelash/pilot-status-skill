@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.9.16
+
+### Added
+
+- `pilot-status run group_join`, `community_create` and `community_groups_add` (inherited from
+  the MCP catalog): join a group by invite link or code, create a community and add groups to a
+  community. QR (Evolution GO) numbers only; other providers answer `400 FEATURE_NOT_SUPPORTED`.
+- `pilot-status run community_groups_remove` (destructive, gated with `--yes`): remove groups
+  from a community.
+
 ## 0.9.15
 
 ### Added

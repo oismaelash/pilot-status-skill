@@ -6884,6 +6884,9 @@ var participantsParam = external_exports.array(external_exports.string().min(1))
 function groupPath(groupId, suffix = "") {
   return `/v1/groups/${encodeURIComponent(String(groupId))}${suffix}`;
 }
+function communityPath(communityId, suffix = "") {
+  return `/v1/communities/${encodeURIComponent(String(communityId))}${suffix}`;
+}
 var groupsList = defineTool({
   name: "groups_list",
   annotations: {
@@ -7029,6 +7032,76 @@ var groupPin = defineTool({
     body: { messageId: args.messageId, action: args.action }
   })
 });
+var groupJoin = defineTool({
+  name: "group_join",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Join a WhatsApp group by invite link or invite code via POST /v1/groups/join. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide exactly one of inviteLink (https://chat.whatsapp.com/<code>) or code. Returns { id, name, status } where id is the group JID ending in @g.us and status is joined | already_member | pending_approval. Joining a group the number is already in is a no-op success (already_member). Number-scoped API key required.",
+  inputSchema: {
+    inviteLink: external_exports.string().min(1).optional().describe("WhatsApp group invite link (https://chat.whatsapp.com/<code>)"),
+    code: external_exports.string().min(1).optional().describe("WhatsApp group invite code (5-64 chars of A-Z, a-z, 0-9, _ or -)")
+  },
+  handler: (client, args) => {
+    const body = {};
+    if (args.inviteLink !== void 0)
+      body.inviteLink = String(args.inviteLink);
+    if (args.code !== void 0)
+      body.code = String(args.code);
+    return client.post("/v1/groups/join", { body });
+  }
+});
+var communityCreate = defineTool({
+  name: "community_create",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Create a WhatsApp community via POST /v1/communities. Returns 201 { id, name } where id is the community JID ending in @g.us (use it as communityId and as a groupId target). QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Creating external state is not idempotent: send an Idempotency-Key on retries. Number-scoped API key required.",
+  inputSchema: {
+    name: external_exports.string().min(1).describe("Community name (1-100 characters)")
+  },
+  handler: (client, args) => client.post("/v1/communities", { body: { name: args.name } })
+});
+var communityGroupsAdd = defineTool({
+  name: "community_groups_add",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Add groups to a WhatsApp community via POST /v1/communities/{communityId}/groups. communityId and each group id are WhatsApp JIDs ending in @g.us (1-50 unique ids). Returns 200 { added, failed }; per-group refusals appear in failed and retrying is safe. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Number-scoped API key required.",
+  inputSchema: {
+    communityId: external_exports.string().min(1).describe("Community JID ending in @g.us"),
+    groupIds: external_exports.array(external_exports.string().min(1)).min(1).max(50).describe("Group JIDs ending in @g.us (1-50 unique ids)")
+  },
+  handler: (client, args) => client.post(communityPath(args.communityId, "/groups"), {
+    body: { groupIds: args.groupIds }
+  })
+});
+var communityGroupsRemove = defineTool({
+  name: "community_groups_remove",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Remove groups from a WhatsApp community via DELETE /v1/communities/{communityId}/groups. communityId and each group id are WhatsApp JIDs ending in @g.us (1-50 unique ids). Returns 200 { removed, failed }; the group keeps existing and can be re-added. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Number-scoped API key required.",
+  inputSchema: {
+    communityId: external_exports.string().min(1).describe("Community JID ending in @g.us"),
+    groupIds: external_exports.array(external_exports.string().min(1)).min(1).max(50).describe("Group JIDs ending in @g.us (1-50 unique ids)")
+  },
+  handler: (client, args) => client.delete(communityPath(args.communityId, "/groups"), {
+    body: { groupIds: args.groupIds }
+  })
+});
 var newslettersList = defineTool({
   name: "newsletters_list",
   annotations: {
@@ -7066,6 +7139,10 @@ var groupTools = [
   groupParticipantsDemote,
   groupInvite,
   groupPin,
+  groupJoin,
+  communityCreate,
+  communityGroupsAdd,
+  communityGroupsRemove,
   newslettersList
 ];
 
@@ -10726,7 +10803,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "495d4ac313955324",
+  "version": "429bf2c87fcad960",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -12477,7 +12554,14 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Encaminhar",
             "en": "Forward",
             "es": "Reenviar"
-          }
+          },
+          "permission": "messages:send",
+          "v1": [
+            "POST /v1/messages/[id]/forward"
+          ],
+          "mcp": [
+            "messages_forward"
+          ]
         },
         {
           "id": "Chat.button:Pause",
@@ -12782,7 +12866,14 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Arquivadas",
             "en": "Archived",
             "es": "Archivados"
-          }
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
         },
         {
           "id": "Chat.button:Cancel",
@@ -12832,7 +12923,14 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Forwarding\u2026",
             "es": "Reenviando\u2026"
           },
-          "in": "ForwardMessageDialog"
+          "in": "ForwardMessageDialog",
+          "permission": "messages:send",
+          "v1": [
+            "POST /v1/messages/[id]/forward"
+          ],
+          "mcp": [
+            "messages_forward"
+          ]
         },
         {
           "id": "Chat.button:spa.components.chat.MediaSendPreview.back",
@@ -12904,7 +13002,14 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Forward",
             "es": "Reenviar"
           },
-          "in": "MediaViewer.media"
+          "in": "MediaViewer.media",
+          "permission": "messages:send",
+          "v1": [
+            "POST /v1/messages/[id]/forward"
+          ],
+          "mcp": [
+            "messages_forward"
+          ]
         },
         {
           "id": "Chat.button:spa.components.chat.MediaViewer.download",
@@ -13174,6 +13279,246 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Cerrar"
           },
           "in": "Chat.message_info"
+        },
+        {
+          "id": "Chat.button:spa.components.chat.ConversationList.search_conversation",
+          "kind": "button",
+          "labels": {
+            "pt": "Buscar conversa",
+            "en": "Search conversation",
+            "es": "Buscar conversaci\xF3n"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ChatThread.pin",
+          "kind": "menu",
+          "labels": {
+            "pt": "Fixar mensagem",
+            "en": "Pin message",
+            "es": "Fijar mensaje"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "POST /v1/messages/[id]/pin"
+          ],
+          "mcp": [
+            "messages_pin"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ChatThread.unpin",
+          "kind": "menu",
+          "labels": {
+            "pt": "Desafixar mensagem",
+            "en": "Unpin message",
+            "es": "Desfijar mensaje"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "DELETE /v1/messages/[id]/pin"
+          ],
+          "mcp": [
+            "messages_unpin"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationHeaderMenu.clear",
+          "kind": "menu",
+          "labels": {
+            "pt": "Limpar conversa",
+            "en": "Clear chat",
+            "es": "Limpiar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationHeaderMenu.delete",
+          "kind": "menu",
+          "labels": {
+            "pt": "Excluir conversa",
+            "en": "Delete chat",
+            "es": "Eliminar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationHeaderMenu.mark_unread",
+          "kind": "menu",
+          "labels": {
+            "pt": "Marcar como n\xE3o lida",
+            "en": "Mark as unread",
+            "es": "Marcar como no le\xEDda"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationList.archive",
+          "kind": "menu",
+          "labels": {
+            "pt": "Arquivar conversa",
+            "en": "Archive chat",
+            "es": "Archivar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationList.pin",
+          "kind": "menu",
+          "labels": {
+            "pt": "Fixar conversa",
+            "en": "Pin chat",
+            "es": "Fijar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationList.unarchive",
+          "kind": "menu",
+          "labels": {
+            "pt": "Desarquivar conversa",
+            "en": "Unarchive chat",
+            "es": "Desarchivar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.menu:spa.components.chat.ConversationList.unpin",
+          "kind": "menu",
+          "labels": {
+            "pt": "Desafixar conversa",
+            "en": "Unpin chat",
+            "es": "Desfijar conversaci\xF3n"
+          },
+          "permission": "messages:send",
+          "v1": [
+            "PATCH /v1/conversations/[id]"
+          ],
+          "mcp": [
+            "conversations_update"
+          ]
+        },
+        {
+          "id": "Chat.tab:spa.components.chat.ConversationList.direct",
+          "kind": "tab",
+          "labels": {
+            "pt": "Diretas",
+            "en": "Direct",
+            "es": "Directas"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
+        },
+        {
+          "id": "Chat.tab:spa.components.chat.ConversationList.groups",
+          "kind": "tab",
+          "labels": {
+            "pt": "Grupos",
+            "en": "Groups",
+            "es": "Grupos"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
+        },
+        {
+          "id": "Chat.tab:spa.components.chat.ConversationList.newsletter",
+          "kind": "tab",
+          "labels": {
+            "pt": "Newsletter",
+            "en": "Newsletter",
+            "es": "Newsletter"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
+        },
+        {
+          "id": "Chat.tab:spa.components.chat.ConversationList.pinned",
+          "kind": "tab",
+          "labels": {
+            "pt": "Fixadas",
+            "en": "Pinned",
+            "es": "Fijadas"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
+        },
+        {
+          "id": "Chat.tab:spa.components.chat.ConversationList.unread",
+          "kind": "tab",
+          "labels": {
+            "pt": "N\xE3o lidas",
+            "en": "Unread",
+            "es": "No le\xEDdos"
+          },
+          "permission": "chat:read",
+          "v1": [
+            "GET /v1/conversations"
+          ],
+          "mcp": [
+            "conversations_list"
+          ]
         }
       ],
       "errors": [
@@ -15499,6 +15844,9 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "numbers:connect",
           "v1": [
             "POST /v1/numbers/[id]/instances"
+          ],
+          "mcp": [
+            "numbers_instances_add"
           ]
         },
         {
@@ -15553,6 +15901,9 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "numbers:connect",
           "v1": [
             "POST /v1/numbers/[id]/instances"
+          ],
+          "mcp": [
+            "numbers_instances_add"
           ]
         },
         {
@@ -15670,6 +16021,9 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "numbers:delete",
           "v1": [
             "DELETE /v1/numbers/[id]/instances/[instanceId]"
+          ],
+          "mcp": [
+            "numbers_instances_delete"
           ]
         },
         {
@@ -15691,7 +16045,13 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Verify Token",
             "es": "Verify Token"
           },
-          "permission": "apikeys:reveal"
+          "permission": "apikeys:reveal",
+          "v1": [
+            "GET /v1/numbers/[id]/webhook-verify-token"
+          ],
+          "mcp": [
+            "numbers_webhook_verify_token"
+          ]
         },
         {
           "id": "Numbers.button:spa.pages.Numbers.copied#2",
@@ -16281,6 +16641,38 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Restaurando\u2026"
           },
           "in": "RestoreNumberDialog"
+        },
+        {
+          "id": "Numbers.button:meta_health_check",
+          "kind": "button",
+          "labels": {
+            "pt": "Verificar sa\xFAde na Meta",
+            "en": "Check Meta health",
+            "es": "Verificar estado en Meta"
+          },
+          "permission": "numbers:read",
+          "v1": [
+            "POST /v1/numbers/[id]/meta-health-check"
+          ],
+          "mcp": [
+            "numbers_meta_health_check"
+          ]
+        },
+        {
+          "id": "Numbers.button:meta_lookup",
+          "kind": "button",
+          "labels": {
+            "pt": "Consultar n\xFAmero na Meta",
+            "en": "Look up number in Meta",
+            "es": "Consultar n\xFAmero en Meta"
+          },
+          "permission": "numbers:connect",
+          "v1": [
+            "POST /v1/numbers/meta/lookup"
+          ],
+          "mcp": [
+            "numbers_meta_lookup"
+          ]
         }
       ],
       "errors": [
@@ -19218,16 +19610,6 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Intentar de nuevo"
           },
           "permission": "workspace:read"
-        },
-        {
-          "id": "Profile.button:spa.pages.Profile.sign_in_methods_add",
-          "kind": "button",
-          "labelKey": "spa.pages.Profile.sign_in_methods_add",
-          "labels": {
-            "pt": "Confirmar WhatsApp ou e-mail",
-            "en": "Confirm WhatsApp or e-mail",
-            "es": "Confirmar WhatsApp o correo"
-          }
         }
       ],
       "errors": [
@@ -22460,6 +22842,9 @@ var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
   "stories_send",
   "groups_create",
+  "group_join",
+  "community_create",
+  "community_groups_add",
   "group_participants_add",
   "call_initiate",
   "call_play",
@@ -22485,7 +22870,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.15";
+var CLI_VERSION = "0.9.16";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {

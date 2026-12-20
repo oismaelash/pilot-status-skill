@@ -108,6 +108,49 @@ Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Pr
 | `messageId` | string | yes | Provider message id to pin/unpin |
 | `action` | "pin" \| "unpin" | yes | Whether to pin or unpin the message |
 
+## `group_join`
+
+write · **needs --yes after the user confirms**
+
+Join a WhatsApp group by invite link or invite code via POST /v1/groups/join. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide exactly one of inviteLink (https://chat.whatsapp.com/<code>) or code. Returns { id, name, status } where id is the group JID ending in @g.us and status is joined \| already_member \| pending_approval. Joining a group the number is already in is a no-op success (already_member). Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `inviteLink` | string | no | WhatsApp group invite link (https://chat.whatsapp.com/<code>) |
+| `code` | string | no | WhatsApp group invite code (5-64 chars of A-Z, a-z, 0-9, _ or -) |
+
+## `community_create`
+
+write · **needs --yes after the user confirms**
+
+Create a WhatsApp community via POST /v1/communities. Returns 201 { id, name } where id is the community JID ending in @g.us (use it as communityId and as a groupId target). QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Creating external state is not idempotent: send an Idempotency-Key on retries. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | Community name (1-100 characters) |
+
+## `community_groups_add`
+
+write · **needs --yes after the user confirms**
+
+Add groups to a WhatsApp community via POST /v1/communities/{communityId}/groups. communityId and each group id are WhatsApp JIDs ending in @g.us (1-50 unique ids). Returns 200 { added, failed }; per-group refusals appear in failed and retrying is safe. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `communityId` | string | yes | Community JID ending in @g.us |
+| `groupIds` | string[] | yes | Group JIDs ending in @g.us (1-50 unique ids) |
+
+## `community_groups_remove`
+
+write · **needs --yes after the user confirms**
+
+Remove groups from a WhatsApp community via DELETE /v1/communities/{communityId}/groups. communityId and each group id are WhatsApp JIDs ending in @g.us (1-50 unique ids). Returns 200 { removed, failed }; the group keeps existing and can be re-added. QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `communityId` | string | yes | Community JID ending in @g.us |
+| `groupIds` | string[] | yes | Group JIDs ending in @g.us (1-50 unique ids) |
+
 ## `newsletters_list`
 
 read-only
