@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.18
+
+### Changed
+
+- SKILL.md description: colon instead of an em dash before the feature list. No catalog change.
+
 ## 0.9.17
 
 ### Fixed
