@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0
+
+### Added
+
+- `pilot-status run labels_list`, `labels_create`, `labels_update`, `labels_delete`,
+  `labels_chat_list`, `labels_chat_attach`, `labels_chat_detach`, `labels_message_list`,
+  `labels_message_attach` and `labels_message_detach` (inherited from the MCP catalog), for
+  WhatsApp-native labels of one number. Every tool takes `--number-id`; reads need `chat:read`,
+  writes need `messages:send`; official Meta numbers answer 400 `NOT_SUPPORTED_FOR_META`;
+  `labels_delete` is destructive and requires `--yes`.
+
 ## 0.9.18
 
 ### Changed

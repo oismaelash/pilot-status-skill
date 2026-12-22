@@ -6484,6 +6484,217 @@ var storyDelete = defineTool({
 });
 var storyTools = [storiesSend, storyGet, storyDelete];
 
+// packages/mcp-tools/dist/tools/labels.js
+var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) or legacy instance id \u2014 the {numberId} path segment");
+var labelIdField = external_exports.string().min(1).max(128).describe("Label id, scoped to this number (from labels_list)");
+var labelNameField = external_exports.string().min(1).max(100).describe("Label name (1\u2013100 chars, trimmed)");
+var labelColorField = external_exports.number().int().min(0).max(19).describe("Optional WhatsApp palette index 0\u201319");
+var jidField = external_exports.string().min(1).describe("Target chat: an E.164 phone, a participantId (bare digits), or a full jid ending in @s.whatsapp.net, @g.us (group) or @lid; URL-encoded here");
+var messageIdField = external_exports.string().min(1).max(256).describe("Message: the Pilot Status message id, the WhatsApp message id, or the outbound Message.id (resolved to its stored message)");
+var idempotencyKeyField = external_exports.string().min(1).max(255).optional().describe("Optional Idempotency-Key header: retrying with the SAME key and body replays the first 2xx response");
+var LABEL_ERRORS = " Errors: 400 NOT_SUPPORTED_FOR_META on an official (Meta) number; 422 FEATURE_NOT_SUPPORTED when the connection type lacks this operation; 404 NUMBER_NOT_FOUND when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED; 429 RATE_LIMITED; 502 WHATSAPP_UPSTREAM_ERROR; 504 LABEL_TIMEOUT on a write (it may have been applied).";
+var LABEL_DTO = "Each label is {labelId, name, color, predefined}; labelId is scoped to one number. ";
+function labelsPath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.numberId))}/labels`;
+}
+function labelPath(args) {
+  return `${labelsPath(args)}/${encodeURIComponent(String(args.labelId))}`;
+}
+function chatLabelsPath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.numberId))}/chats/${encodeURIComponent(String(args.jid))}/labels`;
+}
+function chatLabelPath(args) {
+  return `${chatLabelsPath(args)}/${encodeURIComponent(String(args.labelId))}`;
+}
+function messageLabelsPath(args) {
+  return `/v1/numbers/${encodeURIComponent(String(args.numberId))}/messages/${encodeURIComponent(String(args.messageId))}/labels`;
+}
+function messageLabelPath(args) {
+  return `${messageLabelsPath(args)}/${encodeURIComponent(String(args.labelId))}`;
+}
+function idempotencyHeader(args) {
+  if (args.idempotencyKey === void 0)
+    return {};
+  return { headers: { "Idempotency-Key": String(args.idempotencyKey) } };
+}
+var labelsList = defineTool({
+  name: "labels_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "List the WhatsApp labels of one number via GET /v1/numbers/{numberId}/labels \u2192 `{ labels, asOf }`. " + LABEL_DTO + "Reads the provider's label mirror on every request (asOf is the snapshot instant; provider order is preserved). Needs `chat:read`. Official (Meta) numbers answer 400 NOT_SUPPORTED_FOR_META." + LABEL_ERRORS,
+  inputSchema: { numberId: numberIdField },
+  handler: (client, args) => client.get(labelsPath(args))
+});
+var labelsCreate = defineTool({
+  name: "labels_create",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: false,
+    openWorldHint: true
+  },
+  description: "Create a WhatsApp label on one number via POST /v1/numbers/{numberId}/labels with `{ name, color? }` (name 1\u2013100 chars, color 0\u201319). Returns 201 with the created label DTO. Not idempotent: pass idempotencyKey to make retries safe. Only some QR connection types support it (422 FEATURE_NOT_SUPPORTED otherwise); official numbers answer 400 NOT_SUPPORTED_FOR_META. WhatsApp refusals map to 422 LABEL_OPERATION_REJECTED. Needs `messages:send`." + LABEL_ERRORS,
+  inputSchema: {
+    numberId: numberIdField,
+    name: labelNameField,
+    color: labelColorField.optional(),
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.post(labelsPath(args), {
+    body: { name: args.name, ...args.color !== void 0 ? { color: args.color } : {} },
+    ...idempotencyHeader(args)
+  })
+});
+var labelsUpdate = defineTool({
+  name: "labels_update",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Rename and/or recolor a WhatsApp label via PATCH /v1/numbers/{numberId}/labels/{labelId} with at least one of `name` (1\u2013100 chars) or `color` (0\u201319). Returns the updated label DTO. 404 LABEL_NOT_FOUND when the label does not exist on this number; provider refusals map to 422 LABEL_OPERATION_REJECTED. Only some QR connection types support it (422 FEATURE_NOT_SUPPORTED); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send`.",
+  inputSchema: {
+    numberId: numberIdField,
+    labelId: labelIdField,
+    name: labelNameField.optional(),
+    color: labelColorField.optional(),
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => {
+    const body = {};
+    if (args.name !== void 0)
+      body.name = args.name;
+    if (args.color !== void 0)
+      body.color = args.color;
+    return client.patch(labelPath(args), { body, ...idempotencyHeader(args) });
+  }
+});
+var labelsDelete = defineTool({
+  name: "labels_delete",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "DELETE a WhatsApp label from the account via DELETE /v1/numbers/{numberId}/labels/{labelId}. Irreversible: the label and every chat/message assignment disappear from the WhatsApp account (no local copy exists). Returns `{ deleted: true }`. 404 LABEL_NOT_FOUND when absent; a repeated delete without idempotencyKey answers 404, while the same key within 24 h replays the stored 200. Only some QR connection types support it (422 FEATURE_NOT_SUPPORTED); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send` and is blocked for keys with destructive tools disabled (403 DESTRUCTIVE_OPERATIONS_BLOCKED).",
+  inputSchema: {
+    numberId: numberIdField,
+    labelId: labelIdField,
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.delete(labelPath(args), idempotencyHeader(args))
+});
+var labelsChatList = defineTool({
+  name: "labels_chat_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "List the labels attached to one chat via GET /v1/numbers/{numberId}/chats/{jid}/labels \u2192 `{ labels, asOf }` where each label also carries `knownSince` (read-back comes from Pilot's local state recorded for API writes, bounded by asOf). " + LABEL_DTO + "The `jid` accepts an E.164 phone, a participantId, or a full @s.whatsapp.net / @g.us / @lid jid; 404 CHAT_NOT_FOUND when the chat is not stored for this number. Needs `chat:read`. Official (Meta) numbers answer 400 NOT_SUPPORTED_FOR_META." + LABEL_ERRORS,
+  inputSchema: { numberId: numberIdField, jid: jidField },
+  handler: (client, args) => client.get(chatLabelsPath(args))
+});
+var labelsChatAttach = defineTool({
+  name: "labels_chat_attach",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Attach a label to a chat via POST /v1/numbers/{numberId}/chats/{jid}/labels/{labelId}. Returns `{ attached: true }`. `jid` accepts an E.164 phone, a participantId, or a full @s.whatsapp.net / @g.us / @lid jid; the chat need not exist in Pilot's store. Reversible with labels_chat_detach. Some QR connection types support it (422 FEATURE_NOT_SUPPORTED otherwise); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send`.",
+  inputSchema: {
+    numberId: numberIdField,
+    jid: jidField,
+    labelId: labelIdField,
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.post(chatLabelPath(args), idempotencyHeader(args))
+});
+var labelsChatDetach = defineTool({
+  name: "labels_chat_detach",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Remove a label from a chat via DELETE /v1/numbers/{numberId}/chats/{jid}/labels/{labelId}. Returns `{ attached: false }`. Reversible and not on the destructive list. Same `jid` grammar as labels_chat_attach. Some QR connection types support it (422 FEATURE_NOT_SUPPORTED otherwise); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send`.",
+  inputSchema: {
+    numberId: numberIdField,
+    jid: jidField,
+    labelId: labelIdField,
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.delete(chatLabelPath(args), idempotencyHeader(args))
+});
+var labelsMessageList = defineTool({
+  name: "labels_message_list",
+  annotations: {
+    readOnlyHint: true,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "List the labels attached to one message via GET /v1/numbers/{numberId}/messages/{messageId}/labels \u2192 `{ labels, asOf }` where each label also carries `knownSince` (read-back comes from Pilot's local state recorded for API writes, bounded by asOf). " + LABEL_DTO + "`messageId` accepts the Pilot Status message id, the WhatsApp message id, or the outbound Message.id. Needs `chat:read`. Official (Meta) numbers answer 400 NOT_SUPPORTED_FOR_META; 404 MESSAGE_NOT_FOUND when the message does not belong to this number." + LABEL_ERRORS,
+  inputSchema: { numberId: numberIdField, messageId: messageIdField },
+  handler: (client, args) => client.get(messageLabelsPath(args))
+});
+var labelsMessageAttach = defineTool({
+  name: "labels_message_attach",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Attach a label to a message via POST /v1/numbers/{numberId}/messages/{messageId}/labels/{labelId}. Returns `{ attached: true }`. `messageId` accepts the Pilot Status message id, the WhatsApp message id, or the outbound Message.id; 404 MESSAGE_NOT_FOUND when unknown for this number, 409 MESSAGE_NOT_LABELABLE when the message has no WhatsApp id or chat yet. Reversible with labels_message_detach. Only some QR connection types support message labels (422 FEATURE_NOT_SUPPORTED); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send`.",
+  inputSchema: {
+    numberId: numberIdField,
+    messageId: messageIdField,
+    labelId: labelIdField,
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.post(messageLabelPath(args), idempotencyHeader(args))
+});
+var labelsMessageDetach = defineTool({
+  name: "labels_message_detach",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: false,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Remove a label from a message via DELETE /v1/numbers/{numberId}/messages/{messageId}/labels/{labelId}. Returns `{ attached: false }`. Reversible and not on the destructive list. Same `messageId` grammar as labels_message_attach. Some QR connection types support message labels (422 FEATURE_NOT_SUPPORTED otherwise); official numbers answer 400 NOT_SUPPORTED_FOR_META. Needs `messages:send`.",
+  inputSchema: {
+    numberId: numberIdField,
+    messageId: messageIdField,
+    labelId: labelIdField,
+    idempotencyKey: idempotencyKeyField
+  },
+  handler: (client, args) => client.delete(messageLabelPath(args), idempotencyHeader(args))
+});
+var labelTools = [
+  labelsList,
+  labelsCreate,
+  labelsUpdate,
+  labelsDelete,
+  labelsChatList,
+  labelsChatAttach,
+  labelsChatDetach,
+  labelsMessageList,
+  labelsMessageAttach,
+  labelsMessageDetach
+];
+
 // packages/mcp-tools/dist/tools/conversations.js
 var conversationsList = defineTool({
   name: "conversations_list",
@@ -9065,7 +9276,7 @@ var webhooksList = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the WhatsApp number's webhooks via GET /v1/webhooks. Returns each webhook's id, name, url, events, active flag, lastTriggered, whatsappNumberIds, hasSecret and the delivery circuit status (circuitOpen, circuitOpenedAt, heldCount, droppedCount). The signing secret itself is never returned \u2014 " + SECRET_RECOVERY_NOTE + " A webhook with circuitOpen=true is PAUSED by the circuit breaker: resume it with webhooks_reactivate. Pick the relevant webhook id, then call webhook_events to inspect its recent delivery attempts. Number-scoped API key required." + UTC_NOTE,
+  description: "List the WhatsApp number's webhooks via GET /v1/webhooks. Returns each webhook's id, name, url, events, active flag, lastTriggered, whatsappNumberIds, hasSecret, hasBearerToken and the delivery circuit status (circuitOpen, circuitOpenedAt, heldCount, droppedCount). The signing secret itself is never returned \u2014 " + SECRET_RECOVERY_NOTE + " The Authorization: Bearer token is never returned either: hasBearerToken only says whether one is configured; webhooks_rotate_bearer rotates it. A webhook with circuitOpen=true is PAUSED by the circuit breaker: resume it with webhooks_reactivate. Pick the relevant webhook id, then call webhook_events to inspect its recent delivery attempts. Number-scoped API key required." + UTC_NOTE,
   inputSchema: {},
   handler: (client) => client.get("/v1/webhooks")
 });
@@ -9105,17 +9316,19 @@ var webhooksCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
+  description: "Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL \u2014 an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or \"*\" for every event); events the number's provider cannot emit are silently dropped." + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " Returns the created webhook (id, name, url, events, active, hasSecret, hasBearerToken) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear \u2014 returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. bearerAuth=true also mints an Authorization: Bearer token (pswh_\u2026) returned once as `bearerToken`; the URL must be https (400 WEBHOOK_HTTPS_REQUIRED), and no read returns the token \u2014 rotate it with webhooks_rotate_bearer. Not idempotent: each call creates another webhook." + OAUTH_SECRET_AUDIT_NOTE + UTC_NOTE,
   inputSchema: {
     url: external_exports.string().url().describe("HTTPS endpoint that will receive the event payloads"),
     name: external_exports.string().min(1).max(100).optional().describe("Display name (defaults to the URL hostname)"),
-    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included. Empty = dispatches nothing')
+    events: external_exports.array(external_exports.string().min(1)).optional().describe('Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included. Empty = dispatches nothing'),
+    bearerAuth: zBool.optional().describe("true = mint an Authorization: Bearer token (pswh_\u2026) returned once as bearerToken; requires an https URL (400 WEBHOOK_HTTPS_REQUIRED); false/omitted = no token")
   },
   handler: (client, args) => client.post("/v1/webhooks", {
     body: {
       url: args.url,
       ...args.name !== void 0 ? { name: args.name } : {},
-      ...args.events !== void 0 ? { events: args.events } : {}
+      ...args.events !== void 0 ? { events: args.events } : {},
+      ...args.bearerAuth !== void 0 ? { bearerAuth: args.bearerAuth } : {}
     }
   })
 });
@@ -9127,7 +9340,7 @@ var webhookGet = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Fetch ONE webhook by id via GET /v1/webhooks/{id}. Returns id, name, url, events, active, lastTriggered, whatsappNumberIds, hasSecret and the delivery circuit status (circuitOpen, circuitOpenedAt, circuitSuccessPct, heldCount, droppedCount). The signing secret itself is never returned \u2014 " + SECRET_RECOVERY_NOTE + " circuitOpen=true means deliveries are paused: resume them with webhooks_reactivate. Use webhooks_list to find the id. Number-scoped API key required." + UTC_NOTE,
+  description: "Fetch ONE webhook by id via GET /v1/webhooks/{id}. Returns id, name, url, events, active, lastTriggered, whatsappNumberIds, hasSecret, hasBearerToken and the delivery circuit status (circuitOpen, circuitOpenedAt, circuitSuccessPct, heldCount, droppedCount). The signing secret itself is never returned \u2014 " + SECRET_RECOVERY_NOTE + " The Authorization: Bearer token is never returned either: hasBearerToken only says whether one is configured; webhooks_rotate_bearer rotates it. circuitOpen=true means deliveries are paused: resume them with webhooks_reactivate. Use webhooks_list to find the id. Number-scoped API key required." + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)")
   },
@@ -9141,20 +9354,21 @@ var webhooksUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " targetWhatsappNumberId MOVES the webhook to another live number of the workspace (same id, secret and logs) \u2014 the way to fix a webhook whose number was deleted (`orphaned: true` in webhooks_list). A number-scoped key can only target its own number (403 NUMBER_MISMATCH); a deleted or unknown number is 404 NUMBER_NOT_FOUND; a target that already has a webhook on the same URL is 409 WEBHOOK_DUPLICATE. Returns the updated webhook (secret never returned)." + UTC_NOTE,
+  description: `Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (false pauses delivery without deleting), events (REPLACES the full subscription list \u2014 empty array = dispatches nothing, "*" = every event; events the number's provider cannot emit are silently dropped).` + LEAD_RECEIVED_WILDCARD_NOTE + MESSAGE_CHANGE_EVENTS_NOTE + " targetWhatsappNumberId MOVES the webhook to another live number of the workspace (same id, secret and logs) \u2014 the way to fix a webhook whose number was deleted (`orphaned: true` in webhooks_list). A number-scoped key can only target its own number (403 NUMBER_MISMATCH); a deleted or unknown number is 404 NUMBER_NOT_FOUND; a target that already has a webhook on the same URL is 409 WEBHOOK_DUPLICATE. bearerAuth=true mints an Authorization: Bearer token (pswh_\u2026) on a webhook without one and returns `bearerToken` once; when one already exists it is 409 WEBHOOK_BEARER_ALREADY_SET (use webhooks_rotate_bearer). bearerAuth=false clears the token; omitting it leaves the token untouched. A token requires an https URL (400 WEBHOOK_HTTPS_REQUIRED). Returns the updated webhook (secret never returned; hasBearerToken included, plus bearerToken once when this call minted it)." + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)"),
     name: external_exports.string().min(1).max(100).optional().describe("New display name"),
     url: external_exports.string().url().optional().describe("New endpoint URL"),
     active: zBool.optional().describe("false = pause deliveries, true = resume"),
     events: external_exports.array(external_exports.string().min(1)).optional().describe('Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included'),
+    bearerAuth: zBool.optional().describe("true = mint an Authorization: Bearer token when none exists (returns bearerToken once; 409 WEBHOOK_BEARER_ALREADY_SET if one exists), false = clear it; omitted = leave unchanged. Requires an https URL"),
     // ⚠️ Not `whatsappNumberId`: that name is the runtime's number SELECTOR (lifted into
     // the x-whatsapp-number-id header, agent-runtime.ts NUMBER_SELECTOR_KEY).
     targetWhatsappNumberId: external_exports.string().min(1).optional().describe("Move the webhook to this WhatsApp number id (from numbers_list); sent as the body field whatsappNumberId")
   },
   handler: (client, args) => {
     const body = {};
-    for (const key of ["name", "url", "active", "events"]) {
+    for (const key of ["name", "url", "active", "events", "bearerAuth"]) {
       if (args[key] !== void 0)
         body[key] = args[key];
     }
@@ -9190,6 +9404,20 @@ var webhooksRotateSecret = defineTool({
     id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)")
   },
   handler: (client, args) => client.post(`/v1/webhooks/${encodeURIComponent(String(args.id))}/rotate-secret`)
+});
+var webhooksRotateBearer = defineTool({
+  name: "webhooks_rotate_bearer",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false
+  },
+  description: "Mint a NEW Authorization: Bearer token for a webhook via POST /v1/webhooks/{id}/rotate-bearer (no body). Returns { id, hasBearerToken: true, bearerToken } \u2014 the token (pswh_\u2026) is sent to the receiver as the Authorization: Bearer header on every delivery, is in clear, and is shown ONLY in this response: show it to the user once and tell them to store it right away, because no read ever returns it. ROTATION IS IMMEDIATE AND HAS NO OVERLAP WINDOW: the old bearer token stops being sent the moment this returns (deliveries already in flight may still carry it), so update the receiver at once. The webhook URL must be https (400 WEBHOOK_HTTPS_REQUIRED). Each call replaces the token again \u2014 not idempotent. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND. Confirm with the user before calling unless they explicitly asked to rotate." + OAUTH_SECRET_AUDIT_NOTE,
+  inputSchema: {
+    id: external_exports.string().min(1).describe("Webhook id (from webhooks_list)")
+  },
+  handler: (client, args) => client.post(`/v1/webhooks/${encodeURIComponent(String(args.id))}/rotate-bearer`)
 });
 var webhooksReactivate = defineTool({
   name: "webhooks_reactivate",
@@ -9238,6 +9466,7 @@ var webhookTools = [
   webhooksDelete,
   webhookEvents,
   webhooksRotateSecret,
+  webhooksRotateBearer,
   webhooksReactivate,
   webhooksRedeliver
 ];
@@ -10663,9 +10892,9 @@ var docsSearch = defineTool({
 var docsTools = [docsSearch];
 
 // packages/mcp-tools/dist/tools/chats.js
-var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
+var numberIdField2 = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated.");
-var jidField = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
+var jidField2 = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
 function contactsPath(args) {
   return `/v1/numbers/${encodeURIComponent(String(args.id))}/contacts`;
 }
@@ -10694,7 +10923,7 @@ var contactsList = defineTool({
   annotations: READ_ANNOTATIONS,
   description: "List the address book of one WhatsApp number via GET /v1/numbers/{id}/contacts. `search` filters by name or phone; paginated with page/pageSize like conversations_list. Returns `{ contacts, total, page, pageSize }`, each contact " + CONTACT_FIELDS + "." + READ_LIMITS,
   inputSchema: {
-    id: numberIdField,
+    id: numberIdField2,
     search: external_exports.string().min(1).optional().describe("Free-text filter on the contact's name or phone"),
     ...paginationShape
   },
@@ -10704,14 +10933,14 @@ var contactsGet = defineTool({
   name: "contacts_get",
   annotations: READ_ANNOTATIONS,
   description: "Get ONE contact via GET /v1/numbers/{id}/contacts/{phone}: `{ contact, inAddressBook }`, where contact is " + CONTACT_FIELDS + ". inAddressBook is false when the phone is not in the number's address book but is on WhatsApp. 404 when the contact is not found." + READ_LIMITS,
-  inputSchema: { id: numberIdField, phone: phoneField },
+  inputSchema: { id: numberIdField2, phone: phoneField },
   handler: (client, args) => client.get(contactPath2(args))
 });
 var contactsPicture = defineTool({
   name: "contacts_picture",
   annotations: READ_ANNOTATIONS,
   description: "Get a contact's WhatsApp profile picture via GET /v1/numbers/{id}/contacts/{phone}/picture: `{ phone, participantId, url }` (url is temporary). 404 when the contact has no (visible) picture." + READ_LIMITS,
-  inputSchema: { id: numberIdField, phone: phoneField },
+  inputSchema: { id: numberIdField2, phone: phoneField },
   handler: (client, args) => client.get(`${contactPath2(args)}/picture`)
 });
 var contactsBlock = defineTool({
@@ -10723,7 +10952,7 @@ var contactsBlock = defineTool({
     openWorldHint: true
   },
   description: "Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone}/block: they can no longer message or call that number. Undo with contacts_unblock. Returns `{ phone, participantId, blocked: true }` and fires the `contact.blocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
-  inputSchema: { id: numberIdField, phone: phoneField },
+  inputSchema: { id: numberIdField2, phone: phoneField },
   handler: (client, args) => client.post(blockPath(args))
 });
 var contactsUnblock = defineTool({
@@ -10735,7 +10964,7 @@ var contactsUnblock = defineTool({
     openWorldHint: true
   },
   description: "Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ phone, participantId, blocked: false }` and fires the `contact.unblocked` webhook." + BLOCK_LIMITS + COMMON_ERRORS,
-  inputSchema: { id: numberIdField, phone: phoneField },
+  inputSchema: { id: numberIdField2, phone: phoneField },
   handler: (client, args) => client.delete(blockPath(args))
 });
 var chatsArchive = defineTool({
@@ -10747,7 +10976,7 @@ var chatsArchive = defineTool({
     openWorldHint: true
   },
   description: "Archive a chat (contact or group) on one WhatsApp number via POST /v1/numbers/{id}/chats/{jid}/archive \u2014 it moves to the Archived list on the paired phone. Undo with chats_unarchive. Returns `{ success, numberId, provider, jid, phone, participantId, isGroup, archived: true, occurredAt }` (jid is deprecated; use phone or participantId) and fires the `chat.archived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
-  inputSchema: { id: numberIdField, jid: jidField },
+  inputSchema: { id: numberIdField2, jid: jidField2 },
   handler: (client, args) => client.post(archivePath(args))
 });
 var chatsUnarchive = defineTool({
@@ -10759,7 +10988,7 @@ var chatsUnarchive = defineTool({
     openWorldHint: true
   },
   description: "Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/archive. Returns `{ success, numberId, provider, jid, phone, participantId, isGroup, archived: false, occurredAt }` (jid is deprecated) and fires the `chat.unarchived` webhook." + ARCHIVE_LIMITS + COMMON_ERRORS,
-  inputSchema: { id: numberIdField, jid: jidField },
+  inputSchema: { id: numberIdField2, jid: jidField2 },
   handler: (client, args) => client.delete(archivePath(args))
 });
 var chatTools = [
@@ -10803,7 +11032,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "429bf2c87fcad960",
+  "version": "ba439b7ebe1b1aa6",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -14078,6 +14307,44 @@ var DASHBOARD_MAP_JSON = `{
       "errors": []
     },
     {
+      "id": "Dpa",
+      "path": "/dpa",
+      "authenticated": false,
+      "reach": {
+        "from": []
+      },
+      "dialogs": [],
+      "actions": [
+        {
+          "id": "Dpa.link:spa.pages.Dpa.back",
+          "kind": "link",
+          "labelKey": "spa.pages.Dpa.back",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          },
+          "to": "/login"
+        },
+        {
+          "id": "Dpa.link:spa.pages.Dpa.download_pdf",
+          "kind": "link",
+          "labelKey": "spa.pages.Dpa.download_pdf",
+          "labels": {
+            "pt": "Baixar o DPA em PDF (vers\xE3o 22/12/2026)",
+            "en": "Download the DPA as PDF (version 22/12/2026)",
+            "es": "Descargar el DPA en PDF (versi\xF3n 22/12/2026)"
+          }
+        },
+        {
+          "id": "Dpa.link:spa.pages.Terms.*",
+          "kind": "link",
+          "labelKeyPrefix": "spa.pages.Terms."
+        }
+      ],
+      "errors": []
+    },
+    {
       "id": "Flows",
       "path": "/flows",
       "authenticated": true,
@@ -14738,6 +15005,7 @@ var DASHBOARD_MAP_JSON = `{
       "reach": {
         "from": [
           "AppLayout",
+          "Dpa",
           "Onboarding",
           "Privacy",
           "Profile",
@@ -21606,6 +21874,36 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "Webhooks.button:spa.pages.Webhooks.copy#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.bearer_auth_done",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.bearer_auth_done",
+          "labels": {
+            "pt": "Guardei",
+            "en": "Got it",
+            "es": "Lo guard\xE9"
+          }
+        },
+        {
+          "id": "Webhooks.button:spa.pages.Webhooks.bearer_auth_rotate",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.bearer_auth_rotate",
+          "labels": {
+            "pt": "Gerar novo token Bearer",
+            "en": "Rotate bearer token",
+            "es": "Generar nuevo token Bearer"
+          }
+        },
+        {
           "id": "Webhooks.button:spa.pages.Webhooks.signing_secret_rotate",
           "kind": "button",
           "labelKey": "spa.pages.Webhooks.signing_secret_rotate",
@@ -21617,14 +21915,6 @@ var DASHBOARD_MAP_JSON = `{
         }
       ],
       "errors": [
-        {
-          "messageKey": "spa.pages.Webhooks.failed_to_create_webhook",
-          "messages": {
-            "pt": "Falha ao criar webhook",
-            "en": "Failed to create webhook",
-            "es": "No se pudo crear el webhook"
-          }
-        },
         {
           "messageKey": "spa.pages.Webhooks.failed_to_delete_webhook",
           "messages": {
@@ -21655,14 +21945,6 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Falha ao alterar status do webhook",
             "en": "Failed to toggle webhook status",
             "es": "Error al cambiar el estado del webhook"
-          }
-        },
-        {
-          "messageKey": "spa.pages.Webhooks.failed_to_update_webhook",
-          "messages": {
-            "pt": "Falha ao atualizar webhook",
-            "en": "Failed to update webhook",
-            "es": "No se pudo actualizar el webhook"
           }
         },
         {
@@ -22573,6 +22855,36 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.copy#2",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.copy",
+          "labels": {
+            "pt": "Copiar",
+            "en": "Copy",
+            "es": "Copiar"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.bearer_auth_done",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.bearer_auth_done",
+          "labels": {
+            "pt": "Guardei",
+            "en": "Got it",
+            "es": "Lo guard\xE9"
+          }
+        },
+        {
+          "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.bearer_auth_rotate",
+          "kind": "button",
+          "labelKey": "spa.pages.Webhooks.bearer_auth_rotate",
+          "labels": {
+            "pt": "Gerar novo token Bearer",
+            "en": "Rotate bearer token",
+            "es": "Generar nuevo token Bearer"
+          }
+        },
+        {
           "id": "WorkspaceWebhooks.button:spa.pages.Webhooks.signing_secret_rotate",
           "kind": "button",
           "labelKey": "spa.pages.Webhooks.signing_secret_rotate",
@@ -22772,6 +23084,7 @@ var dashboardTools = [dashboardMapTool];
 var toolGroups = {
   messages: messageTools,
   stories: storyTools,
+  labels: labelTools,
   conversations: conversationTools,
   referrals: referralTools,
   leads: leadTools,
@@ -22870,7 +23183,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.9.18";
+var CLI_VERSION = "0.10.0";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
