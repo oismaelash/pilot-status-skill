@@ -5699,6 +5699,7 @@ var ApiClient = class _ApiClient {
   workspaceId;
   onBearerUnauthorized;
   defaultHeaders;
+  confirmationIdentity;
   fetchImpl;
   constructor(options) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, "");
@@ -5709,6 +5710,7 @@ var ApiClient = class _ApiClient {
     this.workspaceId = options.workspaceId;
     this.onBearerUnauthorized = options.onBearerUnauthorized;
     this.defaultHeaders = options.defaultHeaders;
+    this.confirmationIdentity = options.confirmationIdentity;
     const f = options.fetchImpl ?? globalThis.fetch;
     if (typeof f !== "function") {
       throw new Error("No fetch implementation available. Use Node 18+ or pass fetchImpl.");
@@ -5731,7 +5733,8 @@ var ApiClient = class _ApiClient {
       workspaceId: this.workspaceId,
       fetchImpl: this.fetchImpl,
       onBearerUnauthorized: this.onBearerUnauthorized,
-      defaultHeaders: this.defaultHeaders
+      defaultHeaders: this.defaultHeaders,
+      confirmationIdentity: this.confirmationIdentity
     });
   }
   /**
@@ -5741,8 +5744,8 @@ var ApiClient = class _ApiClient {
    */
   confirmationPrincipal() {
     const material = JSON.stringify([
-      this.bearer ? "bearer" : "key",
-      this.bearer ?? this.apiKey ?? "",
+      this.confirmationIdentity ? "identity" : this.bearer ? "bearer" : "key",
+      this.confirmationIdentity ?? this.bearer ?? this.apiKey ?? "",
       this.bearer ? "" : this.apiKeyId ?? "",
       this.workspaceId ?? "",
       this.numberId ?? ""
@@ -9873,7 +9876,8 @@ var pricingTools = [metaPricingGet];
 
 // packages/mcp-tools/dist/tools/workspace.js
 var assignableRole = external_exports.enum(["ADMIN", "AGENT", "ANALYST"]).describe("Workspace role. OWNER is deliberately absent: becoming owner is an ownership transfer, which only a human dashboard session can do");
-var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). Only meaningful for AGENT/ANALYST \u2014 an ADMIN is workspace-wide by nature");
+var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). An ADMIN limited here administers only these numbers");
+var limitApiKeyAction = external_exports.enum(["revoke", "keep"]).optional().describe("Only when limiting an ADMIN answers 409 `MEMBER_HAS_API_KEYS`: what to do with the workspace API keys they created, which reach EVERY number. Ask the user; never choose for them");
 var MEMBER_WRITE_NOTE = " Two more 403s apply to every member write: `WORKSPACE_MEMBERSHIP_REQUIRED` (the user behind this token is no longer an active member of the workspace \u2014 the membership is re-read on every request, so a removed or demoted user loses access at once) and `PERMISSION_DENIED` (their workspace role does not allow this action). Neither is retryable: report it instead of trying again.";
 var workspaceGet = defineTool({
   name: "workspace_get",
@@ -9907,7 +9911,7 @@ var workspaceMembersList = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the workspace's members via GET /v1/workspace/members \u2014 ACTIVE members and PENDING invites come back in the SAME list, because they are one table. Returns `{ members, seatsUsed, seatLimit }` \u2014 `seatLimit` is always `null` (unlimited members on every plan) and `seatsUsed` is the informational count of ACTIVE members plus in-date PENDING invites \u2014 each member being `{ id, email, name, role, status: PENDING|ACTIVE, allowedNumberIds, invitedAt, joinedAt, inviteExpiresAt, inviteExpired }`. `id` is the MEMBERSHIP id \u2014 it is the id that workspace_members_update / workspace_members_resend / workspace_members_remove take, not the user id. An EMPTY `allowedNumberIds` means ALL numbers, not none. `inviteExpired: true` marks a lapsed invite: the row still exists but the link no longer works and it no longer counts in `seatsUsed`. IMPORTANT: this NEVER returns the invite token or the invite URL \u2014 only a hash of the token is stored, so no read can reproduce a link; a lost link is re-issued with workspace_members_resend. Reading works with a tenant-scoped API key or an OAuth/MCP token." + UTC_NOTE,
+  description: "List the workspace's members via GET /v1/workspace/members \u2014 ACTIVE members and PENDING invites come back in the SAME list, because they are one table. Returns `{ members, seatsUsed, seatLimit }` \u2014 `seatLimit` is always `null` (unlimited members on every plan) and `seatsUsed` is the informational count of ACTIVE members plus in-date PENDING invites \u2014 each member being `{ id, email, name, role, status: PENDING|ACTIVE, allowedNumberIds, canBuyAndCancelLines (the OWNER let this ADMIN buy and cancel phone lines in the dashboard; read-only here), invitedAt, joinedAt, inviteExpiresAt, inviteExpired }`. `id` is the MEMBERSHIP id \u2014 it is the id that workspace_members_update / workspace_members_resend / workspace_members_remove take, not the user id. An EMPTY `allowedNumberIds` means ALL numbers, not none. `inviteExpired: true` marks a lapsed invite: the row still exists but the link no longer works and it no longer counts in `seatsUsed`. IMPORTANT: this NEVER returns the invite token or the invite URL \u2014 only a hash of the token is stored, so no read can reproduce a link; a lost link is re-issued with workspace_members_resend. Reading works with a tenant-scoped API key or an OAuth/MCP token." + UTC_NOTE,
   inputSchema: {},
   handler: (client) => client.get("/v1/workspace/members")
 });
@@ -9964,19 +9968,21 @@ var workspaceMembersUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Change a member's role and/or which numbers they may use, via PATCH /v1/workspace/members/{id}. REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is the workspace OWNER \u2014 changing who commands is an owner-only action. `role` is REQUIRED and is ADMIN|AGENT|ANALYST (400 `ROLE_NOT_ASSIGNABLE` otherwise, listing the `assignableRoles` you may use): the OWNER's own row cannot be edited (409 `OWNER_IMMUTABLE`) and nobody can be promoted to OWNER here (409 `OWNER_INVITE_FORBIDDEN`) \u2014 that is an ownership transfer: workspace_transfer_ownership (OWNER's OAuth/MCP token, confirmation-gated). 404 `NOT_FOUND` when the membership id is not in this workspace. IMPORTANT: `allowedNumberIds` REPLACES the whole list, and an omitted or empty list means ALL numbers \u2014 NOT none. So a plain role change without it silently WIDENS a restricted AGENT/ANALYST to every number: call workspace_members_list first and resend the member's current ids unless you deliberately want to widen their access. The field is ignored for ADMIN. Works on PENDING invites too (the new role applies when they accept). A role change never touches billing." + MEMBER_WRITE_NOTE + UTC_NOTE,
+  description: "Change a member's role and/or which numbers they may use, via PATCH /v1/workspace/members/{id}. REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is the workspace OWNER \u2014 changing who commands is an owner-only action. `role` is REQUIRED and is ADMIN|AGENT|ANALYST (400 `ROLE_NOT_ASSIGNABLE` otherwise, listing the `assignableRoles` you may use): the OWNER's own row cannot be edited (409 `OWNER_IMMUTABLE`) and nobody can be promoted to OWNER here (409 `OWNER_INVITE_FORBIDDEN`) \u2014 that is an ownership transfer: workspace_transfer_ownership (OWNER's OAuth/MCP token, confirmation-gated). 404 `NOT_FOUND` when the membership id is not in this workspace. IMPORTANT: `allowedNumberIds` REPLACES the whole list, and an EMPTY list means ALL numbers \u2014 NOT none. Omitting it keeps the member's current numbers, also when the new role is ADMIN. Limiting an ADMIN who created workspace API keys STOPS with 409 `MEMBER_HAS_API_KEYS` and the list: repeat with `apiKeyAction`. Works on PENDING invites too (the new role applies when they accept). A role change never touches billing." + MEMBER_WRITE_NOTE + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Membership id (from workspace_members_list)"),
     // Required because the route rejects a PATCH with no role (400
     // ROLE_NOT_ASSIGNABLE) — leaving it optional would only produce an
     // avoidable 400.
     role: assignableRole.describe("New role (required). ADMIN|AGENT|ANALYST \u2014 OWNER is not assignable"),
-    allowedNumberIds
+    allowedNumberIds,
+    apiKeyAction: limitApiKeyAction
   },
   handler: (client, args) => client.patch(`/v1/workspace/members/${encodeURIComponent(String(args.id))}`, {
     body: {
       role: args.role,
-      ...args.allowedNumberIds !== void 0 ? { allowedNumberIds: args.allowedNumberIds } : {}
+      ...args.allowedNumberIds !== void 0 ? { allowedNumberIds: args.allowedNumberIds } : {},
+      ...args.apiKeyAction !== void 0 ? { apiKeyAction: args.apiKeyAction } : {}
     }
   })
 });
@@ -9988,13 +9994,17 @@ var workspaceMembersSetNumbers = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Set WHICH WhatsApp numbers of the workspace an AGENT or ANALYST may see and act on, via PATCH /v1/workspace/members/{id}/numbers \u2014 without touching their role. REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is ADMIN or OWNER. `allowedNumberIds` is REQUIRED and REPLACES the whole list; `[]` means ALL numbers, including numbers connected later \u2014 NOT none. To restrict, pass the exact ids to keep (call workspace_members_list for the current list and numbers_list for the ids). A member restricted to some numbers does NOT gain numbers connected later until someone adds them here. 409 `SCOPE_NOT_APPLICABLE` when the member is OWNER or ADMIN (they always see every number); 404 `NOT_FOUND` when the membership id is not in this workspace; 400 `INVALID_SCOPE` / `UNKNOWN_FIELDS` for a bad body. Prefer this over workspace_members_update when only the numbers change: that one is OWNER-only and also needs the role. Works on PENDING invites too." + MEMBER_WRITE_NOTE + UTC_NOTE,
+  description: "Set WHICH WhatsApp numbers of the workspace a member may see and act on, via PATCH /v1/workspace/members/{id}/numbers \u2014 without touching their role. REQUIRES an OAuth/MCP token (a classic ps_ API key gets 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`) whose user is ADMIN or OWNER. `allowedNumberIds` is REQUIRED and REPLACES the whole list; `[]` means ALL numbers, including numbers connected later \u2014 NOT none. To restrict, pass the exact ids to keep (call workspace_members_list for the current list and numbers_list for the ids). A member restricted to some numbers does NOT gain numbers connected later until someone adds them here. 409 `SCOPE_NOT_APPLICABLE` when the member is the OWNER (who always sees every number); 403 `OWNER_REQUIRED` when an ADMIN tries to limit an ADMIN (only the OWNER can); 409 `MEMBER_HAS_API_KEYS` with the list when limiting an ADMIN who created workspace API keys (repeat with `apiKeyAction`); 404 `NOT_FOUND` when the membership id is not in this workspace; 400 `INVALID_SCOPE` / `UNKNOWN_FIELDS` for a bad body. Prefer this over workspace_members_update when only the numbers change: that one is OWNER-only and also needs the role. Works on PENDING invites too." + MEMBER_WRITE_NOTE + UTC_NOTE,
   inputSchema: {
     id: external_exports.string().min(1).describe("Membership id (from workspace_members_list)"),
-    allowedNumberIds: external_exports.array(external_exports.string().min(1)).describe("REQUIRED. WhatsApp number ids this AGENT/ANALYST may act on. [] = ALL numbers of the workspace (not none)")
+    allowedNumberIds: external_exports.array(external_exports.string().min(1)).describe("REQUIRED. WhatsApp number ids this member may act on. [] = ALL numbers of the workspace (not none)"),
+    apiKeyAction: limitApiKeyAction
   },
   handler: (client, args) => client.patch(`/v1/workspace/members/${encodeURIComponent(String(args.id))}/numbers`, {
-    body: { allowedNumberIds: args.allowedNumberIds }
+    body: {
+      allowedNumberIds: args.allowedNumberIds,
+      ...args.apiKeyAction !== void 0 ? { apiKeyAction: args.apiKeyAction } : {}
+    }
   })
 });
 async function readMembers(client) {
@@ -10201,7 +10211,7 @@ var workspaceTools = [
 // packages/mcp-tools/dist/tools/phone-lines.js
 import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
-var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
+var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
 var DOCUMENT_RULE = "Identity document as a base64 data URI (data:<mime>;base64,...): PDF, JPG, PNG or WEBP, at most 10 MB";
 var SUBMISSION_LIMIT = " Counts toward 10 submissions per hour per workspace (429 RATE_LIMITED).";
 var channelSchema = external_exports.enum(["whatsapp", "email"]).describe("Contact channel, lower-case in the path (the state lists it UPPERCASE)");
@@ -10595,7 +10605,7 @@ var webhooksList2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) \u2014 the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt }], events: [...] } \u2014 `events` is the catalogue of subscribable event names. The signing secret is never returned." + WEBHOOK_NOTE,
+  description: "List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) \u2014 the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt, hasSecret, hasBearerToken }], events: [...] } \u2014 `events` is the catalogue of subscribable event names. The signing secret and bearer token are never returned." + WEBHOOK_NOTE,
   inputSchema: {},
   handler: (client) => client.get(WEBHOOKS_PATH)
 });
@@ -10607,7 +10617,7 @@ var webhookGet2 = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt } } \u2014 never the signing secret." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
+  description: "Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns { webhook: { id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt, hasSecret, hasBearerToken } } \u2014 never the signing secret or bearer token." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
     webhookId: webhookIdSchema
   },
@@ -10621,13 +10631,14 @@ var webhookCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: 'Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, secret, createdAt } }. \u26A0\uFE0F `secret` (starts with plwh_) signs every delivery (X-Pilot-Status-Signature) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it can never be read again and there is no rotation (to change it, create a new webhook and delete the old one). Do not repeat it later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every workspace event, wallet.topup_paid included; an explicit list gets only what it names. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination.' + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
+  description: 'Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, hasSecret, hasBearerToken, secret, bearerToken?, createdAt } }. \u26A0\uFE0F `secret` (starts with whsec_) signs every delivery (x-pilot-status-signature, X-Hub-Signature-256 and Standard Webhooks headers when whsec_) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it can never be read again; workspace_webhooks_rotate_secret mints a new one. `bearerAuth: true` also mints an Authorization: Bearer token (pswh_\u2026) returned once as `bearerToken`, requiring an https URL (400 WEBHOOK_HTTPS_REQUIRED); rotate it with workspace_webhooks_rotate_bearer. Do not repeat secret or token later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every workspace event, wallet.topup_paid included; an explicit list gets only what it names. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination.' + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
   inputSchema: {
     url: webhookUrlSchema,
     events: webhookEventsSchema,
-    name: webhookNameSchema.optional()
+    name: webhookNameSchema.optional(),
+    bearerAuth: zBool.optional().describe("true = mint an Authorization: Bearer token (pswh_\u2026) returned once as bearerToken; requires an https URL (400 WEBHOOK_HTTPS_REQUIRED); false/omitted = no token")
   },
-  handler: (client, args) => client.post(WEBHOOKS_PATH, { body: presentFields2(args, ["name", "url", "events"]) })
+  handler: (client, args) => client.post(WEBHOOKS_PATH, { body: presentFields2(args, ["name", "url", "events", "bearerAuth"]) })
 });
 var webhookUpdate = defineTool({
   name: "workspace_webhooks_update",
@@ -10637,16 +10648,17 @@ var webhookUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list; validated against the workspace event set), active (false pauses deliveries without deleting, true resumes). Omitted fields stay as they are. The signing secret never changes and is never returned. Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook }." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
+  description: "Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any subset of: name, url, events (REPLACES the whole list; validated against the workspace event set), active (false pauses deliveries without deleting, true resumes), bearerAuth. Omitted fields stay as they are. The signing secret never changes and is never returned. bearerAuth=true mints an Authorization: Bearer token (pswh_\u2026) when none exists and returns `bearerToken` once; when one already exists it is 409 WEBHOOK_BEARER_ALREADY_SET (use workspace_webhooks_rotate_bearer). bearerAuth=false clears the token; omitting it leaves the token untouched. A token requires an https URL (400 WEBHOOK_HTTPS_REQUIRED). Only a URL that changes is checked again (400 WEBHOOK_URL_REFUSED), so a webhook can always be paused. Returns { webhook } (hasSecret/hasBearerToken included; bearerToken once when minted)." + NOT_FOUND_NOTE + WEBHOOK_NOTE,
   inputSchema: {
     webhookId: webhookIdSchema,
     name: webhookNameSchema.optional(),
     url: webhookUrlSchema.optional(),
     events: webhookEventsSchema.optional(),
-    active: zBool.optional().describe("false = pause deliveries, true = resume")
+    active: zBool.optional().describe("false = pause deliveries, true = resume"),
+    bearerAuth: zBool.optional().describe("true = mint an Authorization: Bearer token when none exists (returns bearerToken once; 409 WEBHOOK_BEARER_ALREADY_SET if one exists), false = clear it; omitted = leave unchanged. Requires an https URL")
   },
   handler: (client, args) => client.patch(webhookPath(args.webhookId), {
-    body: presentFields2(args, ["name", "url", "events", "active"])
+    body: presentFields2(args, ["name", "url", "events", "active", "bearerAuth"])
   })
 });
 var webhookDelete = defineTool({
@@ -10701,7 +10713,7 @@ var webhookRotateSecret = defineConfirmedTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: 'Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "plwh_\u2026" } \u2014 it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
+  description: 'Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-secret (no body). Returns 200 { id, hasSecret: true, secret: "whsec_\u2026" } \u2014 it shows the NEW secret ONCE: store it and update the receiver right away. The old secret stops working IMMEDIATELY (no overlap), so the receiver rejects every delivery until it verifies with the new one. The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
   inputSchema: {
     webhookId: webhookIdSchema
   },
@@ -10709,12 +10721,35 @@ var webhookRotateSecret = defineConfirmedTool({
     action: "ROTATE_WEBHOOK_SECRET",
     webhook: (await client.get(webhookPath(args.webhookId)))?.webhook ?? null,
     effects: [
-      "A new plwh_ secret is returned once",
+      "A new whsec_ secret is returned once",
       "The current secret stops working immediately; the receiver fails signature checks until updated"
     ],
     reversible: false
   }),
   execute: (client, args) => client.post(`${webhookPath(args.webhookId)}/rotate-secret`)
+});
+var webhookRotateBearer = defineConfirmedTool({
+  name: "workspace_webhooks_rotate_bearer",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: false,
+    openWorldHint: false
+  },
+  description: 'Mint (or replace) the Authorization: Bearer token of ONE workspace webhook via POST /v1/workspace/webhooks/{webhookId}/rotate-bearer (no body). Returns 200 { id, hasBearerToken: true, bearerToken: "pswh_\u2026" } \u2014 it shows the NEW token ONCE: store it and update the receiver right away. The old token stops being sent IMMEDIATELY (no overlap). The webhook URL must be https (400 WEBHOOK_HTTPS_REQUIRED). The preview reads GET /v1/workspace/webhooks/{webhookId}.' + NOT_FOUND_NOTE + OAUTH_SECRET_AUDIT_NOTE + WEBHOOK_NOTE,
+  inputSchema: {
+    webhookId: webhookIdSchema
+  },
+  preview: async (client, args) => ({
+    action: "ROTATE_WEBHOOK_BEARER",
+    webhook: (await client.get(webhookPath(args.webhookId)))?.webhook ?? null,
+    effects: [
+      "A new pswh_ bearer token is returned once",
+      "The current bearer token stops being sent immediately; the receiver must switch to the new token"
+    ],
+    reversible: false
+  }),
+  execute: (client, args) => client.post(`${webhookPath(args.webhookId)}/rotate-bearer`)
 });
 var workspaceWebhookTools = [
   webhooksList2,
@@ -10724,7 +10759,8 @@ var workspaceWebhookTools = [
   webhookDelete,
   deliveriesList,
   deliveryGet,
-  webhookRotateSecret
+  webhookRotateSecret,
+  webhookRotateBearer
 ];
 
 // packages/mcp-tools/dist/tools/workspaces.js
@@ -11032,7 +11068,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "ba439b7ebe1b1aa6",
+  "version": "6f2e8a4bb4989dca",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -12089,6 +12125,10 @@ var DASHBOARD_MAP_JSON = `{
       },
       "dialogs": [
         {
+          "id": "BillingOverdueModal",
+          "level": 1
+        },
+        {
           "id": "FeedbackModal",
           "level": 1,
           "titleKey": "spa.components.FeedbackModal.feedback",
@@ -12169,6 +12209,28 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Go to Plans",
             "es": "Ir a Planes"
           }
+        },
+        {
+          "id": "AppLayout.button:spa.components.BillingOverdueModal.dismiss",
+          "kind": "button",
+          "labelKey": "spa.components.BillingOverdueModal.dismiss",
+          "labels": {
+            "pt": "Entendi",
+            "en": "Got it",
+            "es": "Entendido"
+          },
+          "in": "BillingOverdueModal"
+        },
+        {
+          "id": "AppLayout.button:spa.components.BillingOverdueModal.go_to_billing",
+          "kind": "button",
+          "labelKey": "spa.components.BillingOverdueModal.go_to_billing",
+          "labels": {
+            "pt": "Ir para cobran\xE7a",
+            "en": "Go to billing",
+            "es": "Ir a cobranza"
+          },
+          "in": "BillingOverdueModal"
         },
         {
           "id": "AppLayout.button:spa.components.DocsChat.clear_chat",
@@ -15640,6 +15702,24 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "Messages.button:Remove recipient",
+          "kind": "button",
+          "labels": {
+            "pt": "Remover destinat\xE1rio",
+            "en": "Remove recipient",
+            "es": "Eliminar destinatario"
+          }
+        },
+        {
+          "id": "Messages.button:Select step",
+          "kind": "button",
+          "labels": {
+            "pt": "Selecionar passo",
+            "en": "Select step",
+            "es": "Seleccionar paso"
+          }
+        },
+        {
           "id": "Messages.button:spa.pages.Messages.copied",
           "kind": "button",
           "labelKey": "spa.pages.Messages.copied",
@@ -15657,6 +15737,16 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Carregar Excel/CSV",
             "en": "Upload Excel/CSV",
             "es": "Subir Excel/CSV"
+          }
+        },
+        {
+          "id": "Messages.button:spa.pages.Messages.add_row",
+          "kind": "button",
+          "labelKey": "spa.pages.Messages.add_row",
+          "labels": {
+            "pt": "Adicionar linha",
+            "en": "Add row",
+            "es": "Agregar fila"
           }
         },
         {
@@ -15757,6 +15847,42 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Selecione dia e hor\xE1rio para agendar.",
             "en": "Pick date and time to schedule.",
             "es": "Elige fecha y hora para programar."
+          }
+        },
+        {
+          "id": "Messages.button:cURL command",
+          "kind": "button",
+          "labels": {
+            "pt": "Comando cURL",
+            "en": "cURL command",
+            "es": "Comando cURL"
+          }
+        },
+        {
+          "id": "Messages.button:Back to recipients",
+          "kind": "button",
+          "labels": {
+            "pt": "Voltar para destinat\xE1rios",
+            "en": "Back to recipients",
+            "es": "Volver a destinatarios"
+          }
+        },
+        {
+          "id": "Messages.button:Back",
+          "kind": "button",
+          "labels": {
+            "pt": "Voltar",
+            "en": "Back",
+            "es": "Volver"
+          }
+        },
+        {
+          "id": "Messages.button:Continue to send",
+          "kind": "button",
+          "labels": {
+            "pt": "Continuar para envio",
+            "en": "Continue to send",
+            "es": "Continuar al env\xEDo"
           }
         },
         {
@@ -17831,7 +17957,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Undo cancellation",
             "es": "Deshacer la cancelaci\xF3n"
           },
-          "permission": "phone_lines:cancel",
+          "permission": "phone_lines:undo_cancel",
           "v1": [
             "POST /v1/phone-lines/[id]/undo-cancel"
           ],
@@ -18079,7 +18205,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Processing\u2026",
             "es": "Procesando\u2026"
           },
-          "permission": "phone_lines:purchase"
+          "permission": "phone_lines:verify_holder"
         },
         {
           "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.code_resend",
@@ -18090,7 +18216,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Did not get it? Resend code",
             "es": "\xBFNo lo recibiste? Reenviar c\xF3digo"
           },
-          "permission": "phone_lines:purchase"
+          "permission": "phone_lines:verify_holder"
         },
         {
           "id": "PhoneLinePurchase.button:spa.pages.PhoneLines.topup_pix_copy",
@@ -18250,7 +18376,7 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Checking the registry\u2026",
             "es": "Consultando la Receita\u2026"
           },
-          "permission": "phone_lines:purchase",
+          "permission": "phone_lines:verify_holder",
           "v1": [
             "POST /v1/phone-lines/verification"
           ],
@@ -22160,11 +22286,6 @@ var DASHBOARD_MAP_JSON = `{
           "level": 1
         },
         {
-          "id": "MembersTab.transferir_a_posse_para",
-          "level": 1,
-          "titleText": "Transferir a posse para ?"
-        },
-        {
           "id": "NumberScopeDialog",
           "level": 1,
           "titleText": "N\xFAmeros que pode ver"
@@ -22178,6 +22299,10 @@ var DASHBOARD_MAP_JSON = `{
             "en": "Revoke access",
             "es": "Revocar acceso"
           }
+        },
+        {
+          "id": "TransferForm.dialog1",
+          "level": 1
         }
       ],
       "actions": [
@@ -22250,6 +22375,16 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Membros",
             "en": "Members",
             "es": "Miembros"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.tab:spa.pages.Profile.tab_workspaces",
+          "kind": "tab",
+          "labelKey": "spa.pages.Profile.tab_workspaces",
+          "labels": {
+            "pt": "Workspaces",
+            "en": "Workspaces",
+            "es": "Workspaces"
           }
         },
         {
@@ -22383,23 +22518,6 @@ var DASHBOARD_MAP_JSON = `{
           "text": "Copiar"
         },
         {
-          "id": "WorkspaceProfile.submit:Transferir",
-          "kind": "submit",
-          "text": "Transferir"
-        },
-        {
-          "id": "WorkspaceProfile.submit:Arquivar",
-          "kind": "submit",
-          "text": "Arquivar",
-          "permission": "workspace:archive",
-          "v1": [
-            "POST /v1/workspace/archive"
-          ],
-          "mcp": [
-            "workspace_archive"
-          ]
-        },
-        {
           "id": "WorkspaceProfile.button:Cancelar",
           "kind": "button",
           "text": "Cancelar",
@@ -22409,57 +22527,105 @@ var DASHBOARD_MAP_JSON = `{
           "id": "WorkspaceProfile.button:Cancelar#2",
           "kind": "button",
           "text": "Cancelar",
-          "in": "MembersTab.transferir_a_posse_para"
-        },
-        {
-          "id": "WorkspaceProfile.button:Transferir a posse",
-          "kind": "button",
-          "text": "Transferir a posse",
-          "in": "MembersTab.transferir_a_posse_para",
-          "permission": "workspace:transfer_ownership",
-          "v1": [
-            "POST /v1/workspace/transfer-ownership"
-          ],
-          "mcp": [
-            "workspace_transfer_ownership"
-          ]
-        },
-        {
-          "id": "WorkspaceProfile.button:Cancelar#3",
-          "kind": "button",
-          "text": "Cancelar",
           "in": "MembersTab.criou_chave_s_de_api"
         },
         {
-          "id": "WorkspaceProfile.button:Manter as chaves (passam para mim)",
+          "id": "WorkspaceProfile.button:Limit and keep the keys",
           "kind": "button",
-          "text": "Manter as chaves (passam para mim)",
-          "in": "MembersTab.criou_chave_s_de_api",
-          "permission": "members:remove",
-          "v1": [
-            "DELETE /v1/workspace/members/[id]"
-          ],
-          "mcp": [
-            "workspace_members_remove"
-          ]
+          "labels": {
+            "pt": "Limitar e manter as chaves",
+            "en": "Limit and keep the keys",
+            "es": "Limitar y mantener las claves"
+          },
+          "in": "MembersTab.criou_chave_s_de_api"
         },
         {
-          "id": "WorkspaceProfile.button:Revogar as chaves e remover",
+          "id": "WorkspaceProfile.button:Limit and revoke the keys",
           "kind": "button",
-          "text": "Revogar as chaves e remover",
-          "in": "MembersTab.criou_chave_s_de_api",
-          "permission": "members:remove",
-          "v1": [
-            "DELETE /v1/workspace/members/[id]"
-          ],
-          "mcp": [
-            "workspace_members_remove"
-          ]
+          "labels": {
+            "pt": "Limitar e revogar as chaves",
+            "en": "Limit and revoke the keys",
+            "es": "Limitar y revocar las claves"
+          },
+          "in": "MembersTab.criou_chave_s_de_api"
         },
         {
           "id": "WorkspaceProfile.button:Reenviar",
           "kind": "button",
           "text": "Reenviar"
+        },
+        {
+          "id": "WorkspaceProfile.submit:Saving\u2026#2",
+          "kind": "submit",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          },
+          "permission": "workspace:settings:update",
+          "v1": [
+            "PATCH /v1/workspace"
+          ],
+          "mcp": [
+            "workspace_update"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.submit:Transfer",
+          "kind": "submit",
+          "labels": {
+            "pt": "Transferir",
+            "en": "Transfer",
+            "es": "Transferir"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:Cancel",
+          "kind": "button",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "TransferForm.dialog1"
+        },
+        {
+          "id": "WorkspaceProfile.submit:Archive",
+          "kind": "submit",
+          "labels": {
+            "pt": "Arquivar",
+            "en": "Archive",
+            "es": "Archivar"
+          },
+          "permission": "workspace:archive",
+          "v1": [
+            "POST /v1/workspace/archive"
+          ],
+          "mcp": [
+            "workspace_archive"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.submit:Creating\u2026",
+          "kind": "submit",
+          "labels": {
+            "pt": "Criando\u2026",
+            "en": "Creating\u2026",
+            "es": "Creando\u2026"
+          },
+          "permission": "workspace:read",
+          "v1": [
+            "POST /v1/workspaces"
+          ],
+          "mcp": [
+            "workspaces_create"
+          ]
+        },
+        {
+          "id": "WorkspaceProfile.button:Entrar em *",
+          "kind": "button",
+          "labelKeyPrefix": "Entrar em ",
+          "permission": "workspace:read"
         },
         {
           "id": "WorkspaceProfile.button:Marcar todos",
@@ -22474,7 +22640,7 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumberScopeDialog"
         },
         {
-          "id": "WorkspaceProfile.button:Cancelar#4",
+          "id": "WorkspaceProfile.button:Cancelar#3",
           "kind": "button",
           "text": "Cancelar",
           "in": "NumberScopeDialog"
@@ -23183,7 +23349,7 @@ function findTool(catalog, name) {
 }
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.10.0";
+var CLI_VERSION = "0.11.0";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {

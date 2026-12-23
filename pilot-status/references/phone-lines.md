@@ -100,7 +100,7 @@ Read one code request via GET /v1/phone-lines/activations/{activationId}: its `s
 
 read-only
 
-Read the workspace's account-holder verification via GET /v1/phone-lines/verification — the gate before buying a phone line. `status: NONE` means it was never started. Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
+Read the workspace's account-holder verification via GET /v1/phone-lines/verification — the gate before buying a phone line. `status: NONE` means it was never started. Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
 No arguments.
 
@@ -108,7 +108,7 @@ No arguments.
 
 write · **needs --yes after the user confirms**
 
-Start the account-holder verification via POST /v1/phone-lines/verification with the holder's data AND identity document in one call; a code is then sent to each required contact channel (confirm them with phone_lines_verification_confirm_contact). While PENDING_CONTACT a new start REPLACES the current one (old codes die); 409 VERIFICATION_WRONG_STATE on IN_REVIEW/APPROVED/NEEDS_DOCUMENT, 403 VERIFICATION_REJECTED after a rejection. A CNPJ is checked against the public registry (400 REGISTRY_NOT_FOUND / REGISTRY_INACTIVE). Counts toward 10 submissions per hour per workspace (429 RATE_LIMITED). Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
+Start the account-holder verification via POST /v1/phone-lines/verification with the holder's data AND identity document in one call; a code is then sent to each required contact channel (confirm them with phone_lines_verification_confirm_contact). While PENDING_CONTACT a new start REPLACES the current one (old codes die); 409 VERIFICATION_WRONG_STATE on IN_REVIEW/APPROVED/NEEDS_DOCUMENT, 403 VERIFICATION_REJECTED after a rejection. A CNPJ is checked against the public registry (400 REGISTRY_NOT_FOUND / REGISTRY_INACTIVE). Counts toward 10 submissions per hour per workspace (429 RATE_LIMITED). Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -123,7 +123,7 @@ Start the account-holder verification via POST /v1/phone-lines/verification with
 
 write · **needs --yes after the user confirms**
 
-Confirm one contact channel with the code it received via POST /v1/phone-lines/verification/contact/{channel}/confirm. Confirming the last required channel can move the status to APPROVED or IN_REVIEW. Codes expire in 10 min (400 CONTACT_CODE_EXPIRED) and allow 5 wrong attempts (429 CONTACT_CODE_TOO_MANY_ATTEMPTS); 400 CONTACT_CODE_INVALID is also the answer for an already-confirmed code — read phone_lines_verification_get to check. Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
+Confirm one contact channel with the code it received via POST /v1/phone-lines/verification/contact/{channel}/confirm. Confirming the last required channel can move the status to APPROVED or IN_REVIEW. Codes expire in 10 min (400 CONTACT_CODE_EXPIRED) and allow 5 wrong attempts (429 CONTACT_CODE_TOO_MANY_ATTEMPTS); 400 CONTACT_CODE_INVALID is also the answer for an already-confirmed code — read phone_lines_verification_get to check. Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -134,7 +134,7 @@ Confirm one contact channel with the code it received via POST /v1/phone-lines/v
 
 write · **needs --yes after the user confirms**
 
-Send a NEW code to one contact channel via POST /v1/phone-lines/verification/contact/{channel}/send (only while PENDING_CONTACT). 60 s cooldown per channel (429 CONTACT_CODE_COOLDOWN); the new code expires in 10 min. 400 CONTACT_CODE_NOT_REQUIRED when that channel is not required. Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
+Send a NEW code to one contact channel via POST /v1/phone-lines/verification/contact/{channel}/send (only while PENDING_CONTACT). 60 s cooldown per channel (429 CONTACT_CODE_COOLDOWN); the new code expires in 10 min. 400 CONTACT_CODE_NOT_REQUIRED when that channel is not required. Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -144,7 +144,7 @@ Send a NEW code to one contact channel via POST /v1/phone-lines/verification/con
 
 write · **needs --yes after the user confirms**
 
-Send a new identity document via POST /v1/phone-lines/verification/document — only when `verification.document.status` is UNREADABLE or UNCLEAR, or `status` is NEEDS_DOCUMENT (409 VERIFICATION_WRONG_STATE otherwise). No Idempotency-Key. Counts toward 10 submissions per hour per workspace (429 RATE_LIMITED). Tenant-scoped credential only; OWNER only (phone_lines:purchase). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
+Send a new identity document via POST /v1/phone-lines/verification/document — only when `verification.document.status` is UNREADABLE or UNCLEAR, or `status` is NEEDS_DOCUMENT (409 VERIFICATION_WRONG_STATE otherwise). No Idempotency-Key. Counts toward 10 submissions per hour per workspace (429 RATE_LIMITED). Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
 | argument | type | required | description |
 |---|---|---|---|

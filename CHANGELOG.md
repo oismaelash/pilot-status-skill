@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.11.0
+
+### Added
+
+- `pilot-status run workspace_webhooks_rotate_bearer`, and `bearerAuth` on
+  `workspace_webhooks_create` and `workspace_webhooks_update` (inherited from the MCP catalog). The
+  `Authorization: Bearer` token is shown once and needs an https URL.
+- `apiKeyAction` when an Admin is limited to some numbers.
+
+### Changed
+
+- New and rotated workspace webhook secrets are `whsec_…`; existing `plwh_…` secrets keep working.
+
 ## 0.10.0
 
 ### Added
