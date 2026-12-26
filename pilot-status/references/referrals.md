@@ -16,6 +16,7 @@ List inbound messages that arrived from a Click-to-WhatsApp (CTWA) ad or post vi
 | `endDate` | string | no | inclusive upper bound (ISO-8601) |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (max 200) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `referrals_summary`
 
@@ -27,6 +28,7 @@ Aggregate Click-to-WhatsApp traffic per ad via GET /v1/referrals/summary, ordere
 |---|---|---|---|
 | `startDate` | string | no | inclusive lower bound (ISO-8601) |
 | `endDate` | string | no | inclusive upper bound (ISO-8601) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `referral_link_get`
 
@@ -34,7 +36,9 @@ read-only
 
 Get the person's Indique e ganhe referral link via GET /v1/referral-link: the current `slug` and the three canonical landing-page `links` (`lp`: "home" \| "agents" \| "lines", each with its long `url`, always present, and an optional `shortUrl`, the short link to share, omitted when the workspace has no short link). Auto-creates the link on the first call. Separate from the Click-to-WhatsApp ad referrals tools (referrals_list / referrals_summary). Needs a tenant-scoped credential with a user behind it (OAuth/MCP token, account key, or a workspace key created by a current workspace member) and the referral program enabled for the workspace (403 REFERRAL_PROGRAM_OFF otherwise). Read-only.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `referral_link_update`
 
@@ -45,3 +49,4 @@ Change the person's Indique e ganhe referral-link slug via PATCH /v1/referral-li
 | argument | type | required | description |
 |---|---|---|---|
 | `slug` | string | yes | New slug: 3-30 lowercase letters, digits and single hyphens, starting and ending with a letter or digit; not a reserved word |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

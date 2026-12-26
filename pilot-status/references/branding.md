@@ -8,7 +8,9 @@ read-only
 
 Get the tenant's white-label branding (connect/remote-pairing pages) via GET /v1/branding. Tenant-scoped API key required.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `branding_upsert`
 
@@ -26,3 +28,4 @@ Create or update tenant white-label branding via PUT /v1/branding. Send null to 
 | `supportUrl` | string \| null | no |  |
 | `defaultRedirectUrl` | string \| null | no |  |
 | `hidePilotStatusBranding` | boolean \| "true" \| "false" \| "1" \| "0" | no |  |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

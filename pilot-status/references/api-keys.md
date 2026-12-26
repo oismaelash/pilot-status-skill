@@ -8,7 +8,9 @@ read-only
 
 List the tenant's per-number API keys via GET /v1/api-keys (TENANT-only). One entry per number: `{ numberId, number, displayName, keyId, keyLast4, key, revealable }`, where `key` is the real usable value and `revealable` says whether it could be recovered. The result DOES contain usable `key` values — treat it as a secret and never echo it into a chat transcript or a log; show a key to the user only when they asked for it. Keys revealed here stay valid after this connection is revoked: only regenerating a number's key (api_keys_regenerate_number) invalidates it. If the user needs a key value and this call 403s, do NOT send them to the dashboard's API Keys screen: it shows a number's existing key only masked (prefix + last 4 characters; a key appears in clear there only once, right after it is regenerated). The only dashboard view that shows a number's ps_ key in clear is the native setup kit of the Chatwoot integration screen, and only to the workspace OWNER (`apikeys:reveal`). Tell them to ask the workspace owner, or to rotate the number's key with api_keys_regenerate_number — which INVALIDATES the current one, so confirm before suggesting it. OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER — tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). A classic ps_ API key is not affected by this rule.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `api_keys_regenerate_number`
 
@@ -26,7 +28,9 @@ write · **needs --yes after the user confirms**
 
 ⛔ REVOKE AND REPLACE THE CALLER'S OWN API KEY via POST /v1/api-keys/regenerate. With a workspace (tenant) key or an OAuth/MCP connection this rotates the WORKSPACE'S PRIMARY KEY; with a number key it rotates that number's key. The old key stops working IMMEDIATELY — every integration, server, n8n flow or SDK that uses it breaks until it is updated, and if this connection itself authenticates with that key, THIS CONNECTION STOPS WORKING on its next call. The new raw key is returned exactly once (`{ id, name, key, keyPrefix, keyLast4, scope, whatsappNumberId, createdAt }`) — store it now. To rotate ONE number's key without touching the workspace key use api_keys_regenerate_number. Errors: 403 NUMBERS_GRANT_NOT_ALLOWED for a per-number OAuth grant; 403 for a non-OWNER (needs `apikeys:reveal`). The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke). OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER — tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). A classic ps_ API key is not affected by this rule. CONFIRMATION REQUIRED (two calls): call it first WITHOUT `confirm_token` — nothing changes, you get `preview` and a `confirm_token` valid for 5 minutes. Show the whole preview to the user and wait for an explicit YES. Only then call again with the SAME arguments plus `confirm_token`. Never confirm on your own; a token is single-use.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `number_api_keys_list`
 
@@ -37,6 +41,7 @@ List the live API keys of ONE number via GET /v1/numbers/{numberId}/api-keys, de
 | argument | type | required | description |
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `number_api_key_create`
 
@@ -48,6 +53,7 @@ Create a NAMED API key (ps_number_) for ONE number via POST /v1/numbers/{numberI
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) |
 | `name` | string | yes | Key label, 1-60 characters (e.g. 'n8n production') |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `number_api_key_revoke`
 
@@ -59,3 +65,4 @@ Revoke ONE named API key of a number via DELETE /v1/numbers/{numberId}/api-keys/
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) |
 | `keyId` | string | yes | Key id (from number_api_keys_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

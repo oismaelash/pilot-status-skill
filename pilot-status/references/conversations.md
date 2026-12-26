@@ -19,10 +19,11 @@ List conversations for the key's WhatsApp number via GET /v1/conversations, orde
 | `unread` | boolean \| "true" \| "false" \| "1" \| "0" | no | Only with unread messages (true) or none unread (false) |
 | `type` | "direct" \| "group" \| "newsletter" | no | Conversation type |
 | `search` | string | no | Name or phone, 2-100 characters |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `conversations_update`
 
-write
+write · **needs --yes after the user confirms**
 
 Change the Pilot Status state of ONE conversation of the key's number via PATCH /v1/conversations/{id} (id from conversations_list). Body: at least one of archived, pinned, unread, cleared, deleted (booleans; true sets, false undoes). Local state only: nothing changes on the phone. Returns { id, archivedAt, pinnedAt, clearedAt, deletedAt, unreadCount }. Errors: 400 INVALID_BODY / UNKNOWN_FIELDS, 404 CONVERSATION_NOT_FOUND, 409 PIN_LIMIT_REACHED (at most 3 pinned per number). Number-scoped API key required (messages:send).
 
@@ -34,3 +35,4 @@ Change the Pilot Status state of ONE conversation of the key's number via PATCH 
 | `unread` | boolean \| "true" \| "false" \| "1" \| "0" | no |  |
 | `cleared` | boolean \| "true" \| "false" \| "1" \| "0" | no |  |
 | `deleted` | boolean \| "true" \| "false" \| "1" \| "0" | no |  |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

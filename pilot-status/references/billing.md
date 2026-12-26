@@ -6,7 +6,7 @@ Commands of the `billing` group. Run each with `pilot-status run <name> --json '
 
 write · **needs --yes after the user confirms**
 
-Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent` is REQUIRED (what the money is for: 'phone_line', 'plan', 'extra_number' or 'credits'; ask the user if unsure, never guess): missing → 400 INTENT_REQUIRED, another value → 400 INTENT_INVALID. 'add_card' buys nothing, so `intent` is optional there (a value that is sent is still validated). purpose 'wallet_topup' (requires `amount`, in the account currency) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` — give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } — show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
+Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent` is REQUIRED (what the money is for: 'phone_line', 'plan', 'extra_number' or 'credits'; ask the user if unsure, never guess): missing → 400 INTENT_REQUIRED, another value → 400 INTENT_INVALID. 'add_card' buys nothing, so `intent` is optional there (a value that is sent is still validated). purpose 'wallet_topup' (requires `amount`, in the account currency; missing or non-positive → 400 INVALID_AMOUNT) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` — give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } — show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent
 | `method` | "card" \| "pix" | no | wallet_topup only: 'card' (default, hosted checkout URL) or 'pix' (BRL only, returns a Pix copy-and-paste code and QR image) |
 | `successUrl` | string | no | Card checkouts only: where to redirect the user after success (optional) |
 | `cancelUrl` | string | no | Card checkouts only: where to redirect the user if they cancel (optional) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_topups_get`
 
@@ -26,6 +27,7 @@ Read the status of a wallet top-up order via GET /v1/billing/topups/{topupId} �
 | argument | type | required | description |
 |---|---|---|---|
 | `topupId` | string | yes | Top-up order id (the `orderId` returned by billing_checkout) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_wallet_get`
 
@@ -33,7 +35,9 @@ read-only
 
 Read the workspace wallet via GET /v1/billing/wallet: `{ balance, currency, referralCredits: [{ amount, currency, status (HELD \| RELEASED \| REVERSED), releaseAt, releasedAt, reversedAt, createdAt }] }`. Money fields are 2-decimal strings (`"42.50"`, negative on debits); `currency` is the wallet currency. `referralCredits` are the workspace's own referral wallet credits (held ones enter the balance at `releaseAt`). Read-only: no ledger row ids, Stripe ids or provider internals. Account-level: requires a tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_wallet_transactions_list`
 
@@ -46,6 +50,7 @@ Read the workspace wallet ledger via GET /v1/billing/wallet/transactions, newest
 | `limit` | integer | no | Max transactions per page (1–100, default 50) |
 | `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
 | `product` | "WHATSAPP" \| "PHONE_LINES" | no | Only this product's ledger entries; omit for all products |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_card_get`
 
@@ -53,7 +58,9 @@ read-only
 
 Read the workspace's saved card via GET /v1/billing/card: `{ hasCard, shared, brand, last4, expMonth, expYear }`. Display fields only — never the card number, payment method or customer ids. `shared: true` when charges fall back to the card of the workspace this one shares a card with. When the processor does not answer, `hasCard` stays true and the display fields are null. Account-level: tenant-scoped credential with `billing:read` (ADMIN and up); 403 PERMISSION_DENIED \| NUMBER_SCOPE_NOT_ALLOWED.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_events_list`
 
@@ -65,6 +72,7 @@ Read the workspace billing timeline via GET /v1/billing/events, newest first: `{
 |---|---|---|---|
 | `limit` | integer | no | Max events per page (1–100, default 50) |
 | `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_invoices_list`
 
@@ -76,6 +84,7 @@ List the workspace invoices (one row per settled charge) via GET /v1/billing/inv
 |---|---|---|---|
 | `limit` | integer | no | Max invoices per page (1–50, default 20) |
 | `cursor` | string | no | Opaque keyset cursor: the `nextCursor` of the previous response |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_invoice_link_get`
 
@@ -86,6 +95,7 @@ Get the hosted invoice or receipt URL of ONE invoice via GET /v1/billing/invoice
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Invoice id from billing_invoices_list |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `billing_summary_get`
 
@@ -96,3 +106,4 @@ Read the workspace spend summary via GET /v1/billing/summary: `{ currency, timeZ
 | argument | type | required | description |
 |---|---|---|---|
 | `months` | integer | no | How many months back, current included (1–12, default 2) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

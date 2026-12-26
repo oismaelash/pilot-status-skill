@@ -14,3 +14,4 @@ Get the published Meta / WhatsApp Business Platform per-message rate for a singl
 | `currency` | string | no | ISO 4217 currency (USD, BRL, EUR…). |
 | `category` | string | no | marketing \| utility \| authentication \| service \| authentication_international. |
 | `tiers` | boolean \| "true" \| "false" \| "1" \| "0" | no | Include the volume tiers (`volumeTiers`) in the response. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

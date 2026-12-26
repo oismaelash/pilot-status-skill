@@ -20,6 +20,7 @@ Post a WhatsApp status (story) via POST /v1/stories: text (with background color
 | `recipients` | string[] | no | Who sees the story: 1–5000 phone numbers in E.164 digits WITHOUT `+` (e.g. 5511999999999); more than 5000 is 400. Omit to use the phone's status privacy audience. |
 | `deliverAt` | string | no | Schedule the story (ISO-8601, e.g. 2026-11-12T13:00:00-03:00): the offset is normalized to UTC (Z), a time without zone is read as UTC; an invalid value is 400 VALIDATION_ERROR; a past/now time sends immediately; no maximum ahead. The mediaUrl is downloaded at SEND time, so it must still be reachable then (otherwise the story fails with message.failed). No deliverUntil for stories. |
 | `idempotencyKey` | string | no | Optional, sent as the Idempotency-Key header: any unique string up to 255 chars. Retrying with the SAME key and body returns the first accepted response without posting again. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `story_get`
 
@@ -30,6 +31,7 @@ Get one story via GET /v1/stories/{id}: type, status (QUEUED/SENT/FAILED/CANCELE
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Story id returned by stories_send |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `story_delete`
 
@@ -40,3 +42,4 @@ Cancel or revoke a story via DELETE /v1/stories/{id}. A SCHEDULED story (QUEUED 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Story id returned by stories_send |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

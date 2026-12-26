@@ -11,6 +11,7 @@ List the workspace's phone lines (Brazilian landlines rented to receive WhatsApp
 | argument | type | required | description |
 |---|---|---|---|
 | `includeClosed` | boolean \| "true" \| "false" \| "1" \| "0" | no | true also lists RETURNED and CANCELED lines |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_get`
 
@@ -21,6 +22,7 @@ Get one phone line via GET /v1/phone-lines/{id}: status (ACTIVE, PAYMENT_PENDING
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_available`
 
@@ -31,6 +33,7 @@ Search numbers that can be bought right now in one Brazilian area code via GET /
 | argument | type | required | description |
 |---|---|---|---|
 | `ddd` | string | yes | Two-digit Brazilian area code (DDD), e.g. 11 |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_purchase`
 
@@ -43,6 +46,7 @@ write · **needs --yes after the user confirms**
 | `numbers` | string[] | yes | 1 to 10 numbers to buy, no duplicates |
 | `idempotencyKey` | string | no | Idempotency-Key header; reuse it on a retry so nothing is bought twice |
 | `acceptTerms` | boolean | no | true records that the user accepted the Phone Lines terms of use (section 13 of https://pilotstatus.com.br/terms#linhas-telefonicas) with this purchase. Omit it to buy without recording an acceptance; false is refused (400 TERMS_NOT_ACCEPTED, nothing bought). Only send true after the user has actually accepted the terms |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_cancel`
 
@@ -53,6 +57,7 @@ Cancel a phone line via DELETE /v1/phone-lines/{id}; answers `{ line }` as it is
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_activations_list`
 
@@ -64,6 +69,7 @@ List a line's verification-code requests, newest first, codes included, via GET 
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
 | `limit` | integer | no | How many requests (1..100, default 20) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_activation_request`
 
@@ -74,6 +80,7 @@ Prepare a line to capture a NEW WhatsApp verification call via POST /v1/phone-li
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_activation_cancel`
 
@@ -85,6 +92,7 @@ End a code request that is still WAITING for the call via POST /v1/phone-lines/{
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
 | `activationId` | string | yes | Activation (code request) id |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_activation_get`
 
@@ -95,6 +103,7 @@ Read one code request via GET /v1/phone-lines/activations/{activationId}: its `s
 | argument | type | required | description |
 |---|---|---|---|
 | `activationId` | string | yes | Activation (code request) id |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_verification_get`
 
@@ -102,7 +111,9 @@ read-only
 
 Read the workspace's account-holder verification via GET /v1/phone-lines/verification — the gate before buying a phone line. `status: NONE` means it was never started. Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE \| PENDING_CONTACT \| NEEDS_DOCUMENT \| IN_REVIEW \| APPROVED \| REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW — a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_verification_start`
 
@@ -118,6 +129,7 @@ Start the account-holder verification via POST /v1/phone-lines/verification with
 | `contactWhatsapp` | string | yes | WhatsApp with country and area code, e.g. +55 11 99999-8888 |
 | `document` | string | yes | Identity document as a base64 data URI (data:<mime>;base64,...): PDF, JPG, PNG or WEBP, at most 10 MB |
 | `idempotencyKey` | string | yes | REQUIRED, sent as the Idempotency-Key header: any unique string up to 255 chars (e.g. a UUID). Reuse the SAME key when retrying the same request; the same key with a different body is 409 IDEMPOTENCY_KEY_REUSED. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_verification_confirm_contact`
 
@@ -129,6 +141,7 @@ Confirm one contact channel with the code it received via POST /v1/phone-lines/v
 |---|---|---|---|
 | `channel` | "whatsapp" \| "email" | yes | Contact channel, lower-case in the path (the state lists it UPPERCASE) |
 | `code` | string | yes | The code received on that channel |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_verification_resend_contact`
 
@@ -139,6 +152,7 @@ Send a NEW code to one contact channel via POST /v1/phone-lines/verification/con
 | argument | type | required | description |
 |---|---|---|---|
 | `channel` | "whatsapp" \| "email" | yes | Contact channel, lower-case in the path (the state lists it UPPERCASE) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_verification_resend_document`
 
@@ -149,6 +163,7 @@ Send a new identity document via POST /v1/phone-lines/verification/document — 
 | argument | type | required | description |
 |---|---|---|---|
 | `document` | string | yes | Identity document as a base64 data URI (data:<mime>;base64,...): PDF, JPG, PNG or WEBP, at most 10 MB |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_activation_audio`
 
@@ -159,6 +174,7 @@ Locate the call RECORDING of one phone-line activation (GET /v1/phone-lines/acti
 | argument | type | required | description |
 |---|---|---|---|
 | `activationId` | string | yes | Activation (code request) id |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_rename`
 
@@ -170,6 +186,7 @@ Name a phone line via PATCH /v1/phone-lines/{id} with body `{ name }`; answers `
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
 | `name` | string | yes | New name, at most 60 characters; empty clears it |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_undo_cancel`
 
@@ -180,6 +197,7 @@ Undo a SCHEDULED cancellation of a paid line via POST /v1/phone-lines/{id}/undo-
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Phone line id (from phone_lines_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_statement`
 
@@ -190,6 +208,7 @@ Read the wallet statement with the product of each entry via GET /v1/phone-lines
 | argument | type | required | description |
 |---|---|---|---|
 | `limit` | integer | no | Entries to return, 1..500 (default 100) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_billing_outlook`
 
@@ -197,7 +216,9 @@ read-only
 
 Read who pays each open line's next renewal via GET /v1/phone-lines/billing/outlook: `{ balance, currency, hasCard, lookahead { days, lineCount, total, covered, short }, lines: [{ id, name, display, status, price, currency, currentPeriodEnd, cancelAtPeriodEnd, amountDue, nextRenewalPayer (WALLET \| CARD \| WALLET_AND_CARD \| UNCOVERED \| null) }] }`. `lookahead.short` true = the balance does not cover the renewals of the next days and there is no saved card. Money as 2-decimal strings. Requires `billing:read`. Tenant-scoped credential only (403 NUMBER_SCOPE_NOT_ALLOWED for a number key). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_billing_charges`
 
@@ -209,6 +230,7 @@ List every charge of every phone line (purchase and renewals, any status), newes
 |---|---|---|---|
 | `limit` | integer | no | Charges per page, 1..50 (default 20) |
 | `cursor` | string | no | The nextCursor of the previous page |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_billing_keep`
 
@@ -219,6 +241,7 @@ write · **needs --yes after the user confirms**
 | argument | type | required | description |
 |---|---|---|---|
 | `lineIds` | string[] | yes | Unpaid line ids to keep and charge now; the rest are returned |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `phone_lines_billing_retry`
 
@@ -229,3 +252,4 @@ write · **needs --yes after the user confirms**
 | argument | type | required | description |
 |---|---|---|---|
 | `lineId` | string | no | Only this line; omit to pay every unpaid line |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

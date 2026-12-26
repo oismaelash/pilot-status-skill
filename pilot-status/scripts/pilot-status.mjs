@@ -6278,7 +6278,7 @@ var messagesDelete = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: `Delete a message for everyone on WhatsApp via POST /v1/messages/{id}/delete. Cannot be undone: confirm with the user first. QR numbers only. Works on this number's own messages and, in a group where it is an admin, on other people's. Up to 48 hours after sending. A 200 means WhatsApp accepted it; each recipient's app decides, so never promise it vanished everywhere. Deleting again is safe and returns the same answer. \`id\` as in messages_react. Number-scoped API key with messages:delete, or, when connected by OAuth, the "Delete messages for everyone" permission ticked at connect (off by default; 403 MISSING_SCOPE without it: ask the user to reconnect and tick it). Returns { id, status: "deleted", deletedAt }. Errors: 404 MESSAGE_NOT_FOUND; 409 MESSAGE_NOT_SENT, NUMBER_DISCONNECTED; 403 NOT_GROUP_ADMIN (not an admin, or no longer in the group), MISSING_SCOPE; 422 CANNOT_DELETE_CONTACT_MESSAGE, DELETE_WINDOW_EXPIRED, DELETE_NOT_SUPPORTED_OFFICIAL, DELETE_NOT_SUPPORTED_MESSAGE (reaction, channel post, story), DELETE_CHAT_UNKNOWN, PROVIDER_NOT_SUPPORTED, PROVIDER_REJECTED_DELETE; 502 DELETE_NOT_CONFIRMED (no answer in time: safe to call again); 503 GROUP_INFO_UNAVAILABLE.`,
+  description: `Delete a message for everyone on WhatsApp via POST /v1/messages/{id}/delete. Cannot be undone: confirm with the user first. QR numbers only. Works on this number's own messages and, in a group where it is an admin, on other people's. Up to 48 hours after sending. A 200 means WhatsApp accepted it; each recipient's app decides, so never promise it vanished everywhere. Deleting again is safe and returns the same answer. \`id\` as in messages_react. Number-scoped API key with messages:delete, or, when connected by OAuth, the "Delete messages for everyone" permission ticked at connect (off by default; 403 MISSING_SCOPE without it: ask the user to reconnect and tick it). Returns { id, status: "deleted", deletedAt }. Errors: 404 NOT_FOUND when delete-for-everyone is disabled for the platform or this workspace (the route is hidden and answers the generic not-found; nothing is deleted), or MESSAGE_NOT_FOUND when the message is unknown on this number; 409 MESSAGE_NOT_SENT, NUMBER_DISCONNECTED; 403 NOT_GROUP_ADMIN (not an admin, or no longer in the group), MISSING_SCOPE; 422 CANNOT_DELETE_CONTACT_MESSAGE, DELETE_WINDOW_EXPIRED, DELETE_NOT_SUPPORTED_OFFICIAL, DELETE_NOT_SUPPORTED_MESSAGE (reaction, channel post, story), DELETE_CHAT_UNKNOWN, PROVIDER_NOT_SUPPORTED, PROVIDER_REJECTED_DELETE; 502 DELETE_NOT_CONFIRMED (no answer in time: safe to call again); 503 GROUP_INFO_UNAVAILABLE.`,
   inputSchema: {
     id: external_exports.string().min(1).describe("Message to delete: internal id, correlationId, or WhatsApp id (wamid)"),
     idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional, sent as the Idempotency-Key header; same rules as messages_send.")
@@ -6352,15 +6352,22 @@ var inboxPoll = defineTool({
     idempotentHint: true,
     openWorldHint: false
   },
-  description: "Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0\u201320) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention \u2014 call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. One number per cursor: with a workspace/OAuth key pass `whatsappNumberId` (the number id from numbers_list) or the call answers 403 TENANT_SCOPE_NOT_ALLOWED; with a number key omit it." + UTC_NOTE,
+  description: "Returns everything that happened on this number since `cursor` (new messages, messages sent, delivery status, calls, connection changes). Store the returned cursor and pass it next time. Never send a reply unless the human asked for it. Calls GET /v1/inbox. Without `cursor` it starts NOW (empty `events` + a cursor); pass `since` (ISO-8601) to go back up to the 7-day retention. Pass either `cursor` or `since`, NEVER both (400 INVALID_PARAMS). `hasMore: true` means call again right away with the new cursor. `waitSeconds` (0\u201320) holds the call open until an event arrives. 400 INVALID_CURSOR: the cursor is not one this tool returned; 410 CURSOR_EXPIRED: older than the retention \u2014 call again with `since` instead. Returns { events: [{ type, occurredAt, message?, call?, number? }], cursor, hasMore }. One number per cursor: with a workspace/OAuth key pass `whatsappNumberId` (the number id from numbers_list) or the call answers 403 TENANT_SCOPE_NOT_ALLOWED; with a number key omit it." + UTC_NOTE,
   inputSchema: {
-    cursor: external_exports.string().min(1).max(512).optional().describe("Opaque cursor: the `cursor` of the previous inbox_poll response"),
-    since: isoDateTime.optional().describe("Start from this time instead of now (ISO-8601, within the 7-day retention); ignored with `cursor`"),
+    cursor: external_exports.string().min(1).max(512).optional().describe("Opaque cursor: the `cursor` of the previous inbox_poll response (mutually exclusive with `since`)"),
+    since: isoDateTime.optional().describe("Start from this time instead of now (ISO-8601, within the 7-day retention); pass either `cursor` or `since`, not both \u2014 sending both answers 400 INVALID_PARAMS"),
     limit: external_exports.number().int().min(1).max(100).optional().describe("Max events (1\u2013100, default 50)"),
     types: external_exports.array(external_exports.enum(INBOX_EVENT_TYPES)).optional().describe("Only these event types; omit for all"),
     waitSeconds: external_exports.number().int().min(0).max(20).optional().describe("Long-poll: wait up to this many seconds (0\u201320, default 0) when nothing is pending")
   },
   handler: (client, args) => {
+    if (args.cursor !== void 0 && args.since !== void 0) {
+      throw new ApiError({
+        message: "Pass either cursor or since, not both. | Envie cursor ou since, n\xE3o os dois.",
+        status: 400,
+        code: "INVALID_PARAMS"
+      });
+    }
     const query = pickQuery(args, ["cursor", "since", "limit", "waitSeconds"]);
     const types = Array.isArray(args.types) ? args.types : [];
     if (types.length > 0)
@@ -6378,7 +6385,7 @@ var messagesSearch = defineTool({
   },
   description: "Search message text ACROSS conversations via GET /v1/messages/search (substring match, case-insensitive). A number-scoped key searches its number; a tenant key searches every number it can see unless `numberId` narrows it. The period defaults to the last 90 days (max 365) \u2014 pass `from`/`to` to change it. Newest first; paginate with `cursor` (the previous response's `cursor`, null = last page). 504 SEARCH_TIMEOUT: the search took over 5 s \u2014 narrow the period or pick a number. Returns empty with a `notice` when the number's privacy mode is RELAY_ONLY. Returns { messages: [{ id, conversationId, contact, direction, type, text, sentAt }], cursor }." + UTC_NOTE,
   inputSchema: {
-    query: external_exports.string().min(2).max(100).describe("Text to find (2\u2013100 chars)"),
+    query: external_exports.string().min(2).max(200).describe("Text to find (2\u2013200 chars)"),
     numberId: external_exports.string().min(1).optional().describe("Only this WhatsApp number id (numbers_list)"),
     contact: external_exports.string().min(1).optional().describe("Only this contact phone (E.164 digits)"),
     conversationId: external_exports.string().min(1).optional().describe("Only this conversation id"),
@@ -7276,11 +7283,15 @@ var communityCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Create a WhatsApp community via POST /v1/communities. Returns 201 { id, name } where id is the community JID ending in @g.us (use it as communityId and as a groupId target). QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Creating external state is not idempotent: send an Idempotency-Key on retries. Number-scoped API key required.",
+  description: "Create a WhatsApp community via POST /v1/communities. Returns 201 { id, name } where id is the community JID ending in @g.us (use it as communityId and as a groupId target). QR Code connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Creating external state is not idempotent: send an Idempotency-Key on retries (`idempotencyKey` is sent as the Idempotency-Key header; same key + same body replays the first 201 for 24h; 400 IDEMPOTENCY_KEY_INVALID, 409 IDEMPOTENCY_KEY_IN_USE / IDEMPOTENCY_KEY_REUSED, 503 IDEMPOTENCY_UNAVAILABLE). Number-scoped API key required.",
   inputSchema: {
-    name: external_exports.string().min(1).describe("Community name (1-100 characters)")
+    name: external_exports.string().min(1).describe("Community name (1-100 characters)"),
+    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional Idempotency-Key header: retrying with the SAME key and body replays the first 201 response")
   },
-  handler: (client, args) => client.post("/v1/communities", { body: { name: args.name } })
+  handler: (client, args) => client.post("/v1/communities", {
+    body: { name: args.name },
+    ...args.idempotencyKey ? { headers: { "Idempotency-Key": String(args.idempotencyKey) } } : {}
+  })
 });
 var communityGroupsAdd = defineTool({
   name: "community_groups_add",
@@ -7552,6 +7563,46 @@ function defineConfirmedTool(spec) {
 // packages/mcp-tools/dist/tools/numbers.js
 var PAIRING_CODE_DELIVERY = "send the instructions and the validity first, then the code ALONE in a separate message with nothing else in it, so the person can copy it; if you can send only one message, put the code alone on the last line, in a code block.";
 var PAIRING_CODE_GUIDANCE = "Before requesting a pairing code, ask the person to open WhatsApp \u2192 Linked devices \u2192 Link a device \u2192 Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately, with the seconds left (expiresInSeconds): " + PAIRING_CODE_DELIVERY + " Never request a new code while the person is typing one \u2014 each new code invalidates the previous.";
+var NUMBER_PII_MODES = ["RELAY_ONLY", "STORE_X_DAYS", "STORE_INDEFINITE"];
+var NUMBER_PII_RETENTION_MIN_DAYS = 1;
+var NUMBER_PII_RETENTION_MAX_DAYS = 3650;
+var piiModeField = external_exports.enum(NUMBER_PII_MODES).optional().describe("Per-number PII / data-retention policy (default STORE_INDEFINITE): RELAY_ONLY (do not store content), STORE_X_DAYS (store for piiRetentionDays, required) or STORE_INDEFINITE (store forever).");
+var piiRetentionDaysField = external_exports.number().int().min(NUMBER_PII_RETENTION_MIN_DAYS).max(NUMBER_PII_RETENTION_MAX_DAYS).optional().describe(`Days to retain stored data when piiMode is STORE_X_DAYS: integer ${NUMBER_PII_RETENTION_MIN_DAYS}\u2013${NUMBER_PII_RETENTION_MAX_DAYS}. Required for STORE_X_DAYS; ignored and forced null for the other modes.`);
+var goFlag = (what) => zBool.nullable().optional().describe(`${what}. null = provider default.`);
+var advancedSettingsFields = {
+  alwaysOnline: goFlag("Keep the WhatsApp presence permanently online"),
+  rejectCall: goFlag("Auto-reject incoming calls"),
+  msgRejectCall: external_exports.string().max(1e3).nullable().optional().describe("Text replied when a call is rejected (empty = no reply). null = provider default."),
+  readMessages: goFlag("Mark every received message as read"),
+  ignoreGroups: goFlag("Drop group messages inside the provider (field name: ignoreGroups)"),
+  ignoreStatus: goFlag("Drop status/stories updates")
+};
+var hexColor2 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
+var httpsUrl = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
+var brandingButtonSchema = external_exports.object({
+  variant: external_exports.enum(["facebook", "whatsapp", "dark", "light", "outline"]).nullish(),
+  label: external_exports.string().trim().max(40).nullish(),
+  primaryColor: hexColor2.nullish(),
+  textColor: hexColor2.nullish(),
+  radius: external_exports.enum(["sm", "md", "lg", "pill"]).nullish(),
+  size: external_exports.enum(["sm", "md", "lg"]).nullish(),
+  fullWidth: zBool.nullable().optional(),
+  icon: external_exports.enum(["facebook", "whatsapp", "none"]).nullish(),
+  height: external_exports.number().int().min(24).max(200).nullish(),
+  width: external_exports.number().int().min(64).max(800).nullish(),
+  hideProvenance: zBool.nullable().optional()
+});
+var brandingOverrideSchema = external_exports.object({
+  logoUrl: httpsUrl.nullish(),
+  primaryColor: hexColor2.nullish(),
+  backgroundColor: hexColor2.nullish(),
+  companyName: external_exports.string().trim().max(60).nullish(),
+  subtitle: external_exports.string().trim().max(120).nullish(),
+  supportUrl: httpsUrl.nullish(),
+  defaultRedirectUrl: httpsUrl.nullish(),
+  hidePilotStatusBranding: zBool.optional(),
+  button: brandingButtonSchema.nullish()
+});
 var numbersList = defineTool({
   name: "numbers_list",
   annotations: {
@@ -7601,18 +7652,21 @@ var numbersCreate = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "BEFORE creating, tell the person what it costs, from workspace_whoami `plan.nextNumber`: an estimate at the time of the call, charged when the number first connects. If it is missing or null, say the cost is unknown. Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete. The 201 also carries `pairingCodeExpiresAt`, `qrcodeExpiresAt`, `expiresInSeconds` and `refreshAfter` (nullable) saying how long the pairing code / QR has left. " + PAIRING_CODE_GUIDANCE,
+  description: "BEFORE creating, tell the person what it costs, from workspace_whoami `plan.nextNumber`: an estimate at the time of the call, charged when the number first connects. If it is missing or null, say the cost is unknown. Create a new WhatsApp number (unofficial QR pairing) via POST /v1/numbers and return the QR code / pairing code to connect it. The 201 answer carries a top-level `numberId`: the id of the new WhatsApp number \u2014 the same `id` numbers_list returns, the one numbers_get / numbers_delete take, and the `data.numberId` of the number.* webhooks. Keep it. The phone must be unique for the tenant. If that phone was deleted recently it is still held in its 30-day recovery window, and this fails with 409 `NUMBER_SOFT_DELETED` carrying `numberId` and `restorableUntil`: recover that row with numbers_restore instead of creating a second one \u2014 creating is not the way to undo a delete. The 201 also carries `pairingCodeExpiresAt`, `qrcodeExpiresAt`, `expiresInSeconds` and `refreshAfter` (nullable) saying how long the pairing code / QR has left. Optional per-number `settings` (all providers: historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend; QR numbers only: alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus; null on a QR field resets the provider default) and PII policy `piiMode` (default STORE_INDEFINITE; STORE_X_DAYS requires `piiRetentionDays` in 1\u20133650; other modes force retention null). " + PAIRING_CODE_GUIDANCE,
   inputSchema: {
     name: external_exports.string().min(1).max(60).describe("Display name for the number"),
     number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").describe("Phone in E.164 digits"),
-    linkToApiKey: zBool.optional().describe("Link the new number to the calling number-scoped key (default true for number keys)"),
+    linkToApiKey: zBool.optional().describe("DEPRECATED and ignored: the backend still accepts this field (so existing callers do not break) but it is a NO-OP and links nothing \u2014 the new number is not attached to the calling key."),
     historyImportEnabled: zBool.optional().describe("Import the device history the provider dumps on connect (default TRUE). Decide it HERE: the dump is a one-off burst right after the connection and cannot be requested later, so turning it off with numbers_settings_update after creating races it."),
     webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
     ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
-    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there).")
+    markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there)."),
+    ...advancedSettingsFields,
+    piiMode: piiModeField,
+    piiRetentionDays: piiRetentionDaysField
   },
   handler: (client, args) => {
-    const { historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend, ...rest } = args;
+    const { historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend, alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus, ...rest } = args;
     const settings = {};
     if (historyImportEnabled !== void 0)
       settings.historyImportEnabled = historyImportEnabled;
@@ -7623,6 +7677,18 @@ var numbersCreate = defineTool({
       settings.ignoreNewsletters = ignoreNewsletters;
     if (markReadOnSend !== void 0)
       settings.markReadOnSend = markReadOnSend;
+    if (alwaysOnline !== void 0)
+      settings.alwaysOnline = alwaysOnline;
+    if (rejectCall !== void 0)
+      settings.rejectCall = rejectCall;
+    if (msgRejectCall !== void 0)
+      settings.msgRejectCall = msgRejectCall;
+    if (readMessages !== void 0)
+      settings.readMessages = readMessages;
+    if (ignoreGroups !== void 0)
+      settings.ignoreGroups = ignoreGroups;
+    if (ignoreStatus !== void 0)
+      settings.ignoreStatus = ignoreStatus;
     return client.post("/v1/numbers", {
       body: { ...rest, ...Object.keys(settings).length ? { settings } : {} }
     });
@@ -7834,7 +7900,7 @@ var numbersRemotePairing = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + '\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. `numberId` (with `provider:"META"`) re-signs a fresh link for an EXISTING Meta placeholder awaiting connection; `settings` cannot be sent with it (change them with numbers_settings_update). Errors with numberId: 400 NUMBER_ID_META_ONLY / SETTINGS_WITH_NUMBER_ID, 404 NUMBER_NOT_FOUND, 409 NUMBER_NOT_OFFICIAL / NUMBER_ALREADY_CONNECTED. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
+  description: 'Start REMOTE onboarding of a WhatsApp number and return a link the user opens in their own browser to finish connecting (POST /v1/numbers/remote-pairing), including official and coexistence numbers. For an official number this ONE Meta link is the only setup step outside the chat: the user signs in with their own Facebook and you never receive their password. Tell the user this before sending the link. Before calling, ASK the user which connection type they want:\n  \u2022 Official Meta, Embedded Signup: `provider:"META"`, `metaFlow:"embedded"` (Facebook dialog; the user picks the number there, so name/number are optional).\n  \u2022 Official Meta, Cloud API credentials: `provider:"META"`, `metaFlow:"credentials"` (hosted form to paste WABA/phone-id/token).\n  \u2022 QR number (Pilot Status QR): `provider:"PILOT_STATUS"`, `name` AND `number` are REQUIRED; the link shows a QR / pairing code. In a chat, numbers_connect with the 8-character pairingCode is usually simpler. ' + PAIRING_CODE_GUIDANCE + '\nReturns the link to hand to the user: `remotePairingUrl` (+ `expiresAt`) for Meta, or the hosted connect URL for Pilot Status. `numberId` (with `provider:"META"`) re-signs a fresh link for an EXISTING Meta placeholder awaiting connection; `settings` cannot be sent with it (change them with numbers_settings_update). Optional per-number `settings` block (same fields as numbers_settings_update: historyImportEnabled, webhookHistoricalMessages, ignoreNewsletters, markReadOnSend, alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus), `branding` (connect-page override: logoUrl, primaryColor, backgroundColor, companyName, subtitle, supportUrl, defaultRedirectUrl, hidePilotStatusBranding, button) and `sendViaWhatsApp` (PILOT_STATUS only; automatic sending is currently DISABLED, so the link is returned with a warning and must be delivered by you). Errors with numberId: 400 NUMBER_ID_META_ONLY / SETTINGS_WITH_NUMBER_ID, 404 NUMBER_NOT_FOUND, 409 NUMBER_NOT_OFFICIAL / NUMBER_ALREADY_CONNECTED. Requires a tenant- or number-scoped key; NOT available for per-number OAuth connections (403).',
   inputSchema: {
     provider: external_exports.enum(["PILOT_STATUS", "META"]).optional().describe("PILOT_STATUS = unofficial QR; META = official Cloud API (default PILOT_STATUS)"),
     metaFlow: external_exports.enum(["embedded", "credentials"]).optional().describe("For META: 'embedded' = Facebook Embedded Signup, 'credentials' = manual Cloud API form"),
@@ -7842,7 +7908,16 @@ var numbersRemotePairing = defineTool({
     number: external_exports.string().min(10).regex(/^\+?\d+$/, "number must be a valid phone number").optional().describe("Phone in E.164 digits (required for PILOT_STATUS)"),
     redirectUrl: external_exports.string().url().optional().describe("Where to send the user after connecting"),
     externalRef: external_exports.string().max(200).optional().describe("Your own reference id, echoed back"),
-    numberId: external_exports.string().min(1).optional().describe("For provider META: existing pending (Meta) number id whose pairing link should be re-signed (old link invalidated). Cannot be combined with settings.")
+    numberId: external_exports.string().min(1).optional().describe("For provider META: existing pending (Meta) number id whose pairing link should be re-signed (old link invalidated). Cannot be combined with settings."),
+    sendViaWhatsApp: zBool.optional().describe("PILOT_STATUS only: ask the platform to send the pairing link over WhatsApp. The automatic send is currently DISABLED: the response carries a warning and the link; deliver it yourself."),
+    settings: external_exports.object({
+      historyImportEnabled: zBool.optional().describe("Import the provider's on-connect history dump into the chat (default TRUE)"),
+      webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
+      ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
+      markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` (default true)"),
+      ...advancedSettingsFields
+    }).optional().describe("Optional per-number settings applied when the number is created (same fields as numbers_settings_update). Cannot be combined with numberId (400 SETTINGS_WITH_NUMBER_ID)."),
+    branding: brandingOverrideSchema.optional().describe("Optional per-link branding override for the connect page: logoUrl, primaryColor, backgroundColor, companyName, subtitle, supportUrl, defaultRedirectUrl, hidePilotStatusBranding, button { variant, label, primaryColor, textColor, radius, size, fullWidth, icon, height, width, hideProvenance }.")
   },
   handler: (client, args) => client.post("/v1/numbers/remote-pairing", { body: args })
 });
@@ -7861,7 +7936,6 @@ var numbersCheck = defineTool({
   },
   handler: (client, args) => client.post("/v1/numbers/check", { body: args })
 });
-var goFlag = (what) => zBool.nullable().optional().describe(`${what}. null = provider default.`);
 var numbersSettingsUpdate = defineTool({
   name: "numbers_settings_update",
   annotations: {
@@ -7870,7 +7944,7 @@ var numbersSettingsUpdate = defineTool({
     idempotentHint: true,
     openWorldHint: true
   },
-  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and a `syncFullHistory` setting does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT a provider field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (QR Code / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Use exactly these field names \u2014 NOT `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.\nRENAME: `displayName` renames the number (non-empty; shown as `name` in the response; 400 INVALID_DISPLAY_NAME when blank). It can be sent alone or with settings.",
+  description: "Update per-number settings via PATCH /v1/numbers/{id}. This is the ONLY settings endpoint \u2014 there is no POST /v1/numbers/{id}/settings, and a `syncFullHistory` setting does not exist here. Partial: only the fields you send change.\nHISTORY (all providers): on connect, WhatsApp dumps the device's history and the platform imports up to 30 days back. `historyImportEnabled` decides whether it is stored, and it defaults to TRUE \u2014 decide it on numbers_create, because the dump is a one-off burst right after the connection and changing the flag afterwards arrives too late. `webhookHistoricalMessages` decides whether those old messages are DELIVERED to the tenant's webhook \u2014 false by default, because every reconnect replays the history and the integration cannot tell it apart from new traffic (on the FREE plan it also consumes inbound quota). To READ history use messages_history instead.\nCHANNELS (all providers): `ignoreNewsletters: true` drops WhatsApp Channel (@newsletter) posts on ingestion \u2014 no conversation, no stored message, no webhook. It is NOT a provider field: the provider has no @newsletter gate to push it to (unlike ignoreGroups, which it applies itself), so a channel post always arrives and can only be refused on our side. A Meta number never receives channels, so there it is stored with nothing to drop.\nREAD ON SEND (Meta only): `markReadOnSend` (default true) is the default for messages_send `markRead` \u2014 false sends without 'typing' and leaves the contact's last inbound message unread. No effect on unofficial numbers (their read-on-arrival is `readMessages`).\nADVANCED (QR Code / unofficial numbers only): alwaysOnline, rejectCall, msgRejectCall, readMessages, ignoreGroups, ignoreStatus. Use exactly these field names \u2014 NOT `groupsIgnore`/`readStatus`/`msgCall`. Passing null resets a field to the provider default. On a Meta number these are stored but never applied; the response's `settings.appliesTo.advanced` says `none` in that case.\nValues are persisted on the number AND pushed to its connected instances; `settingsSync` reports { applied, failed, skipped }. The push is best-effort \u2014 a disconnected instance picks the value up on its next provisioning.\nPII POLICY: `piiMode` is RELAY_ONLY, STORE_X_DAYS or STORE_INDEFINITE; `piiRetentionDays` is REQUIRED as an integer 1\u20133650 only when piiMode is STORE_X_DAYS (otherwise it is forced null). Invalid values answer 400. `piiRetentionDays` without `piiMode` has no effect.\nRENAME: `displayName` renames the number (non-empty; shown as `name` in the response; 400 INVALID_DISPLAY_NAME when blank). It can be sent alone or with settings.",
   inputSchema: {
     id: external_exports.string().min(1).describe("WhatsApp number id"),
     displayName: external_exports.string().trim().min(1).optional().describe("New name of the number (rename). Non-empty."),
@@ -7878,23 +7952,28 @@ var numbersSettingsUpdate = defineTool({
     webhookHistoricalMessages: zBool.optional().describe("Deliver historical messages to the tenant's webhooks (default false)"),
     ignoreNewsletters: zBool.optional().describe("Drop WhatsApp Channel (@newsletter) posts on ingestion: no conversation, no stored message, no webhook (default false)"),
     markReadOnSend: zBool.optional().describe("Meta Cloud API numbers only: default for messages_send `markRead` \u2014 whether a send shows 'typing' and marks the contact's last inbound message read (default true). Stored but without effect on unofficial numbers (use readMessages there)."),
-    alwaysOnline: goFlag("Keep the WhatsApp presence permanently online"),
-    rejectCall: goFlag("Auto-reject incoming calls"),
-    msgRejectCall: external_exports.string().max(1e3).nullable().optional().describe("Text replied when a call is rejected (empty = no reply). null = provider default."),
-    readMessages: goFlag("Mark every received message as read"),
-    ignoreGroups: goFlag("Drop group messages inside the provider (field name: ignoreGroups)"),
-    ignoreStatus: goFlag("Drop status/stories updates")
+    ...advancedSettingsFields,
+    piiMode: piiModeField,
+    piiRetentionDays: piiRetentionDaysField
   },
   handler: (client, args) => {
-    const { id, displayName, ...rest } = args;
+    const { id, displayName, piiMode, piiRetentionDays, ...rest } = args;
     const settings = {};
     for (const [key, value] of Object.entries(rest)) {
       if (value !== void 0)
         settings[key] = value;
     }
-    const body = displayName === void 0 ? { settings } : { displayName };
-    if (displayName !== void 0 && Object.keys(settings).length)
+    const body = {};
+    if (displayName !== void 0)
+      body.displayName = displayName;
+    if (piiMode !== void 0)
+      body.piiMode = piiMode;
+    if (piiRetentionDays !== void 0)
+      body.piiRetentionDays = piiRetentionDays;
+    if (Object.keys(settings).length)
       body.settings = settings;
+    if (!Object.keys(body).length)
+      body.settings = {};
     return client.patch(`/v1/numbers/${encodeURIComponent(String(id))}`, { body });
   }
 });
@@ -8593,8 +8672,8 @@ var flowTools = [
 ];
 
 // packages/mcp-tools/dist/tools/branding.js
-var hexColor2 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
-var httpsUrl = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
+var hexColor3 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
+var httpsUrl2 = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
 var brandingGet = defineTool({
   name: "branding_get",
   annotations: {
@@ -8617,13 +8696,13 @@ var brandingUpsert = defineTool({
   },
   description: "Create or update tenant white-label branding via PUT /v1/branding. Send null to clear a field, omit a field to leave it unchanged. Tenant-scoped API key required.",
   inputSchema: {
-    logoUrl: httpsUrl.nullish(),
-    primaryColor: hexColor2.nullish(),
-    backgroundColor: hexColor2.nullish(),
+    logoUrl: httpsUrl2.nullish(),
+    primaryColor: hexColor3.nullish(),
+    backgroundColor: hexColor3.nullish(),
     companyName: external_exports.string().max(60).nullish(),
     subtitle: external_exports.string().max(120).nullish(),
-    supportUrl: httpsUrl.nullish(),
-    defaultRedirectUrl: httpsUrl.nullish(),
+    supportUrl: httpsUrl2.nullish(),
+    defaultRedirectUrl: httpsUrl2.nullish(),
     hidePilotStatusBranding: zBool.optional()
   },
   handler: (client, args) => client.put("/v1/branding", { body: args })
@@ -8810,12 +8889,19 @@ var extraNumbersAdd = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Purchase N extra WhatsApp number(s) via POST /v1/subscription/extra-numbers. FREE plans convert to On Demand and require confirm:true. Returns a checkout URL if no saved card. Tenant-scoped API key required.",
+  description: "Purchase N extra WhatsApp number(s) via POST /v1/subscription/extra-numbers. \u26A0\uFE0F This CHARGES MONEY immediately: wallet credits first, then the saved card. FREE plans convert to On Demand and require confirm:true (otherwise 409 CONFIRMATION_REQUIRED with `preview`). This route NEVER returns a checkout URL: without enough credits and with no usable saved card it answers 402 INSUFFICIENT_FUNDS (a card refusal answers 402 PAYMENT_FAILED); save a card first with billing_checkout purpose 'add_card'. If the plan has unused number slots it answers 409 UNUSED_CAPACITY_AVAILABLE. Returns { charged: true, plan, paidExtraNumbers, proratedTotal, currency, creditsUsed, cardCharged, monthlyTotalBRL }. Pass `idempotencyKey` (sent as the Idempotency-Key header): retrying with the SAME key and body within 24h replays the original result without charging again; two concurrent requests or an unrecognized replay can still charge. Errors: 400 INVALID_QUANTITY / IDEMPOTENCY_KEY_INVALID; 402 INSUFFICIENT_FUNDS / PAYMENT_FAILED; 403 PERMISSION_DENIED (needs billing:manage, OWNER) / BILLING_WRITE_NOT_ENABLED / NUMBER_SCOPE_NOT_ALLOWED; 409 CONFIRMATION_REQUIRED / UNUSED_CAPACITY_AVAILABLE / IDEMPOTENCY_KEY_REUSED / IDEMPOTENCY_KEY_IN_USE; 502 PAYMENT_PROVIDER_ERROR; 503 EXTRA_NUMBER_USD_NOT_CONFIGURED. Tenant-scoped API key required.",
   inputSchema: {
     quantity: external_exports.number().int().min(1).optional().describe("How many extra numbers to buy (default 1)"),
-    confirm: zBool.optional().describe("Required (true) when the purchase converts a FREE plan to On Demand")
+    confirm: zBool.optional().describe("Required (true) when the purchase converts a FREE plan to On Demand"),
+    idempotencyKey: external_exports.string().min(1).max(255).optional().describe("Optional Idempotency-Key header: any unique string up to 255 chars. Retrying with the SAME key and body within 24 hours returns the original purchase instead of charging again; a different body under the same key answers 409 IDEMPOTENCY_KEY_REUSED.")
   },
-  handler: (client, args) => client.post("/v1/subscription/extra-numbers", { body: args })
+  handler: (client, args) => {
+    const { idempotencyKey, ...body } = args;
+    return client.post("/v1/subscription/extra-numbers", {
+      body,
+      ...idempotencyKey ? { headers: { "Idempotency-Key": String(idempotencyKey) } } : {}
+    });
+  }
 });
 var extraNumbersRemove = defineTool({
   name: "subscription_extra_numbers_remove",
@@ -9119,7 +9205,7 @@ var billingCheckout = defineTool({
     idempotentHint: false,
     openWorldHint: true
   },
-  description: "Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent` is REQUIRED (what the money is for: 'phone_line', 'plan', 'extra_number' or 'credits'; ask the user if unsure, never guess): missing \u2192 400 INTENT_REQUIRED, another value \u2192 400 INTENT_INVALID. 'add_card' buys nothing, so `intent` is optional there (a value that is sent is still validated). purpose 'wallet_topup' (requires `amount`, in the account currency) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` \u2014 give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } \u2014 show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER." + UTC_NOTE,
+  description: "Start a payment via POST /v1/billing/checkout. On purpose 'wallet_topup' `intent` is REQUIRED (what the money is for: 'phone_line', 'plan', 'extra_number' or 'credits'; ask the user if unsure, never guess): missing \u2192 400 INTENT_REQUIRED, another value \u2192 400 INTENT_INVALID. 'add_card' buys nothing, so `intent` is optional there (a value that is sent is still validated). purpose 'wallet_topup' (requires `amount`, in the account currency; missing or non-positive \u2192 400 INVALID_AMOUNT) tops up the pre-paid wallet; purpose 'add_card' returns a hosted page to save a card on file. `method` (wallet_topup only): 'card' (default) returns a hosted checkout `url` \u2014 give it to the user to open in a browser; 'pix' (BRL workspaces only, otherwise 400 PIX_NOT_ELIGIBLE) returns { orderId, status: 'pending', amount, currency, pix: { transactionId, copyPaste, qrCode, expiresAt } } \u2014 show the user `copyPaste` (the Pix copy-and-paste code) to pay in their bank app. successUrl/cancelUrl only apply to card checkouts: sending them with method 'pix', or `method` with 'add_card', is 400 FIELD_NOT_APPLICABLE. NO charge happens until a human pays. Both wallet_topup methods return `orderId`: poll it with billing_topups_get to know when the wallet was credited. Account-level: requires full-account access (not available for a per-number connection); workspace OWNER." + UTC_NOTE,
   inputSchema: {
     purpose: external_exports.enum(["wallet_topup", "add_card"]).describe("Payment kind: top up the wallet, or save a card"),
     intent: external_exports.enum(["phone_line", "plan", "extra_number", "credits"]).optional().describe("What the money is for (phone line, plan, extra number, or messaging credits). REQUIRED when purpose is 'wallet_topup'; optional on 'add_card'"),
@@ -9134,6 +9220,13 @@ var billingCheckout = defineTool({
         message: "intent is required: phone_line, plan, extra_number or credits. | intent \xE9 obrigat\xF3rio: phone_line, plan, extra_number ou credits.",
         status: 400,
         code: "INTENT_REQUIRED"
+      });
+    }
+    if (args.purpose === "wallet_topup" && (typeof args.amount !== "number" || !Number.isFinite(args.amount) || args.amount <= 0)) {
+      throw new ApiError({
+        message: "amount must be a positive number. | amount deve ser um n\xFAmero positivo.",
+        status: 400,
+        code: "INVALID_AMOUNT"
       });
     }
     return client.post("/v1/billing/checkout", {
@@ -11046,12 +11139,12 @@ var embedSessionsCreate = defineTool({
     idempotentHint: false,
     openWorldHint: false
   },
-  description: "Mint a short-lived embed session token via POST /v1/embed/sessions, for the embeddable `chat` widget (inbox for given numbers) or the `connect` widget (pair/connect numbers) inside the caller's own web app. Returns 201 `{ token, whatsappNumberIds, allowedOrigins, expiresAt }` \u2014 the token is a bearer credential for the widget: hand it to the browser of the right user only, never log it. `allowedOrigins` are exact origins (`https://app.example.com`, no path) allowed to frame the widget. TTL default 15 min (chat) / 30 min (connect), max 3600 s. `chat` requires `messages:send` and, with a tenant-wide credential, `whatsappNumberIds` (a number key always embeds its own number); `connect` requires `numbers:connect` and a tenant-scoped credential (403 NUMBER_SCOPE_NOT_ALLOWED otherwise). Errors: 400 NUMBERS_REQUIRED, 404 NUMBER_NOT_FOUND (`missing` lists the ids).",
+  description: "Mint a short-lived embed session token via POST /v1/embed/sessions, for the embeddable `chat` widget (inbox for given numbers) or the `connect` widget (pair/connect numbers) inside the caller's own web app. Returns 201 `{ token, whatsappNumberIds, allowedOrigins, expiresAt }` \u2014 the token is a bearer credential for the widget: hand it to the browser of the right user only, never log it. `allowedOrigins` are exact origins (`https://app.example.com`, no path) of the pages that mount the widget: their format is validated and they are kept in the session; access is given by the token itself. TTL default 15 min (chat) / 30 min (connect), max 3600 s. `chat` requires `messages:send` and, with a tenant-wide credential, `whatsappNumberIds` (a number key always embeds its own number); `connect` requires `numbers:connect` and a tenant-scoped credential (403 NUMBER_SCOPE_NOT_ALLOWED otherwise). Errors: 400 NUMBERS_REQUIRED, 404 NUMBER_NOT_FOUND (`missing` lists the ids).",
   inputSchema: {
     surface: external_exports.enum(["chat", "connect"]).describe("Which widget the session opens"),
     whatsappNumberIds: external_exports.array(external_exports.string().min(1)).min(1).max(50).optional().describe("Numbers the chat widget shows (required for `chat` with a tenant-wide credential)"),
-    allowedOrigins: external_exports.array(external_exports.string().min(1)).min(1).max(20).describe("Exact origins allowed to embed the widget, e.g. https://app.example.com"),
-    brandingOverride: external_exports.record(external_exports.unknown()).optional().describe("Optional per-session branding override (same fields as branding_upsert)"),
+    allowedOrigins: external_exports.array(external_exports.string().min(1)).min(1).max(20).describe("Exact origins of the pages that mount the widget, e.g. https://app.example.com"),
+    brandingOverride: external_exports.record(external_exports.unknown()).optional().describe("Accepted (same fields as branding_upsert) and kept in the session, but the chat widget does not apply it today; for the connection page pass `branding` when creating the connection link"),
     ttlSeconds: external_exports.number().int().positive().max(3600).optional().describe("Token lifetime in seconds")
   },
   handler: (client, args) => {
@@ -11068,7 +11161,7 @@ var embedTools = [embedSessionsCreate];
 // packages/mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
-  "version": "6f2e8a4bb4989dca",
+  "version": "10ec6598baffb0bb",
   "about": "Pilot Status dashboard map for agents: screens, paths, navigation, permissions, actions, dialogs and the error messages each screen shows. Generated from the dashboard source; do not edit.",
   "roles": "permission = slug from the workspace role matrix; the server enforces it, the dashboard only hides what the viewer cannot use. On an action, permission is what the server checks when the action runs (alsoRequires: further checks of the same action).",
   "equivalents": "v1 = the public API endpoints (METHOD /v1/path) that do what the action does; mcp = the Pilot Status MCP tools that call them. Absent when the action has no public equivalent.",
@@ -11696,25 +11789,25 @@ var DASHBOARD_MAP_JSON = `{
         {
           "messageKey": "spa.pages.Ads.link_error_lookup_unavailable",
           "messages": {
-            "pt": "N\xE3o deu para confirmar o compartilhamento com a Meta agora. O ID e o acesso podem estar certos \u2014 espere alguns minutos e tente de novo.",
-            "en": "We could not confirm the sharing with Meta right now. The ID and the access may well be fine \u2014 wait a few minutes and try again.",
+            "pt": "N\xE3o deu para confirmar o compartilhamento com a Meta agora. O ID e o acesso podem estar certos: espere alguns minutos e tente de novo.",
+            "en": "We could not confirm the sharing with Meta right now. The ID and the access may well be fine: wait a few minutes and try again.",
             "es": "No se pudo confirmar el acceso compartido con Meta ahora. El ID y el acceso pueden estar bien: espera unos minutos e int\xE9ntalo de nuevo."
           }
         },
         {
           "messageKey": "spa.pages.Ads.link_error_not_configured",
           "messages": {
-            "pt": "A integra\xE7\xE3o de an\xFAncios n\xE3o est\xE1 configurada nesta instala\xE7\xE3o, ent\xE3o n\xE3o d\xE1 para vincular contas agora. Fale com o suporte; n\xE3o \xE9 nada no seu Gerenciador de Neg\xF3cios.",
-            "en": "The ads integration is not configured in this installation, so accounts cannot be linked right now. Talk to support; nothing is wrong in your Business Manager.",
-            "es": "La integraci\xF3n de anuncios no est\xE1 configurada en esta instalaci\xF3n, as\xED que no se pueden vincular cuentas ahora. Habla con soporte; no es nada de tu Administrador Comercial."
+            "pt": "A conex\xE3o com os an\xFAncios da Meta est\xE1 indispon\xEDvel agora, ent\xE3o n\xE3o d\xE1 para vincular contas. Fale com o suporte; n\xE3o \xE9 nada no seu Gerenciador de Neg\xF3cios.",
+            "en": "The connection to Meta ads is unavailable right now, so accounts cannot be linked. Talk to support; nothing is wrong in your Business Manager.",
+            "es": "La conexi\xF3n con los anuncios de Meta no est\xE1 disponible ahora, as\xED que no se pueden vincular cuentas. Habla con soporte; no es nada de tu Administrador Comercial."
           }
         },
         {
           "messageKey": "spa.pages.Ads.link_error_not_shared",
           "messages": {
-            "pt": "Essa conta ainda n\xE3o foi compartilhada com o portf\xF3lio da Pilot Status. Pe\xE7a ao anunciante para refazer o passo de parceria no Gerenciador de Neg\xF3cios: adicionar o ID do parceiro acima e marcar a permiss\xE3o Ver desempenho nessa conta de an\xFAncios. Assim que o compartilhamento aparecer, vincule de novo aqui.",
-            "en": "This account has not been shared with the Pilot Status portfolio yet. Ask the advertiser to redo the partnership step in Business Manager: add the partner ID above and check the View performance permission on that ad account. As soon as the sharing lands, link it again here.",
-            "es": "Esta cuenta todav\xEDa no fue compartida con el portafolio de Pilot Status. Pide al anunciante que rehaga el paso de asociaci\xF3n en el Administrador Comercial: agregar el ID de socio de arriba y marcar el permiso Ver rendimiento en esa cuenta publicitaria. En cuanto llegue el acceso compartido, vinc\xFAlala de nuevo aqu\xED."
+            "pt": "Essa conta ainda n\xE3o foi compartilhada com o portf\xF3lio da Pilot Status. Pe\xE7a ao anunciante para refazer o passo de parceria no Gerenciador de Neg\xF3cios: adicionar o ID do parceiro que aparece abaixo, em Como dar acesso, e marcar a permiss\xE3o Ver desempenho nessa conta de an\xFAncios. Assim que o compartilhamento aparecer, vincule de novo aqui.",
+            "en": "This account has not been shared with the Pilot Status portfolio yet. Ask the advertiser to redo the partnership step in Business Manager: add the partner ID shown below, under How to grant access, and check the View performance permission on that ad account. As soon as the sharing lands, link it again here.",
+            "es": "Esta cuenta todav\xEDa no fue compartida con el portafolio de Pilot Status. Pide al anunciante que rehaga el paso de asociaci\xF3n en el Administrador Comercial: agregar el ID de socio que aparece abajo, en C\xF3mo dar acceso, y marcar el permiso Ver rendimiento en esa cuenta publicitaria. En cuanto llegue el acceso compartido, vinc\xFAlala de nuevo aqu\xED."
           }
         },
         {
@@ -12211,6 +12304,15 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
+          "id": "AppLayout.button:Hide this notice until tomorrow",
+          "kind": "button",
+          "labels": {
+            "pt": "Fechar aviso at\xE9 amanh\xE3",
+            "en": "Hide this notice until tomorrow",
+            "es": "Ocultar este aviso hasta ma\xF1ana"
+          }
+        },
+        {
           "id": "AppLayout.button:spa.components.BillingOverdueModal.dismiss",
           "kind": "button",
           "labelKey": "spa.components.BillingOverdueModal.dismiss",
@@ -12311,6 +12413,16 @@ var DASHBOARD_MAP_JSON = `{
             "es": "Ver planes"
           },
           "to": "/plans"
+        },
+        {
+          "id": "AppLayout.menu:spa.components.AppLayout.search_action",
+          "kind": "menu",
+          "labelKey": "spa.components.AppLayout.search_action",
+          "labels": {
+            "pt": "Buscar",
+            "en": "Search",
+            "es": "Buscar"
+          }
         },
         {
           "id": "AppLayout.menu:Docs",
@@ -14949,9 +15061,9 @@ var DASHBOARD_MAP_JSON = `{
         {
           "messageKey": "spa.pages.InviteAccept.error_expired_detail",
           "messages": {
-            "pt": "Convites valem 7 dias. Pe\xE7a a quem te convidou para reenviar \u2014 leva um clique.",
-            "en": "Invites are valid for 7 days. Ask whoever invited you to resend it \u2014 it takes one click.",
-            "es": "Las invitaciones valen 7 d\xEDas. Pide a quien te invit\xF3 que la reenv\xEDe \u2014 lleva un clic."
+            "pt": "Convites valem 7 dias. Pe\xE7a a quem te convidou para reenviar: leva um clique.",
+            "en": "Invites are valid for 7 days. Ask whoever invited you to resend it: it takes one click.",
+            "es": "Las invitaciones valen 7 d\xEDas. Pide a quien te invit\xF3 que la reenv\xEDe: lleva un clic."
           }
         },
         {
@@ -15569,9 +15681,9 @@ var DASHBOARD_MAP_JSON = `{
         {
           "messageKey": "spa.pages.Logs.load_failed_body",
           "messages": {
-            "pt": "A busca falhou, ent\xE3o esta tela n\xE3o sabe o que voc\xEA tem. Isto n\xE3o quer dizer que n\xE3o h\xE1 registros no per\xEDodo \u2014 s\xF3 que n\xE3o conseguimos l\xEA-los.",
-            "en": "The request failed, so this screen does not know what you have. It does not mean there are no records in the period \u2014 only that we could not read them.",
-            "es": "La b\xFAsqueda fall\xF3, as\xED que esta pantalla no sabe qu\xE9 tienes. Esto no significa que no haya registros en el per\xEDodo: solo que no pudimos leerlos."
+            "pt": "N\xE3o foi poss\xEDvel carregar os registros. Pode haver registros neste per\xEDodo: tente de novo.",
+            "en": "Could not load the records. There may be records in this period: try again.",
+            "es": "No se pudieron cargar los registros. Puede haber registros en este per\xEDodo: int\xE9ntalo de nuevo."
           }
         },
         {
@@ -15711,12 +15823,12 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Messages.button:Select step",
+          "id": "Messages.button:Step",
           "kind": "button",
           "labels": {
-            "pt": "Selecionar passo",
-            "en": "Select step",
-            "es": "Seleccionar paso"
+            "pt": "Passo",
+            "en": "Step",
+            "es": "Paso"
           }
         },
         {
@@ -15787,6 +15899,15 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Limpar lista",
             "en": "Clear list",
             "es": "Limpiar lista"
+          }
+        },
+        {
+          "id": "Messages.button:Add + to this number",
+          "kind": "button",
+          "labels": {
+            "pt": "Adicionar + a este n\xFAmero",
+            "en": "Add + to this number",
+            "es": "Agregar + a este n\xFAmero"
           }
         },
         {
@@ -16780,6 +16901,28 @@ var DASHBOARD_MAP_JSON = `{
           "in": "NumbersConnectWizard"
         },
         {
+          "id": "Numbers.button:Migrate anyway",
+          "kind": "button",
+          "labels": {
+            "pt": "Migrar mesmo assim",
+            "en": "Migrate anyway",
+            "es": "Migrar de todos modos"
+          },
+          "in": "NumbersConnectWizard",
+          "permission": "numbers:connect"
+        },
+        {
+          "id": "Numbers.button:spa.pages.Numbers.cancel#3",
+          "kind": "button",
+          "labelKey": "spa.pages.Numbers.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "NumbersConnectWizard"
+        },
+        {
           "id": "Numbers.submit:spa.pages.Numbers.migrating",
           "kind": "submit",
           "labelKey": "spa.pages.Numbers.migrating",
@@ -16898,7 +17041,7 @@ var DASHBOARD_MAP_JSON = `{
           "text": "+"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.cancel#3",
+          "id": "Numbers.button:spa.pages.Numbers.cancel#4",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
           "labels": {
@@ -16928,7 +17071,7 @@ var DASHBOARD_MAP_JSON = `{
           "text": "+"
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.cancel#4",
+          "id": "Numbers.button:spa.pages.Numbers.cancel#5",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
           "labels": {
@@ -16948,7 +17091,7 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.cancel#5",
+          "id": "Numbers.button:spa.pages.Numbers.cancel#6",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
           "labels": {
@@ -17007,7 +17150,7 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "Numbers.button:spa.pages.Numbers.cancel#6",
+          "id": "Numbers.button:spa.pages.Numbers.cancel#7",
           "kind": "button",
           "labelKey": "spa.pages.Numbers.cancel",
           "labels": {
@@ -17257,9 +17400,9 @@ var DASHBOARD_MAP_JSON = `{
         {
           "messageKey": "spa.pages.Numbers.qr_expired_click_generate_new_qr",
           "messages": {
-            "pt": "QR expirado \u2014 clique em \\"Gerar novo QR\\"",
-            "en": "QR expired \u2014 click \\"Generate new QR\\"",
-            "es": "QR expirado \u2014 haz clic en \\"Generar nuevo QR\\""
+            "pt": "QR expirado. Clique em \\"Gerar novo QR\\"",
+            "en": "QR expired. Click \\"Generate new QR\\"",
+            "es": "QR expirado. Haz clic en \\"Generar nuevo QR\\""
           }
         },
         {
@@ -22076,9 +22219,9 @@ var DASHBOARD_MAP_JSON = `{
         {
           "messageKey": "spa.pages.Webhooks.load_failed_body",
           "messages": {
-            "pt": "A busca falhou, ent\xE3o esta tela n\xE3o sabe quantos webhooks voc\xEA tem. Isto n\xE3o quer dizer que n\xE3o h\xE1 nenhum configurado \u2014 e criar um novo agora pode duplicar o que j\xE1 existe.",
-            "en": "The request failed, so this screen does not know how many webhooks you have. It does not mean none are configured \u2014 and creating one now may duplicate what is already there.",
-            "es": "La b\xFAsqueda fall\xF3, as\xED que esta pantalla no sabe cu\xE1ntos webhooks tienes. Esto no significa que no haya ninguno configurado, y crear uno ahora puede duplicar lo que ya existe."
+            "pt": "N\xE3o foi poss\xEDvel carregar os webhooks. Pode haver webhooks configurados: tente de novo antes de criar outro, para n\xE3o duplicar.",
+            "en": "Could not load the webhooks. There may be webhooks configured: try again before you create another, so you do not duplicate one.",
+            "es": "No se pudieron cargar los webhooks. Puede haber webhooks configurados: int\xE9ntalo de nuevo antes de crear otro, para no duplicar."
           }
         },
         {
@@ -22277,18 +22420,28 @@ var DASHBOARD_MAP_JSON = `{
           }
         },
         {
-          "id": "MembersTab.criou_chave_s_de_api",
-          "level": 1,
-          "titleText": "criou chave(s) de API"
-        },
-        {
           "id": "MembersTab.dialog1",
           "level": 1
         },
         {
+          "id": "MembersTab.keys_title",
+          "level": 1,
+          "titleKey": "spa.pages.MembersTab.keys_title",
+          "titles": {
+            "pt": "{email} criou {count} chave(s) de API",
+            "en": "{email} created {count, plural, one {# API key} other {# API keys}}",
+            "es": "{email} cre\xF3 {count, plural, one {# clave de API} other {# claves de API}}"
+          }
+        },
+        {
           "id": "NumberScopeDialog",
           "level": 1,
-          "titleText": "N\xFAmeros que pode ver"
+          "titleKey": "spa.pages.MembersTab.numbers_of",
+          "titles": {
+            "pt": "N\xFAmeros que {member} pode ver",
+            "en": "Numbers {member} can see",
+            "es": "N\xFAmeros que {member} puede ver"
+          }
         },
         {
           "id": "RevokeGrantDialog",
@@ -22513,46 +22666,105 @@ var DASHBOARD_MAP_JSON = `{
           ]
         },
         {
-          "id": "WorkspaceProfile.button:Copiar",
-          "kind": "button",
-          "text": "Copiar"
+          "id": "WorkspaceProfile.submit:spa.pages.MembersTab.sending",
+          "kind": "submit",
+          "labelKey": "spa.pages.MembersTab.sending",
+          "labels": {
+            "pt": "Enviando\u2026",
+            "en": "Sending\u2026",
+            "es": "Enviando\u2026"
+          },
+          "permission": "members:invite",
+          "v1": [
+            "POST /v1/workspace/members"
+          ],
+          "mcp": [
+            "workspace_members_invite"
+          ]
         },
         {
-          "id": "WorkspaceProfile.button:Cancelar",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.link_copied",
           "kind": "button",
-          "text": "Cancelar",
+          "labelKey": "spa.pages.MembersTab.link_copied",
+          "labels": {
+            "pt": "Link copiado.",
+            "en": "Link copied.",
+            "es": "Enlace copiado."
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.cancel",
+          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
           "in": "MembersTab.dialog1"
         },
         {
-          "id": "WorkspaceProfile.button:Cancelar#2",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.cancel#2",
           "kind": "button",
-          "text": "Cancelar",
-          "in": "MembersTab.criou_chave_s_de_api"
-        },
-        {
-          "id": "WorkspaceProfile.button:Limit and keep the keys",
-          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.cancel",
           "labels": {
-            "pt": "Limitar e manter as chaves",
-            "en": "Limit and keep the keys",
-            "es": "Limitar y mantener las claves"
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
           },
-          "in": "MembersTab.criou_chave_s_de_api"
+          "in": "MembersTab.keys_title"
         },
         {
-          "id": "WorkspaceProfile.button:Limit and revoke the keys",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.keys_keep_remove",
           "kind": "button",
+          "labelKey": "spa.pages.MembersTab.keys_keep_remove",
           "labels": {
-            "pt": "Limitar e revogar as chaves",
-            "en": "Limit and revoke the keys",
-            "es": "Limitar y revocar las claves"
+            "pt": "Manter as chaves (passam para mim)",
+            "en": "Keep the keys (they become mine)",
+            "es": "Mantener las claves (pasan a m\xED)"
           },
-          "in": "MembersTab.criou_chave_s_de_api"
+          "in": "MembersTab.keys_title"
         },
         {
-          "id": "WorkspaceProfile.button:Reenviar",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.keys_revoke_remove",
           "kind": "button",
-          "text": "Reenviar"
+          "labelKey": "spa.pages.MembersTab.keys_revoke_remove",
+          "labels": {
+            "pt": "Revogar as chaves e remover",
+            "en": "Revoke the keys and remove",
+            "es": "Revocar las claves y quitar"
+          },
+          "in": "MembersTab.keys_title"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.numbers_of",
+          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.numbers_of",
+          "labels": {
+            "pt": "N\xFAmeros que {member} pode ver",
+            "en": "Numbers {member} can see",
+            "es": "N\xFAmeros que {member} puede ver"
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.rollout_short",
+          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.rollout_short",
+          "labels": {
+            "pt": "Convites est\xE3o em libera\xE7\xE3o gradual e ainda n\xE3o foram ativados na plataforma.",
+            "en": "Invites are in gradual rollout and are not active on the platform yet.",
+            "es": "Las invitaciones est\xE1n en activaci\xF3n gradual y todav\xEDa no se activaron en la plataforma."
+          }
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.remove",
+          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.remove",
+          "labels": {
+            "pt": "Remover",
+            "en": "Remove",
+            "es": "Quitar"
+          }
         },
         {
           "id": "WorkspaceProfile.submit:Saving\u2026#2",
@@ -22628,21 +22840,47 @@ var DASHBOARD_MAP_JSON = `{
           "permission": "workspace:read"
         },
         {
-          "id": "WorkspaceProfile.button:Marcar todos",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.check_all",
           "kind": "button",
-          "text": "Marcar todos",
+          "labelKey": "spa.pages.MembersTab.check_all",
+          "labels": {
+            "pt": "Marcar todos",
+            "en": "Select all",
+            "es": "Marcar todos"
+          },
           "in": "NumberScopeDialog"
         },
         {
-          "id": "WorkspaceProfile.button:Limpar",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.clear",
           "kind": "button",
-          "text": "Limpar",
+          "labelKey": "spa.pages.MembersTab.clear",
+          "labels": {
+            "pt": "Limpar",
+            "en": "Clear",
+            "es": "Limpiar"
+          },
           "in": "NumberScopeDialog"
         },
         {
-          "id": "WorkspaceProfile.button:Cancelar#3",
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.cancel#3",
           "kind": "button",
-          "text": "Cancelar",
+          "labelKey": "spa.pages.MembersTab.cancel",
+          "labels": {
+            "pt": "Cancelar",
+            "en": "Cancel",
+            "es": "Cancelar"
+          },
+          "in": "NumberScopeDialog"
+        },
+        {
+          "id": "WorkspaceProfile.button:spa.pages.MembersTab.saving",
+          "kind": "button",
+          "labelKey": "spa.pages.MembersTab.saving",
+          "labels": {
+            "pt": "Salvando\u2026",
+            "en": "Saving\u2026",
+            "es": "Guardando\u2026"
+          },
           "in": "NumberScopeDialog"
         }
       ],
@@ -22817,6 +23055,149 @@ var DASHBOARD_MAP_JSON = `{
             "pt": "Recarregue a tela com \\"Tentar de novo\\". Se continuar, verifique a conex\xE3o e tente mais tarde.",
             "en": "Reload with \\"Try again\\". If it persists, check the connection and try later.",
             "es": "Recarga con \\"Intentar de nuevo\\". Si persiste, revisa la conexi\xF3n e int\xE9ntalo m\xE1s tarde."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_already_invited",
+          "messages": {
+            "pt": "Esta pessoa j\xE1 tem um convite pendente neste workspace. Reenvie esse convite.",
+            "en": "This person already has a pending invite in this workspace. Resend that invite.",
+            "es": "Esta persona ya tiene una invitaci\xF3n pendiente en este workspace. Reenv\xEDa esa invitaci\xF3n."
+          },
+          "whatToDo": {
+            "pt": "Ache o convite pendente na lista da equipe e clique em \\"Reenviar\\".",
+            "en": "Find the pending invite in the team list and click \\"Resend\\".",
+            "es": "Busca la invitaci\xF3n pendiente en la lista del equipo y haz clic en \\"Reenviar\\"."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_already_member",
+          "messages": {
+            "pt": "Esta pessoa j\xE1 est\xE1 no workspace.",
+            "en": "This person is already in the workspace.",
+            "es": "Esta persona ya est\xE1 en el workspace."
+          },
+          "whatToDo": {
+            "pt": "N\xE3o precisa de convite. Para mudar o acesso, troque o papel ou os n\xFAmeros na linha da pessoa.",
+            "en": "No invite is needed. To change the access, change the role or the numbers in the row of that person.",
+            "es": "No hace falta invitaci\xF3n. Para cambiar el acceso, cambia el rol o los n\xFAmeros en la fila de esa persona."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_generic",
+          "messages": {
+            "pt": "Algo deu errado. Tente de novo.",
+            "en": "Something went wrong. Try again.",
+            "es": "Algo sali\xF3 mal. Int\xE9ntalo de nuevo."
+          },
+          "whatToDo": {
+            "pt": "Tente de novo em alguns segundos. Se continuar, recarregue a p\xE1gina.",
+            "en": "Try again in a few seconds. If it persists, reload the page.",
+            "es": "Int\xE9ntalo de nuevo en unos segundos. Si persiste, recarga la p\xE1gina."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_invalid_email",
+          "messages": {
+            "pt": "E-mail inv\xE1lido.",
+            "en": "Invalid email.",
+            "es": "Correo no v\xE1lido."
+          },
+          "whatToDo": {
+            "pt": "Confira o endere\xE7o de e-mail e envie o convite de novo.",
+            "en": "Check the email address and send the invite again.",
+            "es": "Revisa la direcci\xF3n de correo y env\xEDa la invitaci\xF3n de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_owner_immutable",
+          "messages": {
+            "pt": "O propriet\xE1rio n\xE3o pode ser removido nem rebaixado. Transfira a posse antes.",
+            "en": "The owner cannot be removed or have the role lowered. Transfer the ownership first.",
+            "es": "El propietario no puede ser quitado ni bajar de rol. Transfiere antes la propiedad."
+          },
+          "whatToDo": {
+            "pt": "Escolha outra pessoa da lista: o papel e o acesso do propriet\xE1rio n\xE3o mudam por aqui.",
+            "en": "Choose another person in the list: the role and the access of the owner do not change here.",
+            "es": "Elige a otra persona de la lista: el rol y el acceso del propietario no se cambian aqu\xED."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_role_not_assignable",
+          "messages": {
+            "pt": "Seu papel n\xE3o pode atribuir esse papel.",
+            "en": "Your role cannot assign that role.",
+            "es": "Tu rol no puede asignar ese rol."
+          },
+          "whatToDo": {
+            "pt": "Escolha outro papel ou pe\xE7a ao propriet\xE1rio do workspace para fazer a troca.",
+            "en": "Choose another role, or ask the owner of the workspace to make the change.",
+            "es": "Elige otro rol o pide al propietario del workspace que haga el cambio."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_self_invite",
+          "messages": {
+            "pt": "Voc\xEA j\xE1 est\xE1 neste workspace.",
+            "en": "You are already in this workspace.",
+            "es": "Ya est\xE1s en este workspace."
+          },
+          "whatToDo": {
+            "pt": "Use o e-mail de outra pessoa: voc\xEA j\xE1 faz parte deste workspace.",
+            "en": "Use the email of another person: you are already part of this workspace.",
+            "es": "Usa el correo de otra persona: ya formas parte de este workspace."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.error_too_many",
+          "messages": {
+            "pt": "Muitos convites em pouco tempo. Tente daqui a pouco.",
+            "en": "Too many invites in a short time. Try again in a moment.",
+            "es": "Demasiadas invitaciones en poco tiempo. Int\xE9ntalo en unos minutos."
+          },
+          "whatToDo": {
+            "pt": "Espere alguns minutos e envie o convite de novo.",
+            "en": "Wait a few minutes and send the invite again.",
+            "es": "Espera unos minutos y env\xEDa la invitaci\xF3n de nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.invite_created_email_failed",
+          "messages": {
+            "pt": "Convite criado, mas o e-mail N\xC3O saiu. Copie o link abaixo e envie voc\xEA mesmo: ele \xE9 a \xFAnica forma de entrar e n\xE3o aparece de novo.",
+            "en": "Invite created, but the email did NOT go out. Copy the link below and send it yourself: it is the only way in and it is not shown again.",
+            "es": "Invitaci\xF3n creada, pero el correo NO sali\xF3. Copia el enlace de abajo y env\xEDalo t\xFA: es la \xFAnica forma de entrar y no vuelve a aparecer."
+          },
+          "whatToDo": {
+            "pt": "Copie o link do convite mostrado na tela e envie \xE0 pessoa. Se perder o link, clique em \\"Reenviar\\".",
+            "en": "Copy the invite link shown on the screen and send it to the person. If you lose it, click \\"Resend\\".",
+            "es": "Copia el enlace de la invitaci\xF3n que aparece en la pantalla y env\xEDalo a la persona. Si lo pierdes, haz clic en \\"Reenviar\\"."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.invite_expired",
+          "messages": {
+            "pt": "Convite expirado",
+            "en": "Invite expired",
+            "es": "Invitaci\xF3n vencida"
+          },
+          "whatToDo": {
+            "pt": "Clique em \\"Reenviar\\" na linha do convite para gerar um link novo.",
+            "en": "Click \\"Resend\\" in the row of the invite to create a new link.",
+            "es": "Haz clic en \\"Reenviar\\" en la fila de la invitaci\xF3n para crear un enlace nuevo."
+          }
+        },
+        {
+          "messageKey": "spa.pages.MembersTab.load_failed",
+          "messages": {
+            "pt": "N\xE3o foi poss\xEDvel carregar os membros.",
+            "en": "Could not load the members.",
+            "es": "No se pudieron cargar los miembros."
+          },
+          "whatToDo": {
+            "pt": "Recarregue a p\xE1gina. Se continuar, espere alguns minutos e tente de novo.",
+            "en": "Reload the page. If it persists, wait a few minutes and try again.",
+            "es": "Recarga la p\xE1gina. Si persiste, espera unos minutos e int\xE9ntalo de nuevo."
           }
         }
       ]
@@ -23299,6 +23680,7 @@ function toOpenAiFunctionTool(tool) {
 var chatTools2 = tools.map(toOpenAiFunctionTool);
 
 // packages/mcp-tools/dist/agent-runtime.js
+var NUMBER_SELECTOR_KEY = "whatsappNumberId";
 function noCredentialToolNames(list) {
   const names = /* @__PURE__ */ new Set();
   for (const t of list)
@@ -23308,6 +23690,18 @@ function noCredentialToolNames(list) {
 }
 var NO_CREDENTIAL_TOOL_NAMES = noCredentialToolNames(tools);
 var toolByName = new Map(tools.map((t) => [t.name, t]));
+var SPENDING_TOOL_NAMES = /* @__PURE__ */ new Set([
+  "billing_checkout",
+  "numbers_pay",
+  "subscription_extra_numbers_add",
+  "subscription_extra_numbers_cancel_scheduled",
+  "subscription_extra_numbers_remove",
+  "subscription_plan_subscribe",
+  "subscription_plan_schedule_downgrade",
+  "subscription_plan_cancel_downgrade",
+  "subscription_cancel",
+  "subscription_reactivate"
+]);
 
 // packages/mcp-tools/dist/code-mode/declarations.js
 var numberSelectorSchema = external_exports.string().min(1).optional();
@@ -23319,6 +23713,12 @@ var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 // packages/skill-cli/src/catalog.ts
 var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
+  "messages_forward",
+  "messages_resend",
+  "messages_react",
+  "messages_unreact",
+  "messages_mark_read",
+  "messages_typing",
   "stories_send",
   "groups_create",
   "group_join",
@@ -23327,14 +23727,17 @@ var SEND_TOOLS = /* @__PURE__ */ new Set([
   "group_participants_add",
   "call_initiate",
   "call_play",
-  "webhooks_redeliver"
+  "call_permission_request",
+  "webhooks_redeliver",
+  "workspace_members_invite"
 ]);
 var CHARGE_GROUPS = /* @__PURE__ */ new Set(["billing", "subscription", "phone-lines"]);
 function confirmReasonOf(group, tool) {
   if (tool.requiresConfirmToken || tool.annotations.destructiveHint) return "destructive";
-  if (CHARGE_GROUPS.has(group) && !tool.annotations.readOnlyHint) return "charge";
-  if (SEND_TOOLS.has(tool.name)) return "send";
-  return null;
+  if (tool.annotations.readOnlyHint) return null;
+  if (SPENDING_TOOL_NAMES.has(tool.name) || CHARGE_GROUPS.has(group)) return "charge";
+  if (tool.countsAsSend === true || SEND_TOOLS.has(tool.name)) return "send";
+  return "write";
 }
 function buildCatalog(groups = toolGroups) {
   return Object.entries(groups).flatMap(
@@ -23347,9 +23750,18 @@ function buildCatalog(groups = toolGroups) {
 function findTool(catalog, name) {
   return catalog.find((e) => e.name === name);
 }
+var WHATSAPP_NUMBER_ID_DESCRIPTION = "Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept).";
+var numberSelectorSchema2 = external_exports.string().min(1).optional().describe(WHATSAPP_NUMBER_ID_DESCRIPTION);
+function takesNumberSelector(tool) {
+  return !tool.noCredential && !(NUMBER_SELECTOR_KEY in tool.inputSchema);
+}
+function cliInputShape(tool) {
+  const shape = tool.inputSchema;
+  return takesNumberSelector(tool) ? { ...shape, [NUMBER_SELECTOR_KEY]: numberSelectorSchema2 } : shape;
+}
 
 // packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.11.0";
+var CLI_VERSION = "0.12.0";
 
 // packages/skill-cli/src/http.ts
 function clientMode(env = process.env) {
@@ -23453,9 +23865,15 @@ function createDryRun(base) {
   return run;
 }
 function parseArgs(entry, raw) {
-  const parsed = external_exports.object(entry.tool.inputSchema).strict().safeParse(raw);
+  const parsed = external_exports.object(cliInputShape(entry.tool)).strict().safeParse(raw);
   if (!parsed.success) return { ok: false, error: parsed.error.flatten() };
-  return { ok: true, args: parsed.data };
+  const args = { ...parsed.data };
+  let numberId;
+  if (takesNumberSelector(entry.tool)) {
+    numberId = args[NUMBER_SELECTOR_KEY];
+    delete args[NUMBER_SELECTOR_KEY];
+  }
+  return { ok: true, args, ...numberId !== void 0 ? { numberId } : {} };
 }
 function isConfirmationRequired(v) {
   return !!v && typeof v === "object" && v.status === "CONFIRMATION_REQUIRED";
@@ -23486,9 +23904,10 @@ async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
   const parsed = parseArgs(entry, rawArgs);
   if (!parsed.ok) return { exitCode: EXIT_USAGE, output: { error: "Invalid arguments", tool: entry.name, issues: parsed.error } };
   const args = parsed.args;
+  const runCfg = parsed.numberId !== void 0 && cfg.numberId === void 0 ? { ...cfg, numberId: parsed.numberId } : cfg;
   try {
     if (entry.tool.requiresConfirmToken) {
-      const first = await entry.tool.handler(makeClient(cfg), args);
+      const first = await entry.tool.handler(makeClient(runCfg), args);
       if (!isConfirmationRequired(first)) return { exitCode: EXIT_OK, output: first };
       if (!yes) {
         return {
@@ -23503,13 +23922,13 @@ async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
           })
         };
       }
-      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), { ...args, confirm_token: first.confirm_token }) };
+      return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(runCfg), { ...args, confirm_token: first.confirm_token }) };
     }
     const waived = entry.confirmReason === "send" && allowSend;
     if (entry.gated && !yes && !waived) {
-      const dry = createDryRun(cfg.fetchImpl);
+      const dry = createDryRun(runCfg.fetchImpl);
       try {
-        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...cfg, fetchImpl: dry.fetch }), args) };
+        return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient({ ...runCfg, fetchImpl: dry.fetch }), args) };
       } catch (err) {
         if (!dry.stopped) throw err;
         return {
@@ -23524,7 +23943,7 @@ async function runTool(entry, rawArgs, cfg, yes, allowSend = false) {
         };
       }
     }
-    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(cfg), args) };
+    return { exitCode: EXIT_OK, output: await entry.tool.handler(makeClient(runCfg), args) };
   } catch (err) {
     return errorOutput(err);
   }
@@ -23687,7 +24106,8 @@ var CLI_SCOPES = [
   "templates:read",
   "templates:write",
   "analytics:read",
-  "flows:read"
+  "flows:read",
+  "messages:delete"
 ];
 var CLIENT_NAME = "Pilot Status CLI";
 var CALLBACK_PATH = "/callback";
@@ -24275,6 +24695,7 @@ API
   pilot-status describe <tool>                           description + JSON Schema of its arguments
   pilot-status run <tool> [--json '<object>'|@file|-]    call it; prints JSON
         [--number <whatsapp-number-id>] [--workspace <id>] [--profile <name>] [--yes]
+        \`whatsappNumberId\` inside the --json object is accepted too (same selector as the MCP).
   pilot-status api <METHOD> </v1/path> [--json ...]      raw request (any write needs --yes)
 
 Shortcuts (same tools as \`run\`)
@@ -24339,7 +24760,7 @@ async function readJsonFlag(raw, deps) {
     return { ok: false, error: `--json is not valid JSON: ${err.message}` };
   }
 }
-async function clientConfig(deps, session, flags) {
+async function clientConfig(deps, session, flags, argNumberId) {
   const cred = await session.resolve(flagString(flags, "profile"));
   const fetchImpl = createCliFetch({
     base: deps.fetchImpl,
@@ -24351,7 +24772,7 @@ async function clientConfig(deps, session, flags) {
     baseUrl: cred.baseUrl,
     apiKey: cred.kind === "api_key" ? cred.apiKey : void 0,
     bearer: cred.kind === "oauth" ? cred.accessToken : void 0,
-    numberId: flagString(flags, "number") ?? deps.env.PILOT_STATUS_NUMBER_ID,
+    numberId: flagString(flags, "number") ?? argNumberId ?? deps.env.PILOT_STATUS_NUMBER_ID,
     workspaceId: flagString(flags, "workspace") ?? deps.env.PILOT_STATUS_WORKSPACE_ID,
     fetchImpl
   };
@@ -24442,7 +24863,7 @@ function summary(entry) {
   };
 }
 function describeTool(entry) {
-  const shape = { ...entry.tool.inputSchema };
+  const shape = { ...cliInputShape(entry.tool) };
   delete shape.confirm_token;
   return {
     ...summary(entry),
@@ -24693,8 +25114,10 @@ async function runCli(argv, deps) {
           result = { exitCode: EXIT_USAGE, output: { error: "--json must be a JSON object" } };
           break;
         }
-        const cfg = await clientConfig(deps, session, flags);
-        result = await runTool(entry, args, cfg, flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
+        const rawArgs = args;
+        const precheck = parseArgs(entry, rawArgs);
+        const cfg = await clientConfig(deps, session, flags, precheck.ok ? precheck.numberId : void 0);
+        result = await runTool(entry, rawArgs, cfg, flags.yes === true, deps.env.PILOT_STATUS_ALLOW_SEND === "1");
         break;
       }
       case "api": {

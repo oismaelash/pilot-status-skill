@@ -8,7 +8,9 @@ read-only
 
 Get the workspace (account/tenant) the current credential belongs to, via GET /v1/workspace: `{ id, name, plan, seatsUsed, seatLimit }`. Every plan allows UNLIMITED members, so `seatLimit` is always `null`; `seatsUsed` is informational only — the count of ACTIVE members plus PENDING invites still inside their 7-day window — and never blocks an invite. Read-only, and works with either a tenant-scoped API key or an OAuth/MCP token. This does NOT list members (use workspace_members_list). Rename with workspace_update; timezone/language live in workspace_settings_get / workspace_settings_update. Archiving is workspace_archive and handing the workspace to another member is workspace_transfer_ownership — both OWNER-only, OAuth/MCP token only, and confirmation-gated (preview first). Creating a NEW workspace is workspaces_create, which needs an account key (ps_account_).
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_whoami`
 
@@ -16,7 +18,9 @@ read-only
 
 Who am I: describes the CURRENT credential via GET /v1/whoami — `{ workspace: { id, name }, credential ("oauth" \| "api_key" \| "account_key"), grant ("tenant" \| "numbers"), role, numbers: [{ id, name, number, state }], plan? }`. `grant: "tenant"` means the credential reaches every number of the workspace; "numbers" means only the listed ones. `role` is the live workspace role of the user behind an OAuth token or account key, and null for a plain API key. `numbers` are the numbers this credential can act on, with the full E.164. `state` is OPEN \| PARTIAL \| DISCONNECTED \| SHADOWBAN: report a number as connected ONLY when it is OPEN. An OPEN number may still not send (unpaid extra-number charge): numbers_list shows extraChargeUnpaidSince. Answer plan, limit and cost questions from `plan`: `{ name, numbers: { used, included, available }, nextNumber, messages: { used, limit } \| null (null = no limit), sendingBlocked }`. `nextNumber` is what one more number costs now, an estimate: `{ allowed, reason?, dueOnConnect?, monthly?, currency? }`, `dueOnConnect` being charged when it first connects (0 = free); null = unknown. Refused with amounts = needs a card or credits; refused without = needs another plan. `sendingBlocked` is null, or why the whole workspace cannot send: BILLING_SUSPENDED \| NO_ACTIVE_SUBSCRIPTION \| MESSAGE_LIMIT_REACHED. A missing `plan` means this credential may not see billing (say so, never guess a price); `plan: null` means it could not be read now, try again. Works with every credential kind; call it first when unsure which workspace or numbers you are operating on. Never returns secrets or key ids.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_update`
 
@@ -27,6 +31,7 @@ Rename the workspace via PATCH /v1/workspace. `name` is trimmed and must be 1–
 | argument | type | required | description |
 |---|---|---|---|
 | `name` | string | yes | New workspace name, 1–60 characters (trimmed) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_settings_get`
 
@@ -34,7 +39,9 @@ read-only
 
 Read the workspace's General settings via GET /v1/workspace/settings: `{ settings: { mainCurrency, mainTimezone, mainLanguage, billingMode, currencyLocked }, phoneLinePrice: { currency, price } }`. `mainTimezone` is the IANA zone the dashboard renders times in; `mainLanguage` is pt\|en\|es; `currencyLocked: true` means the wallet already moved money and the currency can no longer change. `phoneLinePrice` is this workspace's price for a NEW phone line, in its currency. Read-only; works with a tenant-scoped API key or any member's OAuth/MCP token (ANALYST included). To change timezone/language use workspace_settings_update.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_settings_update`
 
@@ -46,6 +53,7 @@ Change the workspace's timezone and/or language via PATCH /v1/workspace/settings
 |---|---|---|---|
 | `mainTimezone` | string | no | IANA timezone, e.g. America/Sao_Paulo, Europe/Lisbon |
 | `mainLanguage` | "pt" \| "en" \| "es" | no | Workspace language |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_list`
 
@@ -53,11 +61,13 @@ read-only
 
 List the workspace's members via GET /v1/workspace/members — ACTIVE members and PENDING invites come back in the SAME list, because they are one table. Returns `{ members, seatsUsed, seatLimit }` — `seatLimit` is always `null` (unlimited members on every plan) and `seatsUsed` is the informational count of ACTIVE members plus in-date PENDING invites — each member being `{ id, email, name, role, status: PENDING\|ACTIVE, allowedNumberIds, canBuyAndCancelLines (the OWNER let this ADMIN buy and cancel phone lines in the dashboard; read-only here), invitedAt, joinedAt, inviteExpiresAt, inviteExpired }`. `id` is the MEMBERSHIP id — it is the id that workspace_members_update / workspace_members_resend / workspace_members_remove take, not the user id. An EMPTY `allowedNumberIds` means ALL numbers, not none. `inviteExpired: true` marks a lapsed invite: the row still exists but the link no longer works and it no longer counts in `seatsUsed`. IMPORTANT: this NEVER returns the invite token or the invite URL — only a hash of the token is stored, so no read can reproduce a link; a lost link is re-issued with workspace_members_resend. Reading works with a tenant-scoped API key or an OAuth/MCP token. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_invite`
 
-write
+write · **needs --yes after the user confirms**
 
 Invite someone to the workspace via POST /v1/workspace/members. REQUIRES an OAuth/MCP token: a classic ps_ API key is refused with 403 `MACHINE_CREDENTIAL_CANNOT_MANAGE_MEMBERS`, because there is no user behind an API key and a key must never be a path to adding an ADMIN. This NEVER assigns OWNER — `role` is ADMIN\|AGENT\|ANALYST only, and an ADMIN caller can assign just AGENT\|ANALYST (403 `ROLE_NOT_ASSIGNABLE`, whose body lists the `assignableRoles` you may use); making someone the owner is an ownership transfer and has no API. Returns `{ member, resent, emailSent }`; the invite expires in 7 days. There is no member limit on any plan, so an invite is never refused for lack of room. IMPORTANT about the link: `inviteUrl` comes back ONLY when you pass `sendEmail: false`. With the default (`sendEmail: true`) we e-mail the invitee and the response carries NO link, on purpose — a live invite must not land in every integration's request log. Use `sendEmail: false` when you will deliver the link through your own channel; that link is shown exactly once and is NOT re-derivable (only its hash is stored), so if you lose it the only way to get a working one is workspace_members_resend. Inviting an address that already has a pending invite rotates its token instead of creating a second row (`resent: true`). Errors: 409 `ALREADY_MEMBER`, 409 `ALREADY_INVITED` when that person's account already has a pending invite under another e-mail (resend that one), 400 `INVALID_EMAIL`, 429 when the invite rate limit trips (per workspace, per invitee and per IP), and 403 `FEATURE_DISABLED` while invites are not enabled for the account yet — that one is a rollout switch, not a permission problem, so do not retry: tell the user to contact support. Two more 403s apply to every member write: `WORKSPACE_MEMBERSHIP_REQUIRED` (the user behind this token is no longer an active member of the workspace — the membership is re-read on every request, so a removed or demoted user loses access at once) and `PERMISSION_DENIED` (their workspace role does not allow this action). Neither is retryable: report it instead of trying again. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
@@ -67,6 +77,7 @@ Invite someone to the workspace via POST /v1/workspace/members. REQUIRES an OAut
 | `role` | "ADMIN" \| "AGENT" \| "ANALYST" | no | Role to grant (default AGENT). OWNER is not assignable |
 | `allowedNumberIds` | string[] | no | WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). An ADMIN limited here administers only these numbers |
 | `sendEmail` | boolean \| "true" \| "false" \| "1" \| "0" | no | Default true. false = do NOT send the invite e-mail; the response's inviteUrl is then the only copy of the link, so deliver it yourself |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_resend`
 
@@ -78,6 +89,7 @@ Re-issue a PENDING invite and get a FRESH invite URL, via POST /v1/workspace/mem
 |---|---|---|---|
 | `id` | string | yes | Membership id of the pending invite (from workspace_members_list) |
 | `sendEmail` | boolean \| "true" \| "false" \| "1" \| "0" | no | Default true. false = return the new inviteUrl without sending an e-mail |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_update`
 
@@ -91,6 +103,7 @@ Change a member's role and/or which numbers they may use, via PATCH /v1/workspac
 | `role` | "ADMIN" \| "AGENT" \| "ANALYST" | yes | New role (required). ADMIN\|AGENT\|ANALYST — OWNER is not assignable |
 | `allowedNumberIds` | string[] | no | WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). An ADMIN limited here administers only these numbers |
 | `apiKeyAction` | "revoke" \| "keep" | no | Only when limiting an ADMIN answers 409 `MEMBER_HAS_API_KEYS`: what to do with the workspace API keys they created, which reach EVERY number. Ask the user; never choose for them |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_set_numbers`
 
@@ -103,6 +116,7 @@ Set WHICH WhatsApp numbers of the workspace a member may see and act on, via PAT
 | `id` | string | yes | Membership id (from workspace_members_list) |
 | `allowedNumberIds` | string[] | yes | REQUIRED. WhatsApp number ids this member may act on. [] = ALL numbers of the workspace (not none) |
 | `apiKeyAction` | "revoke" \| "keep" | no | Only when limiting an ADMIN answers 409 `MEMBER_HAS_API_KEYS`: what to do with the workspace API keys they created, which reach EVERY number. Ask the user; never choose for them |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_members_remove`
 
@@ -114,6 +128,7 @@ Remove an ACTIVE member OR revoke a PENDING invite via DELETE /v1/workspace/memb
 |---|---|---|---|
 | `id` | string | yes | Membership id (from workspace_members_list) |
 | `apiKeyAction` | "revoke" \| "keep" | no | Only needed after a 409 MEMBER_HAS_API_KEYS: revoke = invalidate the keys the member created; keep = re-assign them to you and leave them working |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_archive`
 
@@ -124,6 +139,7 @@ ARCHIVE the workspace the credential belongs to, via POST /v1/workspace/archive.
 | argument | type | required | description |
 |---|---|---|---|
 | `confirmName` | string | yes | The workspace name, typed exactly as it is (workspace_get returns it) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_transfer_ownership`
 
@@ -134,3 +150,4 @@ Make another ACTIVE member the workspace OWNER, via POST /v1/workspace/transfer-
 | argument | type | required | description |
 |---|---|---|---|
 | `email` | string | yes | E-mail of the ACTIVE member who becomes the owner |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

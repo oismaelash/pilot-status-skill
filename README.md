@@ -9,10 +9,12 @@ numbers, templates, webhooks, media, calls, flows, workspaces and billing.
 - **Login with OAuth** in the browser (`pilot-status login`), like the hosted Pilot Status MCP.
   No API key to copy. The token stays on your machine and renews itself.
 - **API key** for CI and servers: `PILOT_STATUS_API_KEY`.
-- **Destructive or paid actions, and sends to third parties (messages, templates, stories,
-  groups, calls), never run without confirmation**: they print a preview and stop until you
-  (or your agent, after asking you) re-run them with `--yes`. Unattended jobs set
-  `PILOT_STATUS_ALLOW_SEND=1` to send without `--yes`.
+- **Every action that changes something (destructive, paid, a send to a third party such as
+  messages, templates, stories, groups or calls, or any other write) never runs without
+  confirmation**: it prints a preview and stops until you (or your agent, after asking you)
+  re-run it with `--yes`. Unattended jobs set
+  `PILOT_STATUS_ALLOW_SEND=1` to send without `--yes` (sends only; destructive, paid and other
+  writes still need `--yes`).
 
 Requires Node.js 18 or newer. No dependencies: the CLI is a single file.
 

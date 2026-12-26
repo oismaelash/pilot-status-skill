@@ -17,6 +17,7 @@ List leads captured from Meta Lead Ads Instant Forms (Facebook/Instagram) via GE
 | `endDate` | string | no | inclusive upper bound (ISO-8601) |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (default 30, max 100) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `leads_get`
 
@@ -27,3 +28,4 @@ Get one lead captured from a Meta Lead Ads Instant Form via GET /v1/leads/{id}, 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Pilot Status lead id (the `id` from leads_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

@@ -14,6 +14,7 @@ List the address book of one WhatsApp number via GET /v1/numbers/{id}/contacts. 
 | `search` | string | no | Free-text filter on the contact's name or phone |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (max 200) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `contacts_get`
 
@@ -25,6 +26,7 @@ Get ONE contact via GET /v1/numbers/{id}/contacts/{phone}: `{ contact, inAddress
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `phone` | string | yes | The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `contacts_picture`
 
@@ -36,6 +38,7 @@ Get a contact's WhatsApp profile picture via GET /v1/numbers/{id}/contacts/{phon
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `phone` | string | yes | The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `contacts_block`
 
@@ -47,10 +50,11 @@ Block a contact on one WhatsApp number via POST /v1/numbers/{id}/contacts/{phone
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `phone` | string | yes | The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `contacts_unblock`
 
-write
+write · **needs --yes after the user confirms**
 
 Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{phone}/block. Returns `{ phone, participantId, blocked: false }` and fires the `contact.unblocked` webhook. Works on QR Code and official (Meta) numbers; some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED). On an official number WhatsApp only allows blocking someone who messaged it in the last 24 hours (422 CONTACT_NOT_ELIGIBLE); 400 CANNOT_BLOCK_SELF; 409 BLOCKLIST_FULL (64,000). Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED; 429 RATE_LIMITED (per-number limit, wait a minute); 502 PROVIDER_REJECTED. Requires `contacts:manage` (AGENT and up).
 
@@ -58,6 +62,7 @@ Unblock a contact on one WhatsApp number via DELETE /v1/numbers/{id}/contacts/{p
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `phone` | string | yes | The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `chats_archive`
 
@@ -69,10 +74,11 @@ Archive a chat (contact or group) on one WhatsApp number via POST /v1/numbers/{i
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `jid` | string | yes | The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `chats_unarchive`
 
-write
+write · **needs --yes after the user confirms**
 
 Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/archive. Returns `{ success, numberId, provider, jid, phone, participantId, isGroup, archived: false, occurredAt }` (jid is deprecated) and fires the `chat.unarchived` webhook. QR Code numbers ONLY: an official (Meta) number answers 422 NOT_AVAILABLE_FOR_OFFICIAL_NUMBERS (Meta has no archive API), and some QR Code connections do not support it (422 FEATURE_NOT_SUPPORTED) — no retry fixes either. Errors: 404 when the number is unknown or outside the credential's grant; 409 WHATSAPP_INSTANCE_NOT_CONNECTED; 429 RATE_LIMITED (per-number limit, wait a minute); 502 PROVIDER_REJECTED. Requires `contacts:manage` (AGENT and up).
 
@@ -80,3 +86,4 @@ Unarchive a chat on one WhatsApp number via DELETE /v1/numbers/{id}/chats/{jid}/
 |---|---|---|---|
 | `id` | string | yes | WhatsApp number id (from numbers_list) that owns the chat |
 | `jid` | string | yes | The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

@@ -14,7 +14,7 @@ List the Meta ad accounts connected to the workspace's numbers via GET /v1/ads/a
 
 ## `ads_accounts_link`
 
-write
+write · **needs --yes after the user confirms**
 
 Connect one Meta ad account to ONE official WhatsApp number via POST /v1/ads/accounts, so its ads get names. This is a WRITE: it changes the workspace's configuration. The account must (1) be provably this number's — an ad from it brought a conversation to THIS number, or it was linked before — else 409 AD_ACCOUNT_NOT_PROVEN; and (2) already be shared with the Pilot Status portfolio as a partner, else 409 AD_ACCOUNT_NOT_SHARED (tell the user to finish the partner grant in Meta Business Manager). 502 ADS_LOOKUP_UNAVAILABLE = Meta could not be asked, retry later; 503 ADS_NOT_CONFIGURED = the installation has no ads integration; 409 AD_ACCOUNT_LINKED_TO_ANOTHER_NUMBER (with the current `whatsappNumberId`) = the account is already linked to another number of this workspace — unlink it there first; 403 NUMBER_NOT_IN_GRANT = the number is outside the credential's scope. Returns {link}. Ads and Lead Ads belong to ONE official (Cloud API / WABA) WhatsApp number: a number that is not official is refused with 422 ADS_REQUIRE_OFFICIAL_NUMBER (QR numbers have no ads). A number-scoped key works on its own number; an account-wide key works on any number of the workspace. Needs the `integrations:manage` permission (workspace ADMIN or OWNER) — ANALYST and AGENT are refused.
 
@@ -32,6 +32,7 @@ Disconnect one Meta ad account from the workspace via DELETE /v1/ads/accounts/{a
 | argument | type | required | description |
 |---|---|---|---|
 | `adAccountId` | string | yes | Meta ad account id, e.g. act_1234567890 |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `ads_summary`
 
@@ -57,7 +58,7 @@ List the Facebook Pages linked for Meta Lead Ads capture, and the Pages that can
 
 ## `lead_pages_link`
 
-write
+write · **needs --yes after the user confirms**
 
 Link one Facebook Page to a WhatsApp number for Meta Lead Ads capture via POST /v1/lead-pages. This is a WRITE: it changes the workspace's configuration. New leads of the Page's Instant Forms are stored and attributed to that number, and a backfill of the last 90 days starts in the background. `whatsappNumberId` may be omitted only when the credential is bound to exactly one number. Refusals: 409 PAGE_ALREADY_LINKED (with pageLinkId), 409 PAGE_NOT_ELIGIBLE (with reason: NO_OFFICIAL_NUMBER, PAGE_NOT_SHARED, PAGE_BUSINESS_MISMATCH — or none when another workspace holds it), 409 PAGE_MISSING_PERMISSION (with missingTasks), 404 NUMBER_NOT_FOUND, 403 NUMBER_NOT_IN_GRANT, 502 LEADS_LOOKUP_UNAVAILABLE, 503 LEADS_NOT_CONFIGURED. Returns {link} (same shape as lead_pages_list `linked[]`). Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace. Needs the `integrations:manage` permission (workspace ADMIN or OWNER) — ANALYST and AGENT are refused.
 
@@ -86,16 +87,18 @@ Unlink a Facebook Page from Meta Lead Ads capture via DELETE /v1/lead-pages/{pag
 | argument | type | required | description |
 |---|---|---|---|
 | `pageLinkId` | string | yes | Pilot Status Page link id (`pageLinkId` from lead_pages_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `lead_pages_resync`
 
-write
+write · **needs --yes after the user confirms**
 
 Re-pull the last 90 days of leads of a linked Page via POST /v1/lead-pages/{pageLinkId}/resync, and retry the Meta subscription when the link is not subscribed. This is a WRITE: it changes the workspace's configuration. Answers 202 {pageLinkId, subscribedAt?, subscriptionError?} and runs in the background; already stored leads are not duplicated. One resync per link every 10 minutes: 429 RESYNC_COOLDOWN carries retryAfterSeconds — wait, do not loop. 409 PAGE_NOT_ELIGIBLE (with reason) means the Page no longer qualifies and the link was flagged; 503 RESYNC_UNAVAILABLE / 502 LEADS_LOOKUP_UNAVAILABLE = try later. Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace. Needs the `integrations:manage` permission (workspace ADMIN or OWNER) — ANALYST and AGENT are refused.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `pageLinkId` | string | yes | Pilot Status Page link id (`pageLinkId` from lead_pages_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `lead_forms_list`
 
@@ -106,6 +109,7 @@ List the Instant Forms of a linked Page with their lead configuration via GET /v
 | argument | type | required | description |
 |---|---|---|---|
 | `pageLinkId` | string | yes | Pilot Status Page link id (`pageLinkId` from lead_pages_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `lead_forms_update`
 
@@ -123,3 +127,4 @@ Save (create or REPLACE) one form's lead configuration via PUT /v1/lead-pages/{p
 | `freeText` | string \| null | yes | free-text message with {{placeholders}} (non-official numbers only), or null |
 | `variableMap` | object | no | variable name → {source:'field', key} \| {source:'static', value} |
 | `formName` | string \| null | no | display label of the form |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

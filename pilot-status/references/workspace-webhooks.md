@@ -8,7 +8,9 @@ read-only
 
 List the workspace webhooks via GET /v1/workspace/webhooks (oldest first) — the registry that receives WORKSPACE events: phone_line.* (purchase, activation code, renewal, suspension...) and wallet.topup_paid (a wallet top-up was credited). Separate from the number webhooks of webhooks_list. Returns { webhooks: [{ id, name, url, events, active, lastDeliveryAt, lastStatusCode, createdAt, hasSecret, hasBearerToken }], events: [...] } — `events` is the catalogue of subscribable event names. The signing secret and bearer token are never returned. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_get`
 
@@ -19,10 +21,11 @@ Fetch ONE workspace webhook via GET /v1/workspace/webhooks/{webhookId}. Returns 
 | argument | type | required | description |
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_create`
 
-write
+write · **needs --yes after the user confirms**
 
 Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: { id, name, url, events, active, hasSecret, hasBearerToken, secret, bearerToken?, createdAt } }. ⚠️ `secret` (starts with whsec_) signs every delivery (x-pilot-status-signature, X-Hub-Signature-256 and Standard Webhooks headers when whsec_) and is returned ONLY in this response: show it to the user ONCE, telling them to store it now — it can never be read again; workspace_webhooks_rotate_secret mints a new one. `bearerAuth: true` also mints an Authorization: Bearer token (pswh_…) returned once as `bearerToken`, requiring an https URL (400 WEBHOOK_HTTPS_REQUIRED); rotate it with workspace_webhooks_rotate_bearer. Do not repeat secret or token later in the conversation. Not idempotent: each call creates another webhook with another secret, so do not retry blindly. "*" subscribes to every workspace event, wallet.topup_paid included; an explicit list gets only what it names. 400 INVALID_WEBHOOK for a non-https URL or an empty/unknown event list; 400 WEBHOOK_URL_REFUSED for an internal/private destination. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER). All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
@@ -32,6 +35,7 @@ Create a workspace webhook via POST /v1/workspace/webhooks. Returns { webhook: {
 | `events` | string[] | yes | Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every workspace event (every phone_line.* event plus wallet.topup_paid, and events added later); an explicit list gets only the events it names |
 | `name` | string | no | Display name, up to 100 characters; blank = the URL's hostname |
 | `bearerAuth` | boolean \| "true" \| "false" \| "1" \| "0" | no | true = mint an Authorization: Bearer token (pswh_…) returned once as bearerToken; requires an https URL (400 WEBHOOK_HTTPS_REQUIRED); false/omitted = no token |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_update`
 
@@ -47,6 +51,7 @@ Update a workspace webhook via PATCH /v1/workspace/webhooks/{webhookId}. Any sub
 | `events` | string[] | no | Non-empty list of event names from the `events` catalogue of workspace_webhooks_list (e.g. ["wallet.topup_paid"]). "*" = every workspace event (every phone_line.* event plus wallet.topup_paid, and events added later); an explicit list gets only the events it names |
 | `active` | boolean \| "true" \| "false" \| "1" \| "0" | no | false = pause deliveries, true = resume |
 | `bearerAuth` | boolean \| "true" \| "false" \| "1" \| "0" | no | true = mint an Authorization: Bearer token when none exists (returns bearerToken once; 409 WEBHOOK_BEARER_ALREADY_SET if one exists), false = clear it; omitted = leave unchanged. Requires an https URL |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_delete`
 
@@ -57,6 +62,7 @@ PERMANENTLY delete a workspace webhook via DELETE /v1/workspace/webhooks/{webhoo
 | argument | type | required | description |
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_deliveries_list`
 
@@ -68,6 +74,7 @@ List the latest deliveries of one workspace webhook via GET /v1/workspace/webhoo
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
 | `limit` | integer | no | How many deliveries, 1–200 (default 50); anything else is 400 INVALID_LIMIT |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_deliveries_get`
 
@@ -79,6 +86,7 @@ Read ONE workspace webhook delivery in full via GET /v1/workspace/webhooks/{webh
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
 | `deliveryId` | string | yes | Delivery id (from workspace_webhooks_deliveries_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_rotate_secret`
 
@@ -89,6 +97,7 @@ Rotate the signing secret of ONE workspace webhook via POST /v1/workspace/webhoo
 | argument | type | required | description |
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `workspace_webhooks_rotate_bearer`
 
@@ -99,3 +108,4 @@ Mint (or replace) the Authorization: Bearer token of ONE workspace webhook via P
 | argument | type | required | description |
 |---|---|---|---|
 | `webhookId` | string | yes | Workspace webhook id (from workspace_webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

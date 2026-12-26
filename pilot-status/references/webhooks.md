@@ -8,7 +8,9 @@ read-only
 
 List the WhatsApp number's webhooks via GET /v1/webhooks. Returns each webhook's id, name, url, events, active flag, lastTriggered, whatsappNumberIds, hasSecret, hasBearerToken and the delivery circuit status (circuitOpen, circuitOpenedAt, heldCount, droppedCount). The signing secret itself is never returned — it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one. The Authorization: Bearer token is never returned either: hasBearerToken only says whether one is configured; webhooks_rotate_bearer rotates it. A webhook with circuitOpen=true is PAUSED by the circuit breaker: resume it with webhooks_reactivate. Pick the relevant webhook id, then call webhook_events to inspect its recent delivery attempts. Number-scoped API key required. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhook_get`
 
@@ -19,10 +21,11 @@ Fetch ONE webhook by id via GET /v1/webhooks/{id}. Returns id, name, url, events
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_create`
 
-write
+write · **needs --yes after the user confirms**
 
 Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is scoped to the key's number (with a tenant/OAuth token pass whatsappNumberId to pick it). `events` picks which event types dispatch to the URL — an empty/omitted list dispatches NOTHING (there is no implicit subscribe-to-all; use webhook event names like message.received, or "*" for every event); events the number's provider cannot emit are silently dropped. `lead.received` (Meta Lead Ads leads, with the person's name, e-mail and phone) is included in "*"; listing it by name also works. Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Every message event also carries data.participantId (the contact's opaque id, bare digits) when known; a `from` of the form `<id>@lid` is deprecated — key contacts by participantId instead. Returns the created webhook (id, name, url, events, active, hasSecret, hasBearerToken) plus `secret`, the HMAC key of the x-pilot-status-signature header, in clear — returned ONLY in this creation response: show it to the user once and tell them to store it now, because no read returns it again. A lost secret is recovered with webhooks_rotate_secret, which mints a new one. bearerAuth=true also mints an Authorization: Bearer token (pswh_…) returned once as `bearerToken`; the URL must be https (400 WEBHOOK_HTTPS_REQUIRED), and no read returns the token — rotate it with webhooks_rotate_bearer. Not idempotent: each call creates another webhook. AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP — never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
@@ -32,6 +35,7 @@ Create a webhook on the WhatsApp number via POST /v1/webhooks. The webhook is sc
 | `name` | string | no | Display name (defaults to the URL hostname) |
 | `events` | string[] | no | Event types to subscribe to (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included. Empty = dispatches nothing |
 | `bearerAuth` | boolean \| "true" \| "false" \| "1" \| "0" | no | true = mint an Authorization: Bearer token (pswh_…) returned once as bearerToken; requires an https URL (400 WEBHOOK_HTTPS_REQUIRED); false/omitted = no token |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_update`
 
@@ -48,6 +52,7 @@ Update a webhook via PATCH /v1/webhooks/{id}. Any subset of: name, url, active (
 | `events` | string[] | no | Full replacement list of event subscriptions (e.g. ["message.received"], ["message.reaction", "message.edited", "message.deleted"]); "*" = every event, lead.received included |
 | `bearerAuth` | boolean \| "true" \| "false" \| "1" \| "0" | no | true = mint an Authorization: Bearer token when none exists (returns bearerToken once; 409 WEBHOOK_BEARER_ALREADY_SET if one exists), false = clear it; omitted = leave unchanged. Requires an https URL |
 | `targetWhatsappNumberId` | string | no | Move the webhook to this WhatsApp number id (from numbers_list); sent as the body field whatsappNumberId |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_delete`
 
@@ -58,6 +63,7 @@ PERMANENTLY delete a webhook via DELETE /v1/webhooks/{id}. Irreversible: the sub
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhook_events`
 
@@ -74,6 +80,7 @@ Return recent delivery events (received attempts) for one webhook via GET /v1/we
 | `to` | string | no | Only logs created before this ISO 8601 instant (exclusive) |
 | `status` | "success" \| "failed" | no | Only successful or only failed deliveries |
 | `failedOnly` | boolean | no | Shortcut: true = only failed deliveries (status=failed); overrides status |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_rotate_secret`
 
@@ -84,6 +91,7 @@ Mint a NEW signing secret for a webhook via POST /v1/webhooks/{id}/rotate-secret
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_rotate_bearer`
 
@@ -94,16 +102,18 @@ Mint a NEW Authorization: Bearer token for a webhook via POST /v1/webhooks/{id}/
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_reactivate`
 
-write
+write · **needs --yes after the user confirms**
 
 Resume deliveries to a webhook PAUSED by the circuit breaker via POST /v1/webhooks/{id}/reactivate (no body). The breaker opens when a destination keeps failing (success rate at or below 20% over the recent deliveries) and then holds new events instead of sending them — webhooks_list and the single-webhook read show it as circuitOpen=true, with heldCount (events retained, kept up to 48h) and droppedCount (events lost because retention was full). Reactivating closes the circuit and releases the held events in order, paced, so fix the receiving endpoint FIRST or it will trip again. This is not webhooks_update active=true: `active` is the user's own on/off switch, the circuit is the automatic pause. Returns { released, stillHeld, circuitOpen, circuitOpenedAt, circuitSuccessPct, heldCount, droppedCount }: `released` events were brought forward now; `stillHeld` ones (beyond the first 1000) leave on their own hourly retry. Idempotent: on a webhook that is already delivering it returns 200 with released: 0. Needs webhooks:manage (ADMIN or OWNER). A webhook not visible to the credential is 404 WEBHOOK_NOT_FOUND. All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.
 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | Webhook id (from webhooks_list) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `webhooks_redeliver`
 
@@ -118,3 +128,4 @@ Send stored webhook deliveries again via POST /v1/webhooks/{id}/redeliver. Pass 
 | `from` | string | no | Window start, ISO 8601 (inclusive); requires to |
 | `to` | string | no | Window end, ISO 8601 (exclusive); at most 30 days after from |
 | `event` | string | no | With from/to: only failed logs of this event type |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

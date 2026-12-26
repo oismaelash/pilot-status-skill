@@ -14,3 +14,4 @@ Search everything Pilot Status publishes: the API documentation, the blog and th
 | `type` | "doc" \| "blog" \| "page" | no | Only this kind of content: doc (API documentation), blog, or page (landing, plans, use cases, legal, status). |
 | `language` | "pt-BR" \| "en" \| "es" | no | Only this language: pt-BR, en or es. Omit to search all. |
 | `limit` | integer | no | Results to return, 1–20 (default 5). |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

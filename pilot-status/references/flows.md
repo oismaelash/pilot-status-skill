@@ -12,10 +12,11 @@ List the WhatsApp Flows of the WABA behind the key's number via GET /v1/flows, m
 |---|---|---|---|
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (default 30, max 100) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_create`
 
-write
+write · **needs --yes after the user confirms**
 
 Create a Flow in DRAFT, or clone an existing one, via POST /v1/flows. Answers 201 `{ id }` — keep it, it is what every other flows_* tool takes. The new Flow is EMPTY: creating it does not give it a form. The usual sequence is flows_create → flows_json_upload (the screens) → flows_publish (irreversible). ⚠️ CLONING IS THE ONLY WAY TO EDIT A PUBLISHED FLOW. A published Flow is never editable again on Meta, so 'change the published form' means: clone it with `cloneFromFlowId`, edit the clone, publish the clone, then flows_deprecate the old one passing the clone's id as `supersededByFlowId`. Doing the clone without the deprecation leaves two live forms and no record of which supersedes which. The number and its WABA come from the API key: sending `whatsappNumberId`, `wabaId` or `metaWabaId` in the body is REFUSED (400 FLOW_NUMBER_FROM_KEY), not ignored — use the key of the number the Flow belongs on. Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
 
@@ -24,6 +25,7 @@ Create a Flow in DRAFT, or clone an existing one, via POST /v1/flows. Answers 20
 | `name` | string | yes | Flow name as it appears in Meta's Flow Manager. Non-empty; a blank or whitespace-only name is refused with 400 FLOW_NAME_REQUIRED. |
 | `categories` | "SIGN_UP" \| "SIGN_IN" \| "APPOINTMENT_BOOKING" \| "LEAD_GENERATION" \| "CONTACT_US" \| "CUSTOMER_SUPPORT" \| "SURVEY" \| "OTHER"[] | yes | One or more Meta Flow categories: SIGN_UP, SIGN_IN, APPOINTMENT_BOOKING, LEAD_GENERATION, CONTACT_US, CUSTOMER_SUPPORT, SURVEY, OTHER. The list is Meta's and it is closed — an unlisted value is refused with 400 FLOW_CATEGORY_INVALID. Use OTHER when nothing fits rather than inventing a label. |
 | `cloneFromFlowId` | string | no | Clone this Flow instead of starting empty. It is the LOCAL id of the source (the `id` from flows_list), never Meta's Flow id from WhatsApp Manager — that one answers 404 FLOW_NOT_FOUND. Omit the field entirely for a blank Flow: `null` is refused (400 FLOW_CLONE_SOURCE_INVALID), it is not read as 'no clone'. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_update`
 
@@ -36,6 +38,7 @@ Rename and/or recategorise a Flow that is still in DRAFT, via PATCH /v1/flows/{i
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `name` | string | no | New name. When sent it must be a non-empty string — `""` and whitespace are refused (400 FLOW_NAME_INVALID) rather than leaving the Flow nameless. |
 | `categories` | "SIGN_UP" \| "SIGN_IN" \| "APPOINTMENT_BOOKING" \| "LEAD_GENERATION" \| "CONTACT_US" \| "CUSTOMER_SUPPORT" \| "SURVEY" \| "OTHER"[] | no | Replacement category list (it REPLACES the current one, it does not add to it). One or more of: SIGN_UP, SIGN_IN, APPOINTMENT_BOOKING, LEAD_GENERATION, CONTACT_US, CUSTOMER_SUPPORT, SURVEY, OTHER |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_json_upload`
 
@@ -47,6 +50,7 @@ Upload the Flow JSON — the screens, fields and navigation of the form — to a
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `flowJson` | string | yes | The COMPLETE Flow JSON, as a string (e.g. the contents of a .json file). Not an object, and not a fragment — it replaces the Flow's entire JSON. Empty or whitespace is refused with 400 FLOW_JSON_REQUIRED before anything reaches Meta. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_json_get`
 
@@ -57,10 +61,11 @@ Read back the Flow JSON document this Flow currently has ON META via GET /v1/flo
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_preview`
 
-write
+write · **needs --yes after the user confirms**
 
 Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/preview — works on a DRAFT, so use it BEFORE flows_publish (publishing is irreversible). Returns `{ previewUrl, expiresAt, invalidated, warning }` (`warning` is one bilingual "English \| Portuguese" string). ⚠️ The link ALWAYS needs NO login: it is a bearer link to the form — share it only with whom the user chooses, and never paste it into a public place. ⚠️ It is NOT a sandbox: on a `data_exchange` Flow the preview calls the real endpoint and the customer's webhook. `invalidate: true` revokes the previous link and mints a new one. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
 
@@ -68,6 +73,7 @@ Get a link that renders the Flow the way WhatsApp will, via POST /v1/flows/{id}/
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `invalidate` | boolean \| "true" \| "false" \| "1" \| "0" | no | true revokes the current preview link and mints a new one (default false) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_publish`
 
@@ -79,6 +85,7 @@ write · **needs --yes after the user confirms**
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `confirm` | boolean \| "true" \| "false" \| "1" \| "0" | yes | REQUIRED, no default, and it must be `true`. Sending it asserts that the user asked for this specific Flow to be published and understands it can never be undone. `false` (and any other value) is a refusal: the route answers 400 FLOW_PUBLISH_REQUIRES_CONFIRMATION and publishes nothing. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_deprecate`
 
@@ -90,6 +97,7 @@ Retire a PUBLISHED Flow from circulation via POST /v1/flows/{id}/deprecate, mark
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `supersededByFlowId` | string | no | LOCAL id of the Flow that replaces this one (from flows_list), never Meta's Flow id from WhatsApp Manager — a Meta id names no row of ours and the version chain would end there. Omit the field for a retirement with no successor; an empty string is refused (400 FLOW_DEPRECATE_INVALID_SUCCESSOR), it is NOT read as 'no successor'. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_delete`
 
@@ -100,6 +108,7 @@ write · **needs --yes after the user confirms**
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_responses_list`
 
@@ -112,6 +121,7 @@ List the forms customers submitted to ONE Flow, newest first, via GET /v1/flows/
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `page` | integer | no | 1-based page number |
 | `pageSize` | integer | no | items per page (default 30, max 100) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_traces_list`
 
@@ -122,6 +132,7 @@ List what the Pilot Status proxy saw on this Flow's `data_exchange` calls, most 
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_endpoint_key_get`
 
@@ -132,6 +143,7 @@ read-only
 | argument | type | required | description |
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) whose Flow endpoint key this acts on. ⚠️ It must be the SAME number the credential is scoped to: under a tenant-wide key or OAuth token pass that id here AND as the `whatsappNumberId` selector, identical. A mismatch is 404 FLOW_NUMBER_NOT_FOUND — which means 'that number is not this key's', NOT 'no key is configured'. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_endpoint_key_rotate`
 
@@ -143,6 +155,7 @@ write · **needs --yes after the user confirms**
 |---|---|---|---|
 | `numberId` | string | yes | WhatsApp number id (from numbers_list) whose Flow endpoint key this acts on. ⚠️ It must be the SAME number the credential is scoped to: under a tenant-wide key or OAuth token pass that id here AND as the `whatsappNumberId` selector, identical. A mismatch is 404 FLOW_NUMBER_NOT_FOUND — which means 'that number is not this key's', NOT 'no key is configured'. |
 | `confirm` | boolean \| "true" \| "false" \| "1" \| "0" | no | REQUIRED — and only required — when the number ALREADY has a key registered with Meta (`uploadedAt` non-null in flows_endpoint_key_get). It must be exactly `true`; it has no default. Sending it asserts that the user was told the current key is destroyed and every `data_exchange` Flow on the number stops working until each one is reconfigured. Omit it for the first-time generate. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_endpoint_get`
 
@@ -153,6 +166,7 @@ Read the `data_exchange` destination of ONE Flow via GET /v1/flows/{id}/endpoint
 | argument | type | required | description |
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_endpoint_set`
 
@@ -165,6 +179,7 @@ Store the customer's webhook that receives this Flow's decrypted `data_exchange`
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `url` | string \| null | yes | HTTPS URL of the customer's webhook, or null to clear the destination |
 | `rotateSecret` | boolean \| "true" \| "false" \| "1" \| "0" | no | true mints a new signing secret (returned once) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_endpoint_register`
 
@@ -176,6 +191,7 @@ Register the Pilot Status proxy as this Flow's `endpoint_uri` AT META via POST /
 |---|---|---|---|
 | `id` | string | yes | LOCAL Flow id — the `id` field `flows_list` returns, NOT Meta's Flow id (the one WhatsApp Manager shows), which no endpoint accepts; the two are opaque strings, so sending the wrong one answers 404 FLOW_NOT_FOUND with nothing to say which mistake was made. |
 | `confirmOverwrite` | boolean \| "true" \| "false" \| "1" \| "0" | no | true overwrites an endpoint_uri that points elsewhere (default false → 409) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
 ## `flows_meta_sync`
 
@@ -183,4 +199,6 @@ write · **needs --yes after the user confirms**
 
 Mirror the key's WABA Flow catalogue from Meta NOW via POST /v1/flows/meta/sync, instead of waiting for the hourly sweep (a Flow made in Meta's Flow Manager is invisible to flows_list until then). Rewrites local Flow rows in bulk from Meta. Returns `{ created, updated }` — the counts of Flow rows created and updated. One sync per number at a time: 429 with `Retry-After` while one is in flight; do not loop. Requires `flows:manage` (ADMIN and up). Number-scoped API key required. Errors carry `{error, errorEN, code}` — read `code`, not the prose. 403 NUMBER_SCOPE_REQUIRED = the credential is tenant-wide and no number was selected; 422 FLOW_REQUIRES_META_NUMBER = the number is not a Meta Cloud API one (Flows do not exist on QR-paired numbers, and no retry fixes it); 404 FLOW_NOT_FOUND = no such Flow in this key's WABA; 400 FLOW_UNKNOWN_FIELDS = a field this endpoint does not accept was sent — these routes REFUSE unknown fields instead of ignoring them, so a 200 never hides a silently dropped parameter.
 
-No arguments.
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.12.0
+
+### Changed
+
+- Every non-read-only command now previews before running and needs `--yes` to execute: the
+  gate covers all writes from the MCP catalog annotations (destructive, charge, send, write).
+  `numbers_pay`, `messages_forward`, `messages_resend`, `messages_react`, `messages_mark_read`,
+  `messages_typing`, `call_permission_request` and `workspace_members_invite` now follow the
+  same confirmation rule as the other sends and charges.
+- `pilot-status run` and `describe` accept `whatsappNumberId` (sent as
+  `x-whatsapp-number-id`), matching the MCP tool arguments; `--number` keeps precedence.
+- CLI OAuth login requests the `messages:delete` scope.
+- Catalog parity checks compare `METHOD + path` and also dispatch the CLI shortcuts.
+
+### Added
+
+- Inherited from the MCP catalog: `piiMode` and `piiRetentionDays` on `numbers_create` and
+  `numbers_settings_update`; `settings`, `branding` and `sendViaWhatsApp` on
+  `numbers_remote_pairing`; the full settings block on `numbers_create`;
+  `idempotencyKey` on `subscription_extra_numbers_add` and `community_create`;
+  `messages_search` query up to 200 characters.
+- `numbers_create.linkToApiKey` is documented as a deprecated no-op; `messages_delete`
+  documents both 404 codes (`NOT_FOUND`, `MESSAGE_NOT_FOUND`); `inbox_poll` rejects `since`
+  together with `cursor`; `billing_checkout` wallet top-up requires a positive `amount`.
+
 ## 0.11.0
 
 ### Added
