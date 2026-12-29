@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.14.0
+
+### Added
+
+- `numbers_update_profile_name`, `numbers_update_profile_photo` and `numbers_remove_profile_photo`:
+  change the WhatsApp profile name or photo of a number connected by QR Code, or remove the photo.
+
 ## 0.13.0
 
 ### Added

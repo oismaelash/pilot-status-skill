@@ -123,7 +123,7 @@ Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Pr
 
 write · **needs --yes after the user confirms**
 
-Replace a WhatsApp group's photo via PUT /v1/groups/{groupId}/photo. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide image as a public http(s) URL or a data URI (data:image/jpeg;base64,... or data:image/png;base64,...), max 12,000,000 characters. Replaces the previous photo. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.
+Replace a WhatsApp group's photo via PUT /v1/groups/{groupId}/photo. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide image as a public http(s) URL or a data URI (data:image/jpeg;base64,... or data:image/png;base64,...), max 12,000,000 characters; an unusable image answers 400 INVALID_IMAGE. Replaces the previous photo. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.
 
 | argument | type | required | description |
 |---|---|---|---|

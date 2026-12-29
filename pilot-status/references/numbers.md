@@ -34,6 +34,38 @@ Who am I: returns this API key's own WhatsApp number via GET /v1/numbers/me — 
 |---|---|---|---|
 | `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
+## `numbers_update_profile_name`
+
+write · **needs --yes after the user confirms**
+
+Change the WhatsApp profile name of this API key's own number via PUT /v1/numbers/me/profile-name. QR Code numbers only; official (Meta) numbers answer 400 FEATURE_NOT_SUPPORTED. Provide name with 1-25 characters after trimming; it replaces the current one. Returns { id, name } (id is the number id). Requires `numbers:update`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `name` | string | yes | New WhatsApp profile name (1-25 characters) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
+## `numbers_update_profile_photo`
+
+write · **needs --yes after the user confirms**
+
+Replace the WhatsApp profile photo of this API key's own number via PUT /v1/numbers/me/profile-photo. QR Code numbers only; official (Meta) numbers answer 400 FEATURE_NOT_SUPPORTED. Provide image as a public http(s) URL or a data URI (data:image/jpeg;base64,... or data:image/png;base64,...), JPEG or PNG up to 9 MB; an unusable image answers 400 INVALID_IMAGE. Returns { id } (the number id). Requires `numbers:update`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `image` | string | yes | Public http(s) URL or data URI (data:image/jpeg;base64,... or data:image/png;base64,...) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
+## `numbers_remove_profile_photo`
+
+write · **needs --yes after the user confirms**
+
+Remove the WhatsApp profile photo of this API key's own number via DELETE /v1/numbers/me/profile-photo. QR Code numbers only; official (Meta) numbers answer 400 FEATURE_NOT_SUPPORTED. Returns { id } (the number id). Requires `numbers:update`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
 ## `numbers_create`
 
 write · **needs --yes after the user confirms**
