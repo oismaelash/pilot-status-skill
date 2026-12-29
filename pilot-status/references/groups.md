@@ -119,6 +119,42 @@ Pin or unpin a message in a WhatsApp group via POST /v1/groups/{groupId}/pin. Pr
 | `action` | "pin" \| "unpin" | yes | Whether to pin or unpin the message |
 | `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
 
+## `group_update_photo`
+
+write · **needs --yes after the user confirms**
+
+Replace a WhatsApp group's photo via PUT /v1/groups/{groupId}/photo. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide image as a public http(s) URL or a data URI (data:image/jpeg;base64,... or data:image/png;base64,...), max 12,000,000 characters. Replaces the previous photo. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `groupId` | string | yes | WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks. |
+| `image` | string | yes | Public http(s) URL or data URI (data:image/jpeg;base64,... or data:image/png;base64,...) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
+## `group_update_description`
+
+write · **needs --yes after the user confirms**
+
+Replace a WhatsApp group's description via PUT /v1/groups/{groupId}/description. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide description with 1-512 characters after trimming; it replaces the previous description. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `groupId` | string | yes | WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks. |
+| `description` | string | yes | New group description (1-512 characters) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
+## `group_update_name`
+
+write · **needs --yes after the user confirms**
+
+Replace a WhatsApp group's name via PUT /v1/groups/{groupId}/name. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide name with 1-100 characters after trimming; it replaces the previous name. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.
+
+| argument | type | required | description |
+|---|---|---|---|
+| `groupId` | string | yes | WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks. |
+| `name` | string | yes | New group name (1-100 characters) |
+| `whatsappNumberId` | string | no | Target WhatsApp number id for number-scoped endpoints (sent as the x-whatsapp-number-id header; same selector the MCP and code mode accept). |
+
 ## `group_join`
 
 write · **needs --yes after the user confirms**

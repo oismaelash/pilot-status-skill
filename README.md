@@ -28,7 +28,7 @@ npx @pilot-status/cli login       # or run it without installing
 npx @pilot-status/cli tools --group messages
 ```
 
-The npm package `@pilot-status/cli` is the same single file as the Skill ZIP below, with the same
+The npm package `@pilot-status/cli` carries the same files as the Skill ZIP below, with the same
 version. Everywhere this README writes `node pilot-status/scripts/pilot-status.mjs`, `pilot-status`
 (or `npx @pilot-status/cli`) does the same.
 
@@ -41,6 +41,28 @@ Download `pilot-status-skill.zip` from the [latest release](https://github.com/o
 - **Codex**: unzip into your Codex skills folder (`~/.codex/skills/`).
 
 Then ask the agent something like *"log me in to Pilot Status and list my WhatsApp numbers"*.
+
+## Update
+
+After a command, the CLI updates itself when a newer version exists and says so in one stderr
+line. The command's output and exit code never change.
+
+| Installed with | Automatic | By hand |
+|---|---|---|
+| `npm i -g` | yes | `pilot-status update` |
+| Skill folder (ZIP) | yes | `node pilot-status/scripts/pilot-status.mjs update` |
+| `npx` | no | `npx -y @pilot-status/cli@latest` |
+| a project's `node_modules` | no | `npm i @pilot-status/cli@latest` in the project |
+
+- `update --check` only reports.
+- `update --rollback` restores the previous version of a Skill folder, and automatic updates then
+  wait for a version newer than the one you left. With npm:
+  `npm i -g @pilot-status/cli@<version>`, with automatic updates off.
+- `PILOT_STATUS_NO_AUTO_UPDATE=1` only warns (so does `CI`); `PILOT_STATUS_NO_UPDATE_CHECK=1`
+  never looks for a new version.
+- A Skill update is verified against the sha512 published on npm. The previous folder, including
+  any change you made to it, is kept in `~/.config/pilot-status/backups/` (last 3).
+- Versions up to 0.12.0 cannot update themselves: update them by hand once.
 
 ## Use the CLI directly
 

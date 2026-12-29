@@ -6,11 +6,11 @@ var __export = (target, all) => {
     __defProp(target, name, { get: all[name], enumerable: true });
 };
 
-// packages/skill-cli/src/main.ts
-import { spawn } from "node:child_process";
+// src/main.ts
+import { spawn as spawn2 } from "node:child_process";
 import { createInterface } from "node:readline";
 
-// packages/skill-cli/src/credentials.ts
+// src/credentials.ts
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -33,17 +33,17 @@ function configDir(env = process.env) {
 }
 var KEYCHAIN_SERVICE = "pilot-status-cli";
 var KEYCHAIN_ACCOUNT = "credentials";
-function macKeychain(spawn2 = spawnSync) {
+function macKeychain(spawn3 = spawnSync) {
   return {
     name: "macos-keychain",
     read() {
-      const r = spawn2("security", ["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"], {
+      const r = spawn3("security", ["find-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w"], {
         encoding: "utf8"
       });
       return r.status === 0 ? String(r.stdout).trim() : null;
     },
     write(data) {
-      const r = spawn2(
+      const r = spawn3(
         "security",
         ["add-generic-password", "-U", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT, "-w", data],
         { encoding: "utf8" }
@@ -51,29 +51,29 @@ function macKeychain(spawn2 = spawnSync) {
       if (r.status !== 0) throw new Error("Could not write to the macOS Keychain");
     },
     clear() {
-      spawn2("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT], {
+      spawn3("security", ["delete-generic-password", "-s", KEYCHAIN_SERVICE, "-a", KEYCHAIN_ACCOUNT], {
         encoding: "utf8"
       });
     }
   };
 }
-function linuxSecretTool(spawn2 = spawnSync) {
+function linuxSecretTool(spawn3 = spawnSync) {
   const attrs = ["service", KEYCHAIN_SERVICE, "account", KEYCHAIN_ACCOUNT];
   return {
     name: "secret-service",
     read() {
-      const r = spawn2("secret-tool", ["lookup", ...attrs], { encoding: "utf8" });
+      const r = spawn3("secret-tool", ["lookup", ...attrs], { encoding: "utf8" });
       return r.status === 0 && String(r.stdout).trim() ? String(r.stdout).trim() : null;
     },
     write(data) {
-      const r = spawn2("secret-tool", ["store", "--label=Pilot Status CLI", ...attrs], {
+      const r = spawn3("secret-tool", ["store", "--label=Pilot Status CLI", ...attrs], {
         input: data,
         encoding: "utf8"
       });
       if (r.status !== 0) throw new Error("Could not write to the Secret Service");
     },
     clear() {
-      spawn2("secret-tool", ["clear", ...attrs], { encoding: "utf8" });
+      spawn3("secret-tool", ["clear", ...attrs], { encoding: "utf8" });
     }
   };
 }
@@ -100,18 +100,18 @@ function fileBackend(dir) {
     }
   };
 }
-function hasBinary(bin, spawn2) {
-  const r = spawn2("which", [bin], { encoding: "utf8" });
+function hasBinary(bin, spawn3) {
+  const r = spawn3("which", [bin], { encoding: "utf8" });
   return r.status === 0;
 }
-function selectBackend(env = process.env, platform = process.platform, spawn2 = spawnSync) {
+function selectBackend(env = process.env, platform = process.platform, spawn3 = spawnSync) {
   const dir = configDir(env);
   if (env.PILOT_STATUS_CREDENTIALS === "file") return fileBackend(dir);
-  if (platform === "darwin" && env.PILOT_STATUS_CREDENTIALS === "keychain" && hasBinary("security", spawn2)) {
-    return macKeychain(spawn2);
+  if (platform === "darwin" && env.PILOT_STATUS_CREDENTIALS === "keychain" && hasBinary("security", spawn3)) {
+    return macKeychain(spawn3);
   }
-  if (platform === "linux" && hasBinary("secret-tool", spawn2) && env.DBUS_SESSION_BUS_ADDRESS) {
-    return linuxSecretTool(spawn2);
+  if (platform === "linux" && hasBinary("secret-tool", spawn3) && env.DBUS_SESSION_BUS_ADDRESS) {
+    return linuxSecretTool(spawn3);
   }
   return fileBackend(dir);
 }
@@ -180,10 +180,10 @@ async function withLock(dir, fn, opts = {}) {
   }
 }
 
-// packages/skill-cli/src/cli.ts
+// src/cli.ts
 import { readFileSync as readFileSync3 } from "node:fs";
 
-// node_modules/zod-to-json-schema/dist/esm/Options.js
+// ../../node_modules/zod-to-json-schema/dist/esm/Options.js
 var ignoreOverride = Symbol("Let zodToJsonSchema decide on which parser to use");
 var defaultOptions = {
   name: void 0,
@@ -217,7 +217,7 @@ var getDefaultOptions = (options) => typeof options === "string" ? {
   ...options
 };
 
-// node_modules/zod-to-json-schema/dist/esm/Refs.js
+// ../../node_modules/zod-to-json-schema/dist/esm/Refs.js
 var getRefs = (options) => {
   const _options = getDefaultOptions(options);
   const currentPath = _options.name !== void 0 ? [..._options.basePath, _options.definitionPath, _options.name] : _options.basePath;
@@ -238,7 +238,7 @@ var getRefs = (options) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/errorMessages.js
+// ../../node_modules/zod-to-json-schema/dist/esm/errorMessages.js
 function addErrorMessage(res, key, errorMessage, refs) {
   if (!refs?.errorMessages)
     return;
@@ -254,7 +254,7 @@ function setResponseValueAndErrors(res, key, value, errorMessage, refs) {
   addErrorMessage(res, key, errorMessage, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
+// ../../node_modules/zod-to-json-schema/dist/esm/getRelativePath.js
 var getRelativePath = (pathA, pathB) => {
   let i = 0;
   for (; i < pathA.length && i < pathB.length; i++) {
@@ -264,7 +264,7 @@ var getRelativePath = (pathA, pathB) => {
   return [(pathA.length - i).toString(), ...pathB.slice(i)].join("/");
 };
 
-// node_modules/zod/v3/external.js
+// ../../node_modules/zod/v3/external.js
 var external_exports = {};
 __export(external_exports, {
   BRAND: () => BRAND,
@@ -376,7 +376,7 @@ __export(external_exports, {
   void: () => voidType
 });
 
-// node_modules/zod/v3/helpers/util.js
+// ../../node_modules/zod/v3/helpers/util.js
 var util;
 (function(util2) {
   util2.assertEqual = (_) => {
@@ -510,7 +510,7 @@ var getParsedType = (data) => {
   }
 };
 
-// node_modules/zod/v3/ZodError.js
+// ../../node_modules/zod/v3/ZodError.js
 var ZodIssueCode = util.arrayToEnum([
   "invalid_type",
   "invalid_literal",
@@ -628,7 +628,7 @@ ZodError.create = (issues) => {
   return error;
 };
 
-// node_modules/zod/v3/locales/en.js
+// ../../node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
   let message;
   switch (issue.code) {
@@ -731,7 +731,7 @@ var errorMap = (issue, _ctx) => {
 };
 var en_default = errorMap;
 
-// node_modules/zod/v3/errors.js
+// ../../node_modules/zod/v3/errors.js
 var overrideErrorMap = en_default;
 function setErrorMap(map) {
   overrideErrorMap = map;
@@ -740,7 +740,7 @@ function getErrorMap() {
   return overrideErrorMap;
 }
 
-// node_modules/zod/v3/helpers/parseUtil.js
+// ../../node_modules/zod/v3/helpers/parseUtil.js
 var makeIssue = (params) => {
   const { data, path: path2, errorMaps, issueData } = params;
   const fullPath = [...path2, ...issueData.path || []];
@@ -850,14 +850,14 @@ var isDirty = (x) => x.status === "dirty";
 var isValid = (x) => x.status === "valid";
 var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 
-// node_modules/zod/v3/helpers/errorUtil.js
+// ../../node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
   errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
   errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
 })(errorUtil || (errorUtil = {}));
 
-// node_modules/zod/v3/types.js
+// ../../node_modules/zod/v3/types.js
 var ParseInputLazyPath = class {
   constructor(parent, value, path2, key) {
     this._cachedPath = [];
@@ -4305,7 +4305,7 @@ var coerce = {
 };
 var NEVER = INVALID;
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/any.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/any.js
 function parseAnyDef(refs) {
   if (refs.target !== "openAi") {
     return {};
@@ -4321,7 +4321,7 @@ function parseAnyDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/array.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/array.js
 function parseArrayDef(def, refs) {
   const res = {
     type: "array"
@@ -4345,7 +4345,7 @@ function parseArrayDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/bigint.js
 function parseBigintDef(def, refs) {
   const res = {
     type: "integer",
@@ -4391,24 +4391,24 @@ function parseBigintDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/boolean.js
 function parseBooleanDef() {
   return {
     type: "boolean"
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/branded.js
 function parseBrandedDef(_def, refs) {
   return parseDef(_def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/catch.js
 var parseCatchDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/date.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/date.js
 function parseDateDef(def, refs, overrideDateStrategy) {
   const strategy = overrideDateStrategy ?? refs.dateStrategy;
   if (Array.isArray(strategy)) {
@@ -4467,7 +4467,7 @@ var integerDateParser = (def, refs) => {
   return res;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/default.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/default.js
 function parseDefaultDef(_def, refs) {
   return {
     ...parseDef(_def.innerType._def, refs),
@@ -4475,12 +4475,12 @@ function parseDefaultDef(_def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/effects.js
 function parseEffectsDef(_def, refs) {
   return refs.effectStrategy === "input" ? parseDef(_def.schema._def, refs) : parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/enum.js
 function parseEnumDef(def) {
   return {
     type: "string",
@@ -4488,7 +4488,7 @@ function parseEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/intersection.js
 var isJsonSchema7AllOfType = (type) => {
   if ("type" in type && type.type === "string")
     return false;
@@ -4530,7 +4530,7 @@ function parseIntersectionDef(def, refs) {
   } : void 0;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/literal.js
 function parseLiteralDef(def, refs) {
   const parsedType = typeof def.value;
   if (parsedType !== "bigint" && parsedType !== "number" && parsedType !== "boolean" && parsedType !== "string") {
@@ -4550,7 +4550,7 @@ function parseLiteralDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/string.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/string.js
 var emojiRegex2 = void 0;
 var zodPatterns = {
   /**
@@ -4875,7 +4875,7 @@ function stringifyRegExpWithFlags(regex, refs) {
   return pattern;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/record.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/record.js
 function parseRecordDef(def, refs) {
   if (refs.target === "openAi") {
     console.warn("Warning: OpenAI may not support records in schemas! Try an array of key-value pairs instead.");
@@ -4927,7 +4927,7 @@ function parseRecordDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/map.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/map.js
 function parseMapDef(def, refs) {
   if (refs.mapStrategy === "record") {
     return parseRecordDef(def, refs);
@@ -4952,7 +4952,7 @@ function parseMapDef(def, refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nativeEnum.js
 function parseNativeEnumDef(def) {
   const object = def.values;
   const actualKeys = Object.keys(def.values).filter((key) => {
@@ -4966,7 +4966,7 @@ function parseNativeEnumDef(def) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/never.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/never.js
 function parseNeverDef(refs) {
   return refs.target === "openAi" ? void 0 : {
     not: parseAnyDef({
@@ -4976,7 +4976,7 @@ function parseNeverDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/null.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/null.js
 function parseNullDef(refs) {
   return refs.target === "openApi3" ? {
     enum: ["null"],
@@ -4986,7 +4986,7 @@ function parseNullDef(refs) {
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/union.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/union.js
 var primitiveMappings = {
   ZodString: "string",
   ZodNumber: "number",
@@ -5054,7 +5054,7 @@ var asAnyOf = (def, refs) => {
   return anyOf.length ? { anyOf } : void 0;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/nullable.js
 function parseNullableDef(def, refs) {
   if (["ZodString", "ZodNumber", "ZodBigInt", "ZodBoolean", "ZodNull"].includes(def.innerType._def.typeName) && (!def.innerType._def.checks || !def.innerType._def.checks.length)) {
     if (refs.target === "openApi3") {
@@ -5086,7 +5086,7 @@ function parseNullableDef(def, refs) {
   return base && { anyOf: [base, { type: "null" }] };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/number.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/number.js
 function parseNumberDef(def, refs) {
   const res = {
     type: "number"
@@ -5135,7 +5135,7 @@ function parseNumberDef(def, refs) {
   return res;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/object.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/object.js
 function parseObjectDef(def, refs) {
   const forceOptionalIntoNullable = refs.target === "openAi";
   const result = {
@@ -5205,7 +5205,7 @@ function safeIsOptional(schema) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/optional.js
 var parseOptionalDef = (def, refs) => {
   if (refs.currentPath.toString() === refs.propertyPath?.toString()) {
     return parseDef(def.innerType._def, refs);
@@ -5224,7 +5224,7 @@ var parseOptionalDef = (def, refs) => {
   } : parseAnyDef(refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/pipeline.js
 var parsePipelineDef = (def, refs) => {
   if (refs.pipeStrategy === "input") {
     return parseDef(def.in._def, refs);
@@ -5244,12 +5244,12 @@ var parsePipelineDef = (def, refs) => {
   };
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/promise.js
 function parsePromiseDef(def, refs) {
   return parseDef(def.type._def, refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/set.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/set.js
 function parseSetDef(def, refs) {
   const items = parseDef(def.valueType._def, {
     ...refs,
@@ -5269,7 +5269,7 @@ function parseSetDef(def, refs) {
   return schema;
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/tuple.js
 function parseTupleDef(def, refs) {
   if (def.rest) {
     return {
@@ -5297,24 +5297,24 @@ function parseTupleDef(def, refs) {
   }
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/undefined.js
 function parseUndefinedDef(refs) {
   return {
     not: parseAnyDef(refs)
   };
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/unknown.js
 function parseUnknownDef(refs) {
   return parseAnyDef(refs);
 }
 
-// node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parsers/readonly.js
 var parseReadonlyDef = (def, refs) => {
   return parseDef(def.innerType._def, refs);
 };
 
-// node_modules/zod-to-json-schema/dist/esm/selectParser.js
+// ../../node_modules/zod-to-json-schema/dist/esm/selectParser.js
 var selectParser = (def, typeName, refs) => {
   switch (typeName) {
     case ZodFirstPartyTypeKind.ZodString:
@@ -5390,7 +5390,7 @@ var selectParser = (def, typeName, refs) => {
   }
 };
 
-// node_modules/zod-to-json-schema/dist/esm/parseDef.js
+// ../../node_modules/zod-to-json-schema/dist/esm/parseDef.js
 function parseDef(def, refs, forceResolution = false) {
   const seenItem = refs.seen.get(def);
   if (refs.override) {
@@ -5446,7 +5446,7 @@ var addMeta = (def, refs, jsonSchema) => {
   return jsonSchema;
 };
 
-// node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
+// ../../node_modules/zod-to-json-schema/dist/esm/zodToJsonSchema.js
 var zodToJsonSchema = (schema, options) => {
   const refs = getRefs(options);
   let definitions = typeof options === "object" && options.definitions ? Object.entries(options.definitions).reduce((acc, [name2, schema2]) => ({
@@ -5508,8 +5508,8 @@ var zodToJsonSchema = (schema, options) => {
   return combined;
 };
 
-// packages/skill-cli/src/argv.ts
-var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew", "wallet"]);
+// src/argv.ts
+var BOOLEAN_FLAGS = /* @__PURE__ */ new Set(["yes", "no-browser", "api-key", "pretty", "help", "version", "follow", "failed", "show-response", "renew", "wallet", "check", "rollback"]);
 function parseArgv(argv) {
   const positionals = [];
   const flags = {};
@@ -5552,7 +5552,7 @@ function flagString(flags, name) {
   return typeof v === "string" ? v : void 0;
 }
 
-// packages/mcp-tools/dist/lib/api-client.js
+// ../mcp-tools/dist/lib/api-client.js
 import { createHash } from "node:crypto";
 import { readFileSync as readFileSync2 } from "node:fs";
 function readPackageVersion() {
@@ -5813,13 +5813,13 @@ var ApiClient = class _ApiClient {
       });
     }
   }
-  static parse(text) {
-    if (!text.length)
+  static parse(text2) {
+    if (!text2.length)
       return void 0;
     try {
-      return JSON.parse(text);
+      return JSON.parse(text2);
     } catch {
-      return text;
+      return text2;
     }
   }
   errorFor(res, parsed, usingBearer) {
@@ -5889,7 +5889,7 @@ var ApiClient = class _ApiClient {
   }
 };
 
-// packages/mcp-tools/dist/tools/types.js
+// ../mcp-tools/dist/tools/types.js
 function defineTool(def) {
   return def;
 }
@@ -5905,7 +5905,7 @@ function pickQuery(args, keys) {
 }
 var zBool = external_exports.union([external_exports.boolean(), external_exports.enum(["true", "false", "1", "0"])]).transform((v) => v === true || v === "true" || v === "1");
 
-// packages/mcp-tools/dist/tools/shared.js
+// ../mcp-tools/dist/tools/shared.js
 var isoDateTime = external_exports.string().describe("ISO-8601 date-time, e.g. 2026-06-27T00:00:00Z");
 var UTC_NOTE = " All timestamps are UTC (ISO-8601). Before showing any date/time to the user, ask which timezone they want it displayed in (the data is UTC by default) and convert accordingly.";
 var paginationShape = {
@@ -5919,7 +5919,7 @@ var dateRangeShape = {
 var OAUTH_SECRET_OWNER_NOTE = " OWNER-ONLY OVER OAUTH: with an OAuth/MCP connection, revealing or creating an API key works only while the connected user is the workspace OWNER, checked live on every call (a demotion after connecting takes effect at once); any other role gets 403 OAUTH_SECRET_REQUIRES_OWNER \u2014 tell the user only the workspace owner can do it. Every such reveal/creation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). A classic ps_ API key is not affected by this rule.";
 var OAUTH_SECRET_AUDIT_NOTE = " AUDITED OVER OAUTH: with an OAuth/MCP connection the secret is returned to every role the tool allows (same rule as the dashboard), and each creation/rotation is recorded in the workspace's audit log (who, which app, what, when, IP \u2014 never the value). If that record cannot be written, a creation still succeeds but `secret` comes back null with secretWithheld: true and secretWithheldCode OAUTH_SECRET_AUDIT_UNAVAILABLE (rotate to get a new one), and a rotation is refused with 500 OAUTH_SECRET_AUDIT_UNAVAILABLE.";
 
-// packages/mcp-tools/dist/tools/messages.js
+// ../mcp-tools/dist/tools/messages.js
 var AUDIO_DATA_URI_REFUSED_CODE = "MCP_AUDIO_URL_REQUIRED";
 var AUDIO_MEDIA_TYPES = /* @__PURE__ */ new Set(["audio", "voice"]);
 function assertAudioMediaIsUrl(args) {
@@ -5961,7 +5961,7 @@ var messagesSend = defineTool({
     openWorldHint: true
   },
   countsAsSend: true,
-  description: 'Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType, no templateId/text). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers \u2014 use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio \u2014 a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 ' + AUDIO_DATA_URI_REFUSED_CODE + ' before sending. To send a file the user attached, upload it first with media_upload and pass `media: { id: "up_\u2026" }` (works for every mediaType, audio included; mediaType defaults to the upload\'s type; 404 MEDIA_NOT_FOUND once the upload expired after 24 h). Number-scoped API key required.',
+  description: 'Send a WhatsApp message via POST /v1/messages/send. Provide exactly one destination (destinationNumber, groupId, or newsletterId) and exactly one send mode: templateId (approved template), text (free-form), or direct media (media + mediaType + optional caption, no templateId/text; use caption, not text, to put a caption under the image/video/document). mediaType "audio" arrives as an audio FILE on official (Meta Cloud API) numbers and as a voice note (PTT) on unofficial numbers. mediaType "voice" arrives as a voice note (PTT) on all numbers \u2014 use it for voice messages. For audio and voice, `media` MUST be a public http(s) URL to a real audio file: never generate or fabricate base64 audio \u2014 a data URI with mediaType audio/voice (or any data:audio/* media) is refused with 400 ' + AUDIO_DATA_URI_REFUSED_CODE + ' before sending. To send a file the user attached, upload it first with media_upload and pass `media: { id: "up_\u2026" }` (works for every mediaType, audio included; mediaType defaults to the upload\'s type; 404 MEDIA_NOT_FOUND once the upload expired after 24 h). Number-scoped API key required.',
   inputSchema: {
     templateId: external_exports.string().optional().describe("Template id or name (mutually exclusive with text)"),
     text: external_exports.string().optional().describe("Free-form message text (mutually exclusive with templateId)"),
@@ -5977,6 +5977,7 @@ var messagesSend = defineTool({
     ]).optional().describe('Media as a public http(s) URL, a base64 data URI (e.g. data:image/png;base64,...) ONLY for a file the user actually attached, or `{ id: "up_\u2026" }` from media_upload (preferred for attached files; mediaType then defaults to the upload\'s type, and it works for audio/voice too). For mediaType `audio`/`voice` a string MUST be a public http(s) URL to a real audio file: data URIs are not accepted for audio or voice, and never generate or fabricate base64 audio. Works alongside a templateId, or standalone (direct media send) without templateId/text.'),
     mediaType: external_exports.enum(["image", "video", "document", "audio", "voice", "sticker"]).optional().describe("Media kind. `audio` = audio file on official (Meta) numbers, voice note on unofficial numbers; `voice` = voice note on all numbers. `audio` and `voice` are direct media sends only (no templateId), and `audio` takes no caption. `sticker` is a direct media send only (no templateId, no caption) and the file must be image/webp \u2014 static up to 100 KB, animated up to 500 KB."),
     mediaFilename: external_exports.string().optional().describe('File name the recipient sees for a DOCUMENT (e.g. "invoice-1234.pdf"), 1\u2013240 chars after trimming; `/` and `\\` become `_`. Valid on a direct media send with mediaType `document`, or on a templateId send whose approved template has a DOCUMENT header (with or without per-send media; if mediaType is given it must be `document`). Any other header type is rejected with 422 MEDIA_FILENAME_REQUIRES_DOCUMENT_HEADER.'),
+    caption: external_exports.string().min(1).max(1024).optional().describe("Caption for a direct media send (image, video or document), 1\u20131024 chars: shown under the media on the same message. Use `caption` \u2014 NOT `text` \u2014 with `media`/`mediaType`: `text` plus media is rejected with 400 (media and mediaType are not supported for free-form messages). Not supported for `audio` or `sticker`."),
     buttons: external_exports.array(buttonSchema).min(1).max(3).optional(),
     list: external_exports.object({
       buttonText: external_exports.string().max(20).describe("Label of the button that opens the list (max 20 chars)"),
@@ -6013,7 +6014,7 @@ var messagesSend = defineTool({
     header: external_exports.object({
       type: external_exports.enum(["text", "image", "video", "document"]),
       content: external_exports.string()
-    }).optional().describe("Free-form header (requires buttons)"),
+    }).optional().describe("Free-form header, the title above the message; without it none is shown on QR numbers. Needs buttons, list or carousel. With list or carousel only type `text`; a carousel on an official (Meta) number takes no header (422 CAROUSEL_HEADER_NOT_SUPPORTED)."),
     footer: external_exports.string().max(60).optional(),
     deliverAt: external_exports.string().optional().describe("Schedule send time (ISO-8601)"),
     deliverUntil: external_exports.string().optional().describe("Drop the message if not sent by this time (ISO-8601)"),
@@ -6423,7 +6424,7 @@ var messageTools = [
   serviceWindowGet
 ];
 
-// packages/mcp-tools/dist/tools/stories.js
+// ../mcp-tools/dist/tools/stories.js
 var STORY_FONTS = [
   "system",
   "system_text",
@@ -6494,7 +6495,7 @@ var storyDelete = defineTool({
 });
 var storyTools = [storiesSend, storyGet, storyDelete];
 
-// packages/mcp-tools/dist/tools/labels.js
+// ../mcp-tools/dist/tools/labels.js
 var numberIdField = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) or legacy instance id \u2014 the {numberId} path segment");
 var labelIdField = external_exports.string().min(1).max(128).describe("Label id, scoped to this number (from labels_list)");
 var labelNameField = external_exports.string().min(1).max(100).describe("Label name (1\u2013100 chars, trimmed)");
@@ -6705,7 +6706,7 @@ var labelTools = [
   labelsMessageDetach
 ];
 
-// packages/mcp-tools/dist/tools/conversations.js
+// ../mcp-tools/dist/tools/conversations.js
 var conversationsList = defineTool({
   name: "conversations_list",
   annotations: {
@@ -6766,7 +6767,7 @@ var conversationsUpdate = defineTool({
 });
 var conversationTools = [conversationsList, conversationsUpdate];
 
-// packages/mcp-tools/dist/tools/referrals.js
+// ../mcp-tools/dist/tools/referrals.js
 var AD_NAMES_NOTE = " Ad NAMES: rows also carry `adName`, `adsetName`, `campaignName`, `adsetId`, `campaignId` and `namesResolvedAt`, resolved from Meta's Marketing API and cached \u2014 nested inside `referral` on referrals_list, top-level on each `ads[]` entry of referrals_summary, so a name read at the wrong level looks absent when it is not. When a name is FILLED, use it \u2014 name the campaign in your answer instead of the raw id. When it is null, never invent or guess a campaign name: refer to the ad by `sourceId`, or by the `headline`/`sourceUrl` Meta sends with the click. `namesResolvedAt` is what tells you WHY a name is missing, and its three states need different answers: (a) null = we NEVER RESOLVED this ad \u2014 normally the advertiser has not shared their ad account with Pilot Status yet (or the click just arrived); the fix is for them to add the Pilot Status business PORTFOLIO as a partner with `ads_read` ('view performance') on that ad account in Meta Business Manager, after which the names fill in on their own; (b) set WITH names = resolved, and those names are a SNAPSHOT taken at that instant; (c) set WITHOUT names = we DID ask and Meta returned nothing \u2014 the ad was DELETED, or the grant is still missing or was revoked; do not report this as 'not resolved yet' and do not promise it will resolve, say the ad is unreachable and suggest checking whether it still exists. `sourceId` remains the OPAQUE but STABLE identity of the ad: names are EDITABLE in Meta and can differ between two calls, so never group, key or match ads by name, and never treat a renamed campaign as a new one.";
 var referralsList = defineTool({
   name: "referrals_list",
@@ -6843,7 +6844,7 @@ var referralTools = [
   referralLinkUpdate
 ];
 
-// packages/mcp-tools/dist/tools/leads.js
+// ../mcp-tools/dist/tools/leads.js
 var LEAD_FIELDS_NOTE = " Each lead carries `id`, `pageName`, `formId`/`formName`, `adId`, `adName`, `adsetName`, `campaignName`, `platform` ('fb' = Facebook, 'ig' = Instagram, or null), `isOrganic`, `createdAt` (when the person submitted the form on Meta, not when we stored it), `fullName`, `email`, `phone` (as the person typed it), `fields` (every answer as {key, label, values}), `consentGiven`, `conversationId` (the WhatsApp conversation with this person, when one exists), `autoSendStatus` ('none'|'pending'|'sent'|'skipped'|'failed') with `autoSendReason`, and `redacted`. CONSENT: `consentGiven` has three states and they mean different things: true = the person ticked the WhatsApp consent checkbox; false = they explicitly left it unticked; null = UNKNOWN (the form has no consent checkbox configured, or it was not answered) \u2014 never report null as a refusal nor as consent. AD NAMES: `adName`, `adsetName` and `campaignName` are resolved from Meta and may be null (organic lead, ad account not shared with Pilot Status, or not resolved yet). When a name is null, never invent or guess a campaign name: refer to the ad by `adId`. PRIVACY: a redacted lead (redacted:true, e.g. a RELAY_ONLY number) still exists and still counts, but `fullName`, `email` and `phone` come back null and `fields` empty \u2014 say the personal data is unavailable instead of describing the form as blank.";
 var leadsList = defineTool({
   name: "leads_list",
@@ -6890,7 +6891,7 @@ var leadsGet = defineTool({
 });
 var leadTools = [leadsList, leadsGet];
 
-// packages/mcp-tools/dist/tools/ads.js
+// ../mcp-tools/dist/tools/ads.js
 var CONFIG_AUTH_NOTE = " Needs the `integrations:manage` permission (workspace ADMIN or OWNER) \u2014 ANALYST and AGENT are refused.";
 var WRITE_NOTE = " This is a WRITE: it changes the workspace's configuration.";
 var LEAD_SCOPE_NOTE = " Scope: a credential bound to one WhatsApp number (number-scoped key, or a tenant credential with a number selector) only sees and acts on that number's Page links; an account-wide credential sees the whole workspace.";
@@ -7099,7 +7100,7 @@ var adsTools = [
   leadFormsUpdate
 ];
 
-// packages/mcp-tools/dist/tools/groups.js
+// ../mcp-tools/dist/tools/groups.js
 var groupIdParam = external_exports.string().min(1).describe("WhatsApp group JID ending in @g.us. For Meta Cloud API numbers this is the pseudo-JID <META_GROUP_ID>@g.us returned by GET /v1/groups and group webhooks.");
 var participantsParam = external_exports.array(external_exports.string().min(1)).min(1).describe("WhatsApp participants as phone numbers in E.164 digits");
 function groupPath(groupId, suffix = "") {
@@ -7253,6 +7254,57 @@ var groupPin = defineTool({
     body: { messageId: args.messageId, action: args.action }
   })
 });
+var groupUpdatePhoto = defineTool({
+  name: "group_update_photo",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Replace a WhatsApp group's photo via PUT /v1/groups/{groupId}/photo. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide image as a public http(s) URL or a data URI (data:image/jpeg;base64,... or data:image/png;base64,...), max 12,000,000 characters. Replaces the previous photo. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.",
+  inputSchema: {
+    groupId: groupIdParam,
+    image: external_exports.string().min(1).max(12e6).describe("Public http(s) URL or data URI (data:image/jpeg;base64,... or data:image/png;base64,...)")
+  },
+  handler: (client, args) => client.put(groupPath(args.groupId, "/photo"), {
+    body: { image: args.image }
+  })
+});
+var groupUpdateDescription = defineTool({
+  name: "group_update_description",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Replace a WhatsApp group's description via PUT /v1/groups/{groupId}/description. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide description with 1-512 characters after trimming; it replaces the previous description. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.",
+  inputSchema: {
+    groupId: groupIdParam,
+    description: external_exports.string().min(1).max(512).describe("New group description (1-512 characters)")
+  },
+  handler: (client, args) => client.put(groupPath(args.groupId, "/description"), {
+    body: { description: args.description }
+  })
+});
+var groupUpdateName = defineTool({
+  name: "group_update_name",
+  annotations: {
+    readOnlyHint: false,
+    destructiveHint: true,
+    idempotentHint: true,
+    openWorldHint: true
+  },
+  description: "Replace a WhatsApp group's name via PUT /v1/groups/{groupId}/name. Unofficial (QR Code) connections only; Meta Cloud API and other connection types answer 400 FEATURE_NOT_SUPPORTED. Provide name with 1-100 characters after trimming; it replaces the previous name. Returns { id } (the group JID). Requires `groups:manage`. Number-scoped API key required.",
+  inputSchema: {
+    groupId: groupIdParam,
+    name: external_exports.string().min(1).max(100).describe("New group name (1-100 characters)")
+  },
+  handler: (client, args) => client.put(groupPath(args.groupId, "/name"), {
+    body: { name: args.name }
+  })
+});
 var groupJoin = defineTool({
   name: "group_join",
   annotations: {
@@ -7364,6 +7416,9 @@ var groupTools = [
   groupParticipantsDemote,
   groupInvite,
   groupPin,
+  groupUpdatePhoto,
+  groupUpdateDescription,
+  groupUpdateName,
   groupJoin,
   communityCreate,
   communityGroupsAdd,
@@ -7371,7 +7426,7 @@ var groupTools = [
   newslettersList
 ];
 
-// packages/mcp-tools/dist/lib/confirm-token.js
+// ../mcp-tools/dist/lib/confirm-token.js
 import { createHash as createHash2, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 var CONFIRM_TOKEN_ARG = "confirm_token";
 var CONFIRM_TOKEN_TTL_SECONDS = 300;
@@ -7560,7 +7615,7 @@ function defineConfirmedTool(spec) {
   };
 }
 
-// packages/mcp-tools/dist/tools/numbers.js
+// ../mcp-tools/dist/tools/numbers.js
 var PAIRING_CODE_DELIVERY = "send the instructions and the validity first, then the code ALONE in a separate message with nothing else in it, so the person can copy it; if you can send only one message, put the code alone on the last line, in a code block.";
 var PAIRING_CODE_GUIDANCE = "Before requesting a pairing code, ask the person to open WhatsApp \u2192 Linked devices \u2192 Link a device \u2192 Link with phone number instead, and wait until they say they're ready ('pronto'). Then call numbers_pairing_code and relay the code immediately, with the seconds left (expiresInSeconds): " + PAIRING_CODE_DELIVERY + " Never request a new code while the person is typing one \u2014 each new code invalidates the previous.";
 var NUMBER_PII_MODES = ["RELAY_ONLY", "STORE_X_DAYS", "STORE_INDEFINITE"];
@@ -8222,7 +8277,7 @@ var numberTools = [
   numbersConnectAbandon
 ];
 
-// packages/mcp-tools/dist/tools/templates.js
+// ../mcp-tools/dist/tools/templates.js
 var examplesField = external_exports.record(external_exports.string()).describe('Required. Example values keyed by variable name \u2014 one non-empty example per `{{var}}` used anywhere in the body/header/buttons (e.g. { "name": "Alice", "1": "https://ex.co/x" }). Pass {} only when the body has no variables. The API rejects (TEMPLATE_EXAMPLES_REQUIRED) if any variable is missing an example.');
 var BODY_MATRIX = "Template body \u2014 plain text with {{name}} variables, or the full template JSON supporting: header (TEXT, or media IMAGE/VIDEO/DOCUMENT \u2014 media is accepted ONLY as a URL via header.url; base64 is NOT supported through MCP, it is exclusive to the REST API), body text with {{name}} variables, footer, and buttons of type QUICK_REPLY, URL (static or dynamic with a {{1}} suffix), PHONE_NUMBER and COPY_CODE (up to 10 buttons total; at most 2 URL and 1 PHONE_NUMBER; on a QR (non-Meta) number at most ONE copy button per template \u2014 PAYMENT_REQUEST (Pix) or COPY_CODE, not both (TEMPLATE_QR_SINGLE_COPY_BUTTON)). An `examples` object is required, with one example per variable.";
 var templatesList = defineTool({
@@ -8359,7 +8414,7 @@ var templateTools = [
   templatesDelete
 ];
 
-// packages/mcp-tools/dist/tools/flows.js
+// ../mcp-tools/dist/tools/flows.js
 var FLOW_CATEGORIES = [
   "SIGN_UP",
   "SIGN_IN",
@@ -8671,7 +8726,7 @@ var flowTools = [
   flowsMetaSync
 ];
 
-// packages/mcp-tools/dist/tools/branding.js
+// ../mcp-tools/dist/tools/branding.js
 var hexColor3 = external_exports.string().regex(/^#[0-9a-fA-F]{6}$/, "must be a #RRGGBB hex color");
 var httpsUrl2 = external_exports.string().url().max(2048).refine((u) => u.startsWith("https://"), "must be an https URL");
 var brandingGet = defineTool({
@@ -8709,7 +8764,7 @@ var brandingUpsert = defineTool({
 });
 var brandingTools = [brandingGet, brandingUpsert];
 
-// packages/mcp-tools/dist/tools/analytics.js
+// ../mcp-tools/dist/tools/analytics.js
 var analyticsDashboard = defineTool({
   name: "analytics_dashboard",
   annotations: {
@@ -8729,7 +8784,7 @@ var analyticsDashboard = defineTool({
 });
 var analyticsTools = [analyticsDashboard];
 
-// packages/mcp-tools/dist/tools/api-keys.js
+// ../mcp-tools/dist/tools/api-keys.js
 var ZERO_DOWNTIME_NOTE = " The previous key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named workspace key (ps_workspace_, workspaces_api_keys_create) or use an account key, switch the integration to it, then revoke the old one (workspaces_api_keys_revoke).";
 var NUMBER_ZERO_DOWNTIME_NOTE = " The previous default key stops working IMMEDIATELY. For a rotation WITHOUT downtime do not regenerate: create a named number key (number_api_key_create), switch the integration to it, then revoke the old one (number_api_key_revoke) or regenerate the default.";
 var apiKeysList = defineTool({
@@ -8852,7 +8907,7 @@ var apiKeyTools = [
   numberApiKeyRevoke
 ];
 
-// packages/mcp-tools/dist/tools/subscription.js
+// ../mcp-tools/dist/tools/subscription.js
 var subscriptionGet = defineTool({
   name: "subscription_get",
   annotations: {
@@ -9121,7 +9176,7 @@ var subscriptionTools = [
   subscriptionReactivate
 ];
 
-// packages/mcp-tools/dist/tools/media.js
+// ../mcp-tools/dist/tools/media.js
 var MCP_UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 var MCP_UPLOAD_TOO_LARGE_CODE = "MEDIA_TOO_LARGE";
 function decodedBase64Length(data) {
@@ -9188,7 +9243,7 @@ var mediaUpload = defineTool({
 });
 var mediaTools = [mediaGet, mediaUpload];
 
-// packages/mcp-tools/dist/tools/billing.js
+// ../mcp-tools/dist/tools/billing.js
 function presentFields(args, keys) {
   const body = {};
   for (const key of keys) {
@@ -9360,7 +9415,7 @@ var billingTools = [
   billingSummaryGet
 ];
 
-// packages/mcp-tools/dist/tools/webhooks.js
+// ../mcp-tools/dist/tools/webhooks.js
 var LEAD_RECEIVED_WILDCARD_NOTE = ' `lead.received` (Meta Lead Ads leads, with the person\'s name, e-mail and phone) is included in "*"; listing it by name also works.';
 var MESSAGE_CHANGE_EVENTS_NOTE = " Changes to a RECEIVED message: message.reaction (data.emoji, null = reaction removed), message.edited (data.text = the new text) and message.deleted (deleted for everyone), each with data.originalMessageId; on official (Meta) numbers message.edited/message.deleted only fire for numbers in coexistence (WhatsApp Business app). In a group they also carry the author as data.participantId (opaque, stable), data.participantPhone and data.participantName (each optional), the same participantId message.group carries. Every message event also carries data.participantId (the contact's opaque id, bare digits) when known; a `from` of the form `<id>@lid` is deprecated \u2014 key contacts by participantId instead.";
 var SECRET_RECOVERY_NOTE = "it is shown only once, in the webhooks_create response; if it was lost (or the webhook predates 2026-09-15 and has hasSecret=false), webhooks_rotate_secret mints a new one.";
@@ -9567,7 +9622,7 @@ var webhookTools = [
   webhooksRedeliver
 ];
 
-// packages/mcp-tools/dist/tools/calls.js
+// ../mcp-tools/dist/tools/calls.js
 var callIdArg = external_exports.string().min(1).describe("Call id \u2014 the Pilot Status id (call_...) OR the provider call id (Meta wacid... or the QR Code connection's call id)");
 var callInitiate = defineTool({
   name: "call_initiate",
@@ -9783,7 +9838,7 @@ var callTools = [
   callPermissionRequest
 ];
 
-// packages/mcp-tools/dist/tools/chatwoot.js
+// ../mcp-tools/dist/tools/chatwoot.js
 var channelMode = external_exports.enum(["auto", "api", "native"]).describe("Channel preference: auto (default \u2014 always the API mirror inbox, Model A; an integration already on the native inbox keeps it), api (force the mirror inbox), native (Model B: the whatsapp_cloud inbox when eligible; needs a self-hosted Chatwoot with FRONTEND_URL and WHATSAPP_CLOUD_BASE_URL set \u2014 Chatwoot Cloud is not supported)");
 var chatwootGet = defineTool({
   name: "chatwoot_get",
@@ -9945,7 +10000,7 @@ var chatwootTools = [
   chatwootHistoryReplayCancel
 ];
 
-// packages/mcp-tools/dist/tools/pricing.js
+// ../mcp-tools/dist/tools/pricing.js
 var metaPricingGet = defineTool({
   name: "meta_pricing_get",
   annotations: {
@@ -9967,7 +10022,7 @@ var metaPricingGet = defineTool({
 });
 var pricingTools = [metaPricingGet];
 
-// packages/mcp-tools/dist/tools/workspace.js
+// ../mcp-tools/dist/tools/workspace.js
 var assignableRole = external_exports.enum(["ADMIN", "AGENT", "ANALYST"]).describe("Workspace role. OWNER is deliberately absent: becoming owner is an ownership transfer, which only a human dashboard session can do");
 var allowedNumberIds = external_exports.array(external_exports.string().min(1)).optional().describe("WhatsApp number ids this member may act on. EMPTY or omitted = ALL numbers of the workspace (not none). An ADMIN limited here administers only these numbers");
 var limitApiKeyAction = external_exports.enum(["revoke", "keep"]).optional().describe("Only when limiting an ADMIN answers 409 `MEMBER_HAS_API_KEYS`: what to do with the workspace API keys they created, which reach EVERY number. Ask the user; never choose for them");
@@ -10301,7 +10356,7 @@ var workspaceTools = [
   workspaceTransferOwnership
 ];
 
-// packages/mcp-tools/dist/tools/phone-lines.js
+// ../mcp-tools/dist/tools/phone-lines.js
 import { randomUUID } from "node:crypto";
 var VERIFICATION_PATH = "/v1/phone-lines/verification";
 var VERIFICATION_NOTE = " Tenant-scoped credential only; OWNER only (phone_lines:verify_holder). Returns the verification state: `status` NONE | PENDING_CONTACT | NEEDS_DOCUMENT | IN_REVIEW | APPROVED | REJECTED, `canPurchase` (true on APPROVED or IN_REVIEW \u2014 a line can be bought), and `verification` (null on NONE; document number and contacts MASKED; channels in UPPERCASE: EMAIL/WHATSAPP).";
@@ -10671,7 +10726,7 @@ var phoneLineTools = [
   billingRetry
 ];
 
-// packages/mcp-tools/dist/tools/workspace-webhooks.js
+// ../mcp-tools/dist/tools/workspace-webhooks.js
 var WEBHOOKS_PATH = "/v1/workspace/webhooks";
 var WEBHOOK_NOTE = " Tenant-scoped credential only; phone_lines:webhooks (ADMIN or OWNER)." + UTC_NOTE;
 var NOT_FOUND_NOTE = " Another workspace's webhook is 404 WEBHOOK_NOT_FOUND, the same as an unknown id.";
@@ -10856,7 +10911,7 @@ var workspaceWebhookTools = [
   webhookRotateBearer
 ];
 
-// packages/mcp-tools/dist/tools/workspaces.js
+// ../mcp-tools/dist/tools/workspaces.js
 var ACCOUNT_NOTE = " ACCOUNT KEY ONLY: works only when this connection authenticates with a ps_account_ key (x-api-key). An OAuth/connector token, a workspace key or a number key gets 403 ACCOUNT_KEY_REQUIRED \u2014 tell the user to create an account key in Profile \u2192 API instead of retrying." + UTC_NOTE;
 var SECRET_NOTE = " \u26A0\uFE0F The raw `key` is returned ONLY in this response: show it to the user ONCE, telling them to store it now \u2014 it is a live credential for the whole workspace. Never repeat it later in the conversation nor write it into a log.";
 var workspaceIdSchema = external_exports.string().min(1).describe("Workspace id (from workspaces_list)");
@@ -10984,7 +11039,7 @@ var workspacesTools = [
   workspaceSharedCardUnlink
 ];
 
-// packages/mcp-tools/dist/tools/docs.js
+// ../mcp-tools/dist/tools/docs.js
 var DOCS_SEARCH_MIN_LIMIT = 1;
 var DOCS_SEARCH_MAX_LIMIT = 20;
 var DOCS_SEARCH_DEFAULT_LIMIT = 5;
@@ -11020,7 +11075,7 @@ var docsSearch = defineTool({
 });
 var docsTools = [docsSearch];
 
-// packages/mcp-tools/dist/tools/chats.js
+// ../mcp-tools/dist/tools/chats.js
 var numberIdField2 = external_exports.string().min(1).describe("WhatsApp number id (from numbers_list) that owns the chat");
 var phoneField = external_exports.string().min(1).describe("The contact: a phone in E.164 (the leading + is optional), e.g. +5511999998888, or the contact's participantId (bare digits, e.g. 12345678901234) when the phone is unknown. `<id>@lid` is still accepted but deprecated.");
 var jidField2 = external_exports.string().min(1).describe("The chat: an E.164 phone, the contact's participantId (bare digits, e.g. 12345678901234), or a full jid ending in @s.whatsapp.net or @g.us (group). `<id>@lid` is still accepted but deprecated.");
@@ -11130,7 +11185,7 @@ var chatTools = [
   chatsUnarchive
 ];
 
-// packages/mcp-tools/dist/tools/embed.js
+// ../mcp-tools/dist/tools/embed.js
 var embedSessionsCreate = defineTool({
   name: "embed_sessions_create",
   annotations: {
@@ -11158,7 +11213,7 @@ var embedSessionsCreate = defineTool({
 });
 var embedTools = [embedSessionsCreate];
 
-// packages/mcp-tools/dist/generated/dashboard-map.js
+// ../mcp-tools/dist/generated/dashboard-map.js
 var DASHBOARD_MAP_JSON = `{
   "schema": 1,
   "version": "10ec6598baffb0bb",
@@ -23473,7 +23528,7 @@ var DASHBOARD_MAP_JSON = `{
 }
 `;
 
-// packages/mcp-tools/dist/tools/dashboard.js
+// ../mcp-tools/dist/tools/dashboard.js
 var DASHBOARD_MAP_URL = "https://pilotstatus.com.br/.well-known/pilot-status-dashboard-map.json";
 var DASHBOARD_LANGUAGES = ["pt", "en", "es"];
 var DASHBOARD_MAP_DEFAULT_LIMIT = 5;
@@ -23484,8 +23539,8 @@ function dashboardMap() {
   cached ??= JSON.parse(DASHBOARD_MAP_JSON);
   return cached;
 }
-function normalizeText(text) {
-  return text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+function normalizeText(text2) {
+  return text2.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 }
 function pathMatches(pattern, path2) {
   const p = pattern.split("/").filter(Boolean);
@@ -23543,8 +23598,8 @@ function labelText(labels, language) {
   return language ? labels[language] : DASHBOARD_LANGUAGES.map((l) => labels[l]).join(" ");
 }
 function hits(tokens, haystack) {
-  const text = ` ${normalizeText(haystack)} `;
-  return tokens.filter((t) => text.includes(t)).length;
+  const text2 = ` ${normalizeText(haystack)} `;
+  return tokens.filter((t) => text2.includes(t)).length;
 }
 function searchMap(map, query, opts = {}) {
   const tokens = [...new Set(normalizeText(query).split(" ").filter((t) => t.length >= 2))];
@@ -23627,7 +23682,7 @@ var dashboardMapTool = defineTool({
 });
 var dashboardTools = [dashboardMapTool];
 
-// packages/mcp-tools/dist/tools/index.js
+// ../mcp-tools/dist/tools/index.js
 var toolGroups = {
   messages: messageTools,
   stories: storyTools,
@@ -23661,7 +23716,7 @@ var toolGroups = {
 };
 var tools = Object.values(toolGroups).flat();
 
-// packages/mcp-tools/dist/agent-tools.js
+// ../mcp-tools/dist/agent-tools.js
 var toolsByName = new Map(tools.map((t) => [t.name, t]));
 function toOpenAiFunctionTool(tool) {
   const parameters = zodToJsonSchema(external_exports.object(tool.inputSchema), {
@@ -23679,7 +23734,7 @@ function toOpenAiFunctionTool(tool) {
 }
 var chatTools2 = tools.map(toOpenAiFunctionTool);
 
-// packages/mcp-tools/dist/agent-runtime.js
+// ../mcp-tools/dist/agent-runtime.js
 var NUMBER_SELECTOR_KEY = "whatsappNumberId";
 function noCredentialToolNames(list) {
   const names = /* @__PURE__ */ new Set();
@@ -23703,14 +23758,14 @@ var SPENDING_TOOL_NAMES = /* @__PURE__ */ new Set([
   "subscription_reactivate"
 ]);
 
-// packages/mcp-tools/dist/code-mode/declarations.js
+// ../mcp-tools/dist/code-mode/declarations.js
 var numberSelectorSchema = external_exports.string().min(1).optional();
 
-// packages/mcp-tools/dist/discovery/server-card.js
+// ../mcp-tools/dist/discovery/server-card.js
 var MCP_PUBLIC_ORIGIN = "https://mcp.pilotstatus.com.br";
 var MCP_PUBLIC_ENDPOINT = `${MCP_PUBLIC_ORIGIN}/mcp`;
 
-// packages/skill-cli/src/catalog.ts
+// src/catalog.ts
 var SEND_TOOLS = /* @__PURE__ */ new Set([
   "messages_send",
   "messages_forward",
@@ -23760,10 +23815,10 @@ function cliInputShape(tool) {
   return takesNumberSelector(tool) ? { ...shape, [NUMBER_SELECTOR_KEY]: numberSelectorSchema2 } : shape;
 }
 
-// packages/skill-cli/src/version.ts
-var CLI_VERSION = "0.12.0";
+// src/version.ts
+var CLI_VERSION = "0.13.0";
 
-// packages/skill-cli/src/http.ts
+// src/http.ts
 function clientMode(env = process.env) {
   const forced = env.PILOT_STATUS_CLIENT_MODE;
   if (forced === "skill" || forced === "terminal") return forced;
@@ -23812,10 +23867,10 @@ function createCliFetch(opts = {}) {
   });
 }
 
-// packages/skill-cli/src/mask.ts
+// src/mask.ts
 var PHONE_RUN = /\+?\d{8,}/g;
-function maskPhonesInText(text) {
-  return text.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
+function maskPhonesInText(text2) {
+  return text2.replace(PHONE_RUN, (run) => `***${run.slice(-4)}`);
 }
 function maskPhones(value) {
   if (typeof value === "string") return maskPhonesInText(value);
@@ -23828,7 +23883,7 @@ function maskPhones(value) {
   return value;
 }
 
-// packages/skill-cli/src/runner.ts
+// src/runner.ts
 var EXIT_OK = 0;
 var EXIT_ERROR = 1;
 var EXIT_USAGE = 2;
@@ -23961,10 +24016,10 @@ async function runRaw(method, path2, body, cfg, yes) {
   }
 }
 
-// packages/skill-cli/src/oauth.ts
+// src/oauth.ts
 import { createServer } from "node:http";
 
-// packages/skill-cli/src/pkce.ts
+// src/pkce.ts
 import { createHash as createHash3, randomBytes as randomBytes2 } from "node:crypto";
 function createPkcePair() {
   const verifier = randomBytes2(32).toString("base64url");
@@ -23977,7 +24032,7 @@ function createState() {
   return randomBytes2(16).toString("base64url");
 }
 
-// packages/design-system/src/tokens/brand.ts
+// ../design-system/src/tokens/brand.ts
 var brandColors = {
   background: "202 41% 7%",
   foreground: "200 16% 93%",
@@ -23993,7 +24048,7 @@ var brandRadius = "0.5rem";
 var brandFontStack = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 var brandLogoSvg = '<svg viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="badge" x1="64" y1="64" x2="960" y2="960" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#141D18"/><stop offset="0.6" stop-color="#0E1712"/><stop offset="1" stop-color="#0A130E"/></linearGradient><linearGradient id="plane" x1="324" y1="421" x2="688" y2="706" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#34D75E"/><stop offset="1" stop-color="#16A34A"/></linearGradient><radialGradient id="glow" cx="0.46" cy="0.30" r="0.85"><stop offset="0" stop-color="#22C55E" stop-opacity="0.12"/><stop offset="1" stop-color="#22C55E" stop-opacity="0"/></radialGradient></defs><rect x="64" y="64" width="896" height="896" rx="232" fill="url(#badge)"/><rect x="64" y="64" width="896" height="896" rx="232" fill="url(#glow)"/><rect x="65" y="65" width="894" height="894" rx="231" fill="none" stroke="#22C55E" stroke-opacity="0.16" stroke-width="2"/><g fill="#22C55E"><circle cx="350" cy="618" r="23" opacity="0.9"/><circle cx="288" cy="676" r="15" opacity="0.5"/><circle cx="240" cy="722" r="10" opacity="0.28"/></g><g transform="translate(548,492) rotate(-28) scale(16) translate(-12.5,-12)"><path d="M8.5,12 L23,12 L2,21 Z" fill="url(#plane)"/><path d="M2,3 L23,12 L8.5,12 Z" fill="#86EFAC"/></g></svg>';
 
-// packages/skill-cli/src/login-page.ts
+// src/login-page.ts
 var COPY = {
   pt: {
     htmlLang: "pt-BR",
@@ -24096,7 +24151,7 @@ function renderLoginPage(kind, acceptLanguage) {
   return `<!doctype html><html lang="${t.htmlLang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${escapeHtml(t.title[kind])} \xB7 Pilot Status CLI</title><style>${style(accent)}</style></head><body><main class="card"><div class="logo" aria-hidden="true">${brandLogoSvg}</div><p class="brand">Pilot Status CLI</p><div class="bar"></div><h1>${escapeHtml(t.title[kind])}</h1><p>${escapeHtml(t.body[kind])}</p>${details}</main>${script}</body></html>`;
 }
 
-// packages/skill-cli/src/oauth.ts
+// src/oauth.ts
 var CLI_SCOPES = [
   "messages:send",
   "messages:read",
@@ -24315,7 +24370,7 @@ async function login(input, deps) {
   }
 }
 
-// packages/skill-cli/src/session.ts
+// src/session.ts
 var DEFAULT_BASE_URL = "https://pilotstatus.com.br";
 var REFRESH_MARGIN_MS = 6e4;
 var AuthRequiredError = class extends Error {
@@ -24384,7 +24439,7 @@ var Session = class {
   }
 };
 
-// packages/skill-cli/src/chat-login.ts
+// src/chat-login.ts
 var CHAT_LOGIN_PATHS = {
   start: "/v1/auth/chat-login/start",
   verify: "/v1/auth/chat-login/verify",
@@ -24401,10 +24456,10 @@ async function post(deps, baseUrl, path2, body, apiKey) {
   if (apiKey) headers["x-api-key"] = apiKey;
   try {
     const res = await fetchImpl(`${baseUrl}${path2}`, { method: "POST", headers, body: body === void 0 ? void 0 : JSON.stringify(body) });
-    const text = await res.text();
+    const text2 = await res.text();
     let parsed = null;
     try {
-      parsed = text ? JSON.parse(text) : null;
+      parsed = text2 ? JSON.parse(text2) : null;
     } catch {
       parsed = { error: `Unexpected answer (HTTP ${res.status})` };
     }
@@ -24663,7 +24718,7 @@ async function cmdChatRenew(deps, flags) {
   return { exitCode, output: { profiles: renewed } };
 }
 
-// packages/skill-cli/src/cli.ts
+// src/cli.ts
 var HELP = `pilot-status ${CLI_VERSION} \u2014 the Pilot Status public API from the terminal or an AI agent.
 
 Auth
@@ -24740,6 +24795,14 @@ Shortcuts (same tools as \`run\`)
   pilot-status plan cancel-downgrade [--yes]
         cancel the scheduled plan change (subscription_plan_cancel_downgrade). Same confirmation.
 
+Update
+  pilot-status update [--check|--rollback]               update this install (npm global or Skill folder);
+        --check only reports; --rollback restores the previous version (Skill folder only).
+        These installs also update themselves after a command when a newer version exists.
+        npx and project installs are never changed: the CLI says what to run.
+  PILOT_STATUS_NO_AUTO_UPDATE=1                          only warn, never update by itself (also when CI is set)
+  PILOT_STATUS_NO_UPDATE_CHECK=1                         never look for a new version
+
 Destructive or paid actions, and SENDS to third parties (messages, templates, stories,
 groups, calls), print a PREVIEW and exit 3 without changing anything.
 Re-run with --yes only after the user explicitly confirms.
@@ -24751,11 +24814,11 @@ function print(deps, value, pretty) {
 }
 async function readJsonFlag(raw, deps) {
   if (raw === void 0) return { ok: true, value: void 0 };
-  let text = raw;
+  let text2 = raw;
   try {
-    if (raw === "-") text = await deps.readStdin();
-    else if (raw.startsWith("@")) text = readFileSync3(raw.slice(1), "utf8");
-    return { ok: true, value: JSON.parse(text) };
+    if (raw === "-") text2 = await deps.readStdin();
+    else if (raw.startsWith("@")) text2 = readFileSync3(raw.slice(1), "utf8");
+    return { ok: true, value: JSON.parse(text2) };
   } catch (err) {
     return { ok: false, error: `--json is not valid JSON: ${err.message}` };
   }
@@ -24988,14 +25051,14 @@ async function confirmServerTool(deps, entry, args, config, yes, texts) {
   try {
     const first = await entry.tool.handler(makeClient(config), args);
     if (first.status !== "CONFIRMATION_REQUIRED") return { exitCode: EXIT_OK, output: first };
-    const text = String(first.confirmation_text);
-    deps.say(`${text}
+    const text2 = String(first.confirmation_text);
+    deps.say(`${text2}
 ${texts.question} [y/N]`);
     const answer = await deps.askPaste();
     if (answer === null) {
       return {
         exitCode: EXIT_CONFIRM,
-        output: { status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, confirmation_text: text, next_step: texts.next }
+        output: { status: "CONFIRMATION_REQUIRED", tool: entry.name, preview: first.preview, confirmation_text: text2, next_step: texts.next }
       };
     }
     if (!/^\s*(y|yes)\s*$/i.test(answer)) {
@@ -25153,6 +25216,9 @@ async function runCli(argv, deps) {
       case "webhooks":
         result = await cmdWebhooks(deps, catalog, () => clientConfig(deps, session, flags), rest, flags);
         break;
+      case "update":
+        result = rest.length || flags.check && flags.rollback ? { exitCode: EXIT_USAGE, output: { error: "Usage: pilot-status update [--check|--rollback]" } } : await deps.selfUpdate(flags.check ? "check" : flags.rollback ? "rollback" : "apply");
+        break;
       default:
         result = { exitCode: EXIT_USAGE, output: { error: `Unknown command "${command}". Run \`pilot-status help\`.` } };
     }
@@ -25163,9 +25229,276 @@ async function runCli(argv, deps) {
   return result.exitCode;
 }
 
-// packages/skill-cli/src/update-check.ts
-import { mkdirSync as mkdirSync2, readFileSync as readFileSync4, writeFileSync as writeFileSync2 } from "node:fs";
-import { dirname } from "node:path";
+// src/self-update.ts
+import { accessSync, constants, existsSync as existsSync4, readFileSync as readFileSync7, rmSync as rmSync4 } from "node:fs";
+import { join as join5 } from "node:path";
+
+// src/install-kind.ts
+import { spawn, execFile } from "node:child_process";
+import { closeSync as closeSync2, existsSync as existsSync2, openSync as openSync2, readFileSync as readFileSync4, realpathSync } from "node:fs";
+import { homedir as homedir2 } from "node:os";
+import { basename, dirname, join as join2 } from "node:path";
+
+// src/npm-package.ts
+var NPM_PACKAGE_NAME = "@pilot-status/cli";
+
+// src/install-kind.ts
+var RELEASE_ZIP_URL = "https://github.com/oismaelash/pilot-status-skill/releases/latest/download/pilot-status-skill.zip";
+function packageName(dir) {
+  try {
+    return JSON.parse(readFileSync4(join2(dir, "package.json"), "utf8")).name;
+  } catch {
+    return void 0;
+  }
+}
+async function detectInstall(scriptPath, globalRoot) {
+  let script;
+  try {
+    script = realpathSync(scriptPath);
+  } catch {
+    return { kind: "unknown" };
+  }
+  const segments = script.split(/[\\/]/);
+  if (segments.includes("_npx")) return { kind: "npx" };
+  const dir = dirname(dirname(script));
+  if (segments.includes("node_modules")) {
+    const root = await globalRoot();
+    if (root === null) return { kind: "unknown" };
+    return dirname(dir) === join2(root, ...NPM_PACKAGE_NAME.split("/")) ? { kind: "npm-global", dir: dirname(dir) } : { kind: "npm-local" };
+  }
+  const isSkill = basename(script) === "pilot-status.mjs" && basename(dirname(script)) === "scripts" && basename(dir) === "pilot-status" && existsSync2(join2(dir, "SKILL.md"));
+  if (!isSkill || packageName(dirname(dir)) === NPM_PACKAGE_NAME) return { kind: "unknown" };
+  return { kind: "skill-dir", dir };
+}
+function manualInstruction(install2) {
+  switch (install2.kind) {
+    case "npx":
+      return `run it with: npx -y ${NPM_PACKAGE_NAME}@latest`;
+    case "npm-global":
+      return `npm i -g ${NPM_PACKAGE_NAME}@latest`;
+    case "npm-local":
+      return `in the project that installs it: npm i ${NPM_PACKAGE_NAME}@latest`;
+    case "skill-dir":
+      return `node "${join2(install2.dir, "scripts", "pilot-status.mjs")}" update (or unzip ${RELEASE_ZIP_URL} over "${dirname(install2.dir)}")`;
+    case "unknown":
+      return `reinstall it the way you installed it: npm i -g ${NPM_PACKAGE_NAME}@latest, or for the Skill unzip ${RELEASE_ZIP_URL} into your skills folder`;
+  }
+}
+function npmCommand(args, { platform, execPath }) {
+  if (platform !== "win32") return { cmd: "npm", args };
+  const script = join2(dirname(execPath), "node_modules", "npm", "bin", "npm-cli.js");
+  return existsSync2(script) ? { cmd: execPath, args: [script, ...args] } : { cmd: "cmd.exe", args: ["/d", "/s", "/c", "npm.cmd", ...args] };
+}
+function capture(cmd, args, env, timeoutMs, signal) {
+  return new Promise((resolve) => {
+    const child = execFile(
+      cmd,
+      args,
+      { cwd: homedir2(), env, timeout: timeoutMs, signal, windowsHide: true, encoding: "utf8" },
+      (err, stdout) => resolve(err ? null : stdout.trim())
+    );
+    child.stdin?.end();
+  });
+}
+async function npmGlobalRoot(npm, timeoutMs = 5e3) {
+  const { cmd, args } = npmCommand(["root", "-g"], npm);
+  const root = await capture(cmd, args, npm.env, timeoutMs);
+  try {
+    return root ? realpathSync(root) : null;
+  } catch {
+    return null;
+  }
+}
+function npmInstallGlobal(version, npm, waitMs, logFile) {
+  const { cmd, args } = npmCommand(["i", "-g", "--ignore-scripts", "--no-audit", "--no-fund", `${NPM_PACKAGE_NAME}@${version}`], npm);
+  const log = openSync2(logFile, "w", 384);
+  return new Promise((resolve) => {
+    const child = spawn(cmd, args, { cwd: homedir2(), env: npm.env, detached: true, stdio: ["ignore", log, log], windowsHide: true });
+    closeSync2(log);
+    const timer = setTimeout(() => {
+      child.unref();
+      resolve({ status: "running", pid: child.pid });
+    }, waitMs);
+    const done = (status) => {
+      clearTimeout(timer);
+      resolve({ status });
+    };
+    child.on("error", () => done("failed"));
+    child.on("exit", (code2) => done(code2 === 0 ? "ok" : "failed"));
+  });
+}
+
+// src/skill-package.ts
+import { createHash as createHash4 } from "node:crypto";
+import { gunzipSync } from "node:zlib";
+var REGISTRY_PACKAGE_URL = `https://registry.npmjs.org/${NPM_PACKAGE_NAME}`;
+var TARBALL_PREFIX = "https://registry.npmjs.org/";
+var SKILL_PREFIX = "package/pilot-status/";
+var MAX_UNPACKED_BYTES = 64 * 1024 * 1024;
+async function fetchManifest(ref, fetchImpl, signal) {
+  const res = await fetchImpl(`${REGISTRY_PACKAGE_URL}/${ref}`, { signal });
+  if (!res.ok) throw new Error(`the npm registry answered HTTP ${res.status}`);
+  const body = await res.json();
+  const version = body?.version;
+  const { tarball, integrity } = body?.dist ?? {};
+  if (body?.name !== NPM_PACKAGE_NAME || typeof version !== "string" || !/^\d+\.\d+\.\d+$/.test(version) || ref !== "latest" && ref !== version || typeof tarball !== "string" || !tarball.startsWith(TARBALL_PREFIX) || typeof integrity !== "string") {
+    throw new Error("the npm registry sent unexpected metadata");
+  }
+  return { version, tarball, integrity, deprecated: Boolean(body.deprecated) };
+}
+function verifyIntegrity(data, integrity) {
+  const actual = `sha512-${createHash4("sha512").update(data).digest("base64")}`;
+  if (!integrity.split(/\s+/).includes(actual)) throw new Error("the downloaded package does not match its sha512 integrity");
+}
+function text(block, start, length) {
+  const field = block.subarray(start, start + length);
+  const end = field.indexOf(0);
+  return field.subarray(0, end === -1 ? length : end).toString("utf8");
+}
+function octal(block, start, length) {
+  const raw = text(block, start, length).trim();
+  if (!/^[0-7]+$/.test(raw)) throw new Error("invalid package archive: bad number in a header");
+  return parseInt(raw, 8);
+}
+function assertSafePath(path2) {
+  if (/[\\:\0]/.test(path2) || path2.split("/").some((part) => part === "" || part === "." || part === "..")) {
+    throw new Error(`invalid package archive: unsafe path ${JSON.stringify(path2)}`);
+  }
+}
+function readSkillFiles(tarball) {
+  const tar = gunzipSync(tarball, { maxOutputLength: MAX_UNPACKED_BYTES });
+  const files = /* @__PURE__ */ new Map();
+  for (let offset = 0; offset + 512 <= tar.length; ) {
+    const header = tar.subarray(offset, offset + 512);
+    if (header.every((byte) => byte === 0)) break;
+    const sum = header.reduce((acc, byte, i) => acc + (i >= 148 && i < 156 ? 32 : byte), 0);
+    if (octal(header, 148, 8) !== sum) throw new Error("invalid package archive: header checksum mismatch");
+    const prefix = text(header, 345, 155);
+    const path2 = prefix ? `${prefix}/${text(header, 0, 100)}` : text(header, 0, 100);
+    const type = header[156];
+    if (type !== 0 && type !== 48) throw new Error(`invalid package archive: ${JSON.stringify(path2)} is not a regular file`);
+    assertSafePath(path2);
+    const size = octal(header, 124, 12);
+    const start = offset + 512;
+    if (start + size > tar.length) throw new Error("invalid package archive: truncated");
+    if (path2.startsWith(SKILL_PREFIX)) {
+      const rel = path2.slice(SKILL_PREFIX.length);
+      if (files.has(rel)) throw new Error(`invalid package archive: ${JSON.stringify(path2)} appears twice`);
+      files.set(rel, tar.subarray(start, start + size));
+    }
+    offset = start + Math.ceil(size / 512) * 512;
+  }
+  if (!files.has("SKILL.md") || !files.has("scripts/pilot-status.mjs")) throw new Error("the published package does not carry the complete Skill");
+  return files;
+}
+async function downloadSkill(manifest, fetchImpl, signal) {
+  const res = await fetchImpl(manifest.tarball, { signal });
+  if (!res.ok) throw new Error(`the package download answered HTTP ${res.status}`);
+  const data = Buffer.from(await res.arrayBuffer());
+  verifyIntegrity(data, manifest.integrity);
+  return readSkillFiles(data);
+}
+
+// src/skill-swap.ts
+import {
+  chmodSync as chmodSync2,
+  copyFileSync,
+  cpSync,
+  existsSync as existsSync3,
+  mkdirSync as mkdirSync2,
+  readdirSync,
+  renameSync as renameSync2,
+  rmSync as rmSync2,
+  writeFileSync as writeFileSync2
+} from "node:fs";
+import { basename as basename2, dirname as dirname2, join as join3 } from "node:path";
+var STAGE_PREFIX = ".pilot-status-update-";
+var SCRIPT_PATH = "scripts/pilot-status.mjs";
+var KEEP_BACKUPS = 3;
+function createStage(skillDir) {
+  for (const name of readdirSync(skillDir)) {
+    if (name.startsWith(STAGE_PREFIX)) rmSync2(join3(skillDir, name), { recursive: true, force: true });
+  }
+  const stage = join3(skillDir, `${STAGE_PREFIX}${process.pid}`);
+  mkdirSync2(join3(stage, "new"), { recursive: true });
+  return stage;
+}
+function writeStage(stage, files) {
+  for (const [rel, data] of files) {
+    const path2 = join3(stage, "new", rel);
+    mkdirSync2(dirname2(path2), { recursive: true });
+    writeFileSync2(path2, data);
+  }
+  chmodSync2(join3(stage, "new", SCRIPT_PATH), 493);
+}
+function listFiles(root, rel) {
+  const path2 = join3(root, rel);
+  if (!existsSync3(path2)) return [];
+  return readdirSync(path2, { withFileTypes: true }).flatMap((entry) => {
+    const child = rel ? `${rel}/${entry.name}` : entry.name;
+    return entry.isDirectory() ? listFiles(root, child) : [child];
+  });
+}
+function applyStage(skillDir, stage, rename = renameSync2) {
+  const incoming = listFiles(join3(stage, "new"), "");
+  const stale = listFiles(skillDir, "references").filter((rel) => rel.endsWith(".md") && !incoming.includes(rel));
+  const order = [...stale, ...incoming.filter((rel) => rel !== SCRIPT_PATH), SCRIPT_PATH];
+  const target = (rel) => join3(skillDir, rel);
+  const old = (rel) => join3(stage, "old", rel);
+  for (const rel of order) {
+    if (!existsSync3(target(rel))) continue;
+    mkdirSync2(dirname2(old(rel)), { recursive: true });
+    copyFileSync(target(rel), old(rel));
+  }
+  const changed = [];
+  try {
+    for (const rel of order) {
+      if (stale.includes(rel)) {
+        rmSync2(target(rel));
+      } else {
+        mkdirSync2(dirname2(target(rel)), { recursive: true });
+        rename(join3(stage, "new", rel), target(rel));
+      }
+      changed.push(rel);
+    }
+  } catch (err) {
+    for (const rel of changed.reverse()) {
+      if (existsSync3(old(rel))) rename(old(rel), target(rel));
+      else rmSync2(target(rel), { force: true });
+    }
+    throw err;
+  }
+}
+function backupsDir(configDir2) {
+  return join3(configDir2, "backups");
+}
+function backupSkill(skillDir, configDir2, version, now) {
+  const name = `skill-${version}-${new Date(now).toISOString().replace(/[:.]/g, "-")}`;
+  const dest = join3(backupsDir(configDir2), name);
+  mkdirSync2(backupsDir(configDir2), { recursive: true, mode: 448 });
+  try {
+    cpSync(skillDir, dest, { recursive: true, verbatimSymlinks: true, filter: (src) => !basename2(src).startsWith(STAGE_PREFIX) });
+  } catch (err) {
+    rmSync2(dest, { recursive: true, force: true });
+    throw err;
+  }
+  return name;
+}
+function pruneBackups(configDir2, names) {
+  for (const name of names.slice(0, -KEEP_BACKUPS)) rmSync2(join3(backupsDir(configDir2), name), { recursive: true, force: true });
+  return names.slice(-KEEP_BACKUPS);
+}
+function stageBackup(stage, backup) {
+  for (const rel of ["SKILL.md", SCRIPT_PATH, ...listFiles(backup, "references")]) {
+    const path2 = join3(stage, "new", rel);
+    mkdirSync2(dirname2(path2), { recursive: true });
+    copyFileSync(join3(backup, rel), path2);
+  }
+}
+
+// src/update-check.ts
+import { mkdirSync as mkdirSync3, readFileSync as readFileSync5, writeFileSync as writeFileSync3 } from "node:fs";
+import { dirname as dirname3 } from "node:path";
 var UPDATE_CHECK_TTL_MS = 24 * 60 * 60 * 1e3;
 var UPDATE_CHECK_TIMEOUT_MS = 800;
 var UPDATE_CHECK_URL = "https://registry.npmjs.org/@pilot-status/cli/latest";
@@ -25179,14 +25512,13 @@ function compareVersions(a, b) {
   }
   return 0;
 }
-function outdatedWarning(current, latest) {
-  const cmp = compareVersions(current, latest);
-  if (cmp === null || cmp >= 0) return null;
-  return `Pilot Status CLI ${current} is outdated; latest is ${latest} \u2014 update: npm i -g @pilot-status/cli@latest (or run with: npx -y @pilot-status/cli@latest)`;
+function outdatedWarning(current, latest, instruction, reason) {
+  const why = reason ? ` (not updated automatically: ${reason})` : "";
+  return `Pilot Status CLI ${current} is outdated; latest is ${latest}${why} \u2014 update: ${instruction}`;
 }
 function readUpdateCache(path2) {
   try {
-    const raw = JSON.parse(readFileSync4(path2, "utf8"));
+    const raw = JSON.parse(readFileSync5(path2, "utf8"));
     if (typeof raw.checkedAt === "number" && typeof raw.latest === "string" && raw.latest) {
       return { checkedAt: raw.checkedAt, latest: raw.latest };
     }
@@ -25197,8 +25529,8 @@ function readUpdateCache(path2) {
 }
 function writeUpdateCache(path2, cache) {
   try {
-    mkdirSync2(dirname(path2), { recursive: true });
-    writeFileSync2(path2, JSON.stringify(cache));
+    mkdirSync3(dirname3(path2), { recursive: true });
+    writeFileSync3(path2, JSON.stringify(cache));
   } catch {
   }
 }
@@ -25216,32 +25548,290 @@ async function fetchLatestVersion(fetchImpl, timeoutMs = UPDATE_CHECK_TIMEOUT_MS
     clearTimeout(timer);
   }
 }
-async function maybeOutdatedWarning(opts) {
-  if (opts.env.PILOT_STATUS_NO_UPDATE_CHECK) return null;
-  const now = opts.now ?? Date.now;
+async function latestKnownVersion(opts) {
   const cached2 = readUpdateCache(opts.cacheFile);
-  let latest = cached2 && now() - cached2.checkedAt < UPDATE_CHECK_TTL_MS ? cached2.latest : null;
-  if (latest === null) {
-    const looked = await fetchLatestVersion(opts.fetchImpl, opts.timeoutMs);
-    if (looked !== null) {
-      latest = looked;
-      writeUpdateCache(opts.cacheFile, { checkedAt: now(), latest });
-    } else if (cached2) {
-      latest = cached2.latest;
-    }
-  }
-  if (latest === null) return null;
-  return outdatedWarning(opts.current, latest);
+  if (cached2 && opts.now() - cached2.checkedAt < UPDATE_CHECK_TTL_MS) return cached2.latest;
+  const looked = await fetchLatestVersion(opts.fetchImpl, opts.timeoutMs);
+  if (looked === null) return cached2?.latest ?? null;
+  writeUpdateCache(opts.cacheFile, { checkedAt: opts.now(), latest: looked });
+  return looked;
 }
 
-// packages/skill-cli/src/main.ts
-import { join as join2 } from "node:path";
+// src/update-state.ts
+import { mkdirSync as mkdirSync4, readFileSync as readFileSync6, renameSync as renameSync3, rmSync as rmSync3, statSync as statSync2, writeFileSync as writeFileSync4 } from "node:fs";
+import { join as join4 } from "node:path";
+var LOCK_STALE_MS = 10 * 60 * 1e3;
+var statePath = (configDir2) => join4(configDir2, "update-state.json");
+function readAll(configDir2) {
+  try {
+    const raw = JSON.parse(readFileSync6(statePath(configDir2), "utf8"));
+    return raw && typeof raw.installs === "object" && raw.installs !== null ? raw.installs : {};
+  } catch {
+    return {};
+  }
+}
+function readState(configDir2, install2) {
+  const state = readAll(configDir2)[install2] ?? {};
+  const backups = Array.isArray(state.backups) ? state.backups.filter((n) => typeof n === "string" && /^skill-\d+\.\d+\.\d+-[\w-]+$/.test(n)) : [];
+  return { ...state, backups };
+}
+function writeState(configDir2, install2, state) {
+  const tmp = `${statePath(configDir2)}.${process.pid}.tmp`;
+  writeFileSync4(tmp, JSON.stringify({ installs: { ...readAll(configDir2), [install2]: state } }), { mode: 384 });
+  renameSync3(tmp, statePath(configDir2));
+}
+function isAlive(pid) {
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === "EPERM";
+  }
+}
+function isStale(lock) {
+  try {
+    if (Date.now() - statSync2(lock).mtimeMs > LOCK_STALE_MS) return true;
+    const pid = Number(readFileSync6(lock, "utf8"));
+    return Number.isInteger(pid) && pid > 0 && !isAlive(pid);
+  } catch {
+    return false;
+  }
+}
+function acquireUpdateLock(configDir2) {
+  mkdirSync4(configDir2, { recursive: true, mode: 448 });
+  const lock = join4(configDir2, "update.lock");
+  if (isStale(lock)) rmSync3(lock, { force: true });
+  try {
+    writeFileSync4(lock, String(process.pid), { flag: "wx", mode: 384 });
+  } catch (err) {
+    if (err.code === "EEXIST") return null;
+    throw err;
+  }
+  return {
+    release: () => rmSync3(lock, { force: true }),
+    handOver: (pid) => writeFileSync4(lock, String(pid))
+  };
+}
+
+// src/self-update.ts
+var RETRY_AFTER_FAILURE_MS = 24 * 60 * 60 * 1e3;
+var AUTO_BUDGET_MS = 2e4;
+var MANUAL_NETWORK_MS = 6e4;
+var MANUAL_NPM_MS = 5 * 6e4;
+var PROBE_MS = 1e4;
+var cacheFile = (ctx) => join5(ctx.configDir, "update-check.json");
+var errorText = (err) => err instanceof Error ? err.message : String(err);
+function probe(ctx, skillDir, signal) {
+  return capture(ctx.execPath, [join5(skillDir, SCRIPT_PATH), "version"], { ...ctx.env, PILOT_STATUS_NO_UPDATE_CHECK: "1" }, PROBE_MS, signal);
+}
+function installedNpmVersion(packageDir) {
+  try {
+    return JSON.parse(readFileSync7(join5(packageDir, "package.json"), "utf8")).version;
+  } catch {
+    return void 0;
+  }
+}
+async function isStillCurrent(ctx, target) {
+  return (target.kind === "npm-global" ? installedNpmVersion(target.dir) : await probe(ctx, target.dir)) === ctx.current;
+}
+function isWritable(install2) {
+  const dirs = install2.kind === "npm-global" ? [install2.dir, join5(install2.dir, "..")] : [install2.dir, join5(install2.dir, "scripts"), join5(install2.dir, "references")].filter((dir) => existsSync4(dir));
+  try {
+    for (const dir of dirs) accessSync(dir, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+async function replaceSkill(ctx, dir, version, fill, opts = {}) {
+  const stage = createStage(dir);
+  try {
+    fill(stage);
+    const reported = await probe(ctx, join5(stage, "new"), opts.signal);
+    if (reported !== version) throw new Error(`the new CLI did not report version ${version}`);
+    opts.beforeSwap?.();
+    applyStage(dir, stage);
+  } finally {
+    rmSync4(stage, { recursive: true, force: true });
+  }
+}
+async function install(ctx, target, manifest, signal, npmWaitMs) {
+  const { version } = manifest;
+  if (target.kind === "npm-global") {
+    const log = join5(ctx.configDir, "update-npm.log");
+    const result = await npmInstallGlobal(version, ctx, npmWaitMs, log);
+    if (result.status === "running") return { ...result, log };
+    if (result.status === "failed") throw new Error(`npm failed; its output is in ${log}`);
+    if (installedNpmVersion(target.dir) !== version) throw new Error(`npm finished but ${target.dir} is not at ${version}`);
+    writeState(ctx.configDir, target.dir, {});
+    return { status: "updated" };
+  }
+  const files = await downloadSkill(manifest, ctx.fetchImpl, signal);
+  let backup = "";
+  try {
+    await replaceSkill(
+      ctx,
+      target.dir,
+      version,
+      (stage) => writeStage(stage, files),
+      {
+        signal,
+        beforeSwap: () => {
+          backup = backupSkill(target.dir, ctx.configDir, ctx.current, ctx.now());
+        }
+      }
+    );
+  } catch (err) {
+    if (!backup) throw err;
+    const saved = join5(backupsDir(ctx.configDir), backup);
+    if (!await isStillCurrent(ctx, target)) throw new Error(`${errorText(err)}; a copy of the previous version is in ${saved}`);
+    rmSync4(saved, { recursive: true, force: true });
+    throw err;
+  }
+  const { backups } = readState(ctx.configDir, target.dir);
+  writeState(ctx.configDir, target.dir, { backups: pruneBackups(ctx.configDir, [...backups, backup]) });
+  return { status: "updated", backup: join5(backupsDir(ctx.configDir), backup) };
+}
+async function autoUpdate(ctx) {
+  if (ctx.env.PILOT_STATUS_NO_UPDATE_CHECK) return null;
+  try {
+    const latest = await latestKnownVersion({ cacheFile: cacheFile(ctx), fetchImpl: ctx.fetchImpl, now: ctx.now });
+    if (latest === null || compareVersions(ctx.current, latest) !== -1) return null;
+    const target = await detectInstall(ctx.scriptPath, () => npmGlobalRoot(ctx));
+    const warn = (reason) => outdatedWarning(ctx.current, latest, manualInstruction(target), reason);
+    if (!("dir" in target) || ctx.env.CI || ctx.env.PILOT_STATUS_NO_AUTO_UPDATE) return warn();
+    try {
+      return await autoInstall(ctx, target, latest, warn);
+    } catch (err) {
+      return warn(errorText(err));
+    }
+  } catch {
+    return null;
+  }
+}
+async function autoInstall(ctx, target, latest, warn) {
+  const blocked = () => {
+    const state = readState(ctx.configDir, target.dir);
+    if (state.pinned && compareVersions(latest, state.pinned) !== 1) return `you rolled back from ${state.pinned}`;
+    if (state.failedAt !== void 0 && ctx.now() - state.failedAt < RETRY_AFTER_FAILURE_MS) {
+      return state.failedReason ?? "the last attempt did not finish";
+    }
+    return null;
+  };
+  const reason = blocked() ?? (isWritable(target) ? null : `no permission to write to ${target.dir}`);
+  if (reason) return warn(reason);
+  const lock = acquireUpdateLock(ctx.configDir);
+  if (!lock) return null;
+  let keepLock = false;
+  try {
+    const late2 = blocked();
+    if (late2) return warn(late2);
+    if (!await isStillCurrent(ctx, target)) return null;
+    const state = readState(ctx.configDir, target.dir);
+    const fail = (failedReason) => writeState(ctx.configDir, target.dir, { ...state, failedAt: ctx.now(), failedReason });
+    fail();
+    const budget = ctx.autoBudgetMs ?? AUTO_BUDGET_MS;
+    const started = Date.now();
+    const signal = AbortSignal.timeout(budget);
+    try {
+      const manifest = await fetchManifest(latest, ctx.fetchImpl, signal);
+      if (manifest.deprecated) throw new Error(`${latest} is deprecated on npm`);
+      const result = await install(ctx, target, manifest, signal, Math.max(0, budget - (Date.now() - started)));
+      if (result.status === "running") {
+        lock.handOver(result.pid);
+        keepLock = true;
+        return `Pilot Status CLI: npm is still updating ${ctx.current} \u2192 ${latest} in the background (log: ${result.log}).`;
+      }
+    } catch (err) {
+      fail(errorText(err));
+      throw err;
+    }
+    const undo = target.kind === "skill-dir" ? `node "${join5(target.dir, SCRIPT_PATH)}" update --rollback` : `npm i -g ${NPM_PACKAGE_NAME}@${ctx.current}, with automatic updates off`;
+    return `Pilot Status CLI updated ${ctx.current} \u2192 ${latest}. Roll back: ${undo}. Turn automatic updates off: PILOT_STATUS_NO_AUTO_UPDATE=1`;
+  } finally {
+    if (!keepLock) lock.release();
+  }
+}
+async function runUpdate(ctx, mode) {
+  const target = await detectInstall(ctx.scriptPath, () => npmGlobalRoot(ctx));
+  const base = { install: target.kind, current: ctx.current };
+  if (mode === "rollback") return rollback(ctx, target, base);
+  const instruction = manualInstruction(target);
+  const failed = (err, extra = {}) => ({
+    exitCode: EXIT_ERROR,
+    output: { status: "UPDATE_FAILED", ...base, ...extra, error: errorText(err), instruction }
+  });
+  const signal = AbortSignal.timeout(MANUAL_NETWORK_MS);
+  let manifest;
+  try {
+    manifest = await fetchManifest("latest", ctx.fetchImpl, signal);
+  } catch (err) {
+    return failed(err);
+  }
+  const latest = manifest.version;
+  writeUpdateCache(cacheFile(ctx), { checkedAt: ctx.now(), latest });
+  const found = { ...base, latest, ...manifest.deprecated ? { deprecated: true } : {} };
+  if (compareVersions(ctx.current, latest) !== -1) return { exitCode: EXIT_OK, output: { status: "UP_TO_DATE", ...found } };
+  const canSelfUpdate = "dir" in target;
+  if (mode === "check") return { exitCode: EXIT_OK, output: { status: "UPDATE_AVAILABLE", ...found, canSelfUpdate, instruction } };
+  if (!canSelfUpdate) return { exitCode: EXIT_ERROR, output: { status: "MANUAL_UPDATE_REQUIRED", ...found, instruction } };
+  return withUpdateLock(ctx, failed, async (handOver) => {
+    if (!await isStillCurrent(ctx, target)) throw new Error("the installed version changed while this command was running; run it again");
+    const result = await install(ctx, target, manifest, signal, ctx.npmWaitMs ?? MANUAL_NPM_MS);
+    if (result.status === "running") {
+      handOver(result.pid);
+      throw new Error(`npm is still running in the background; its output is in ${result.log}`);
+    }
+    return { exitCode: EXIT_OK, output: { status: "UPDATED", install: target.kind, from: ctx.current, to: latest, ...result.backup ? { backup: result.backup } : {} } };
+  });
+}
+async function withUpdateLock(ctx, failed, run) {
+  let release = () => void 0;
+  try {
+    const lock = acquireUpdateLock(ctx.configDir);
+    if (!lock) throw new Error("another update is running; try again in a moment");
+    release = lock.release;
+    return await run((pid) => {
+      lock.handOver(pid);
+      release = () => void 0;
+    });
+  } catch (err) {
+    return failed(err);
+  } finally {
+    release();
+  }
+}
+async function rollback(ctx, target, base) {
+  if (target.kind !== "skill-dir") {
+    const error = target.kind === "npm-global" ? `Rollback only works for the Skill folder. With npm: npm i -g ${NPM_PACKAGE_NAME}@<version>, and set PILOT_STATUS_NO_AUTO_UPDATE=1 to stay on it.` : "Rollback only works for the Skill folder.";
+    return { exitCode: EXIT_USAGE, output: { ...base, error } };
+  }
+  const failed = (err) => ({ exitCode: EXIT_ERROR, output: { status: "ROLLBACK_FAILED", ...base, error: errorText(err) } });
+  return withUpdateLock(ctx, failed, async () => {
+    const state = readState(ctx.configDir, target.dir);
+    const backups = state.backups.filter((name2) => existsSync4(join5(backupsDir(ctx.configDir), name2)));
+    const name = backups.pop();
+    if (!name) throw new Error("there is no backup of this Skill folder to restore");
+    const version = name.split("-")[1];
+    await replaceSkill(ctx, target.dir, version, (stage) => stageBackup(stage, join5(backupsDir(ctx.configDir), name)));
+    const pinned = state.pinned && compareVersions(state.pinned, ctx.current) === 1 ? state.pinned : ctx.current;
+    writeState(ctx.configDir, target.dir, { pinned, backups });
+    rmSync4(join5(backupsDir(ctx.configDir), name), { recursive: true, force: true });
+    return {
+      exitCode: EXIT_OK,
+      output: { status: "ROLLED_BACK", install: target.kind, from: ctx.current, to: version, note: `Automatic updates wait for a version newer than ${pinned}.` }
+    };
+  });
+}
+
+// src/main.ts
+import { fileURLToPath } from "node:url";
 function openBrowser(url) {
   const cmd = process.platform === "darwin" ? "open" : process.platform === "win32" ? "cmd" : "xdg-open";
   const args = process.platform === "win32" ? ["/c", "start", "", url] : [url];
   if (process.platform === "linux" && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY) return false;
   try {
-    spawn(cmd, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
+    spawn2(cmd, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
     return true;
   } catch {
     return false;
@@ -25258,6 +25848,16 @@ function askPaste() {
   const rl = createInterface({ input: process.stdin, output: process.stderr });
   return new Promise((resolve) => rl.question("> ", (line2) => (rl.close(), resolve(line2))));
 }
+var updateContext = {
+  current: CLI_VERSION,
+  scriptPath: fileURLToPath(import.meta.url),
+  configDir: configDir(),
+  env: process.env,
+  platform: process.platform,
+  execPath: process.execPath,
+  fetchImpl: fetch,
+  now: Date.now
+};
 var code = await runCli(process.argv.slice(2), {
   env: process.env,
   store: new CredentialStore(selectBackend()),
@@ -25268,15 +25868,13 @@ var code = await runCli(process.argv.slice(2), {
   openBrowser,
   say: (line2) => process.stderr.write(`${line2}
 `),
-  out: (text) => process.stdout.write(`${text}
-`)
+  out: (text2) => process.stdout.write(`${text2}
+`),
+  selfUpdate: (mode) => runUpdate(updateContext, mode)
 });
 process.exitCode = code;
-var outdated = await maybeOutdatedWarning({
-  current: CLI_VERSION,
-  cacheFile: join2(configDir(), "update-check.json"),
-  env: process.env,
-  fetchImpl: (url, init) => fetch(url, init)
-}).catch(() => null);
-if (outdated) process.stderr.write(`${outdated}
+if (parseArgv(process.argv.slice(2)).positionals[0] !== "update") {
+  const notice = await autoUpdate(updateContext);
+  if (notice) process.stderr.write(`${notice}
 `);
+}

@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.13.0
+
+### Added
+
+- `group_update_photo`, `group_update_description` and `group_update_name`: replace the photo,
+  description or name of a group (QR Code numbers).
+- `messages_send`: `caption` for direct media sends, and a text `header` with lists and
+  carousels.
+- `pilot-status update`: updates this install of the CLI, whether it came from `npm i -g` or from
+  unzipping the Skill. `--check` only reports; `--rollback` restores the previous version of a
+  Skill folder.
+- Automatic update: after a command, a global npm install or a Skill folder with a newer version
+  available updates itself and says so in one stderr line. It never changes the command's output
+  or exit code. With `CI` set or `PILOT_STATUS_NO_AUTO_UPDATE=1` it only warns;
+  `PILOT_STATUS_NO_UPDATE_CHECK=1` still turns every check off.
+- A Skill update is checked against the sha512 published on npm, and the previous version is kept
+  in `~/.config/pilot-status/backups/` (last 3).
+
+### Changed
+
+- The "outdated" line now gives the right instruction for how the CLI was installed.
+- The npm package now carries the whole Skill folder (`SKILL.md` and `references/`), not only the
+  script.
+
+Versions up to 0.12.0 cannot update themselves: update them by hand once.
+
 ## 0.12.0
 
 ### Changed
